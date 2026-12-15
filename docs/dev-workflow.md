@@ -55,9 +55,11 @@ If a dev port is occupied, inspect the listener before choosing another port.
 
 - Use the card edge and fill tokens for weather cards and Settings groups.
   Card edges are separate from control outlines and chart or table dividers.
-- Give the current weather and detail reading cards a subtle accent on their
-  top edge. Use the tighter tile radius and a neutral border for dashboard
-  metrics. Keep hover and keyboard focus visually distinct.
+- Use a uniform neutral border for current weather and detail reading cards.
+  Use the tighter tile radius for dashboard metrics and keep hover and
+  keyboard focus visually distinct.
+- In dark mode, let the surface fill define the card shape and keep the
+  border low contrast. Keep warning text and tint legible with a muted edge.
 - Keep subcards and calendar cells quiet. Use an inset fill for grouping and
   an accent outline for the selected date.
 - Reserve colored outlines and tints on metric tiles for attention cues.
