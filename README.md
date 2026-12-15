@@ -36,7 +36,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [localhost:5173](http://localhost:5173/). Vite proxies `/api` requests
+Open [localhost:5187](http://localhost:5187/). Vite proxies `/api` requests
 to Express on port 3033. Open-Meteo works without a key. To enable
 WeatherAPI.com, copy [`.env.example`](.env.example) to `.env` and set
 `WEATHERAPI_KEY` there. The key stays on the server.

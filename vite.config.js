@@ -21,7 +21,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
 
       // Turn the SW on in dev too, so the install criteria (registered SW +
-      // manifest) are satisfied at http://localhost:5173 during `pnpm dev` —
+      // manifest) are satisfied at http://localhost:5187 during `pnpm dev` —
       // without this the address-bar install icon never appears while developing.
       devOptions: {
         enabled: true,
@@ -150,7 +150,8 @@ export default defineConfig({
     }),
   ],
   server: {
-    port: 5173,
+    port: 5187,
+    strictPort: true,
     proxy: {
       '/api': 'http://localhost:3033',
     },
