@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import DetailReading from './DetailReading';
 import MoonPhaseIcon from './MoonPhaseIcon';
-import { getMoonMonth, getUpcomingMoonEvents, getUpcomingMoonRiseSet, moonDateKey, resolveMoonTimeZone } from '../utils/moon';
+import { getMoonEventCountdown, getMoonMonth, getUpcomingMoonEvents, getUpcomingMoonRiseSet, moonDateKey, resolveMoonTimeZone } from '../utils/moon';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const monthFormat = new Intl.DateTimeFormat('en', { timeZone: 'UTC', month: 'long', year: 'numeric' });
@@ -25,6 +25,15 @@ export default function MoonDetail({ city, latitude, longitude, timeZone, now, m
   }), [zone]);
   const upcoming = useMemo(() => getUpcomingMoonEvents(now), [now]);
   const horizon = useMemo(() => getUpcomingMoonRiseSet(now, latitude, longitude), [now, latitude, longitude]);
+  const arcX = horizon?.progress == null ? null : 16 + 288 * horizon.progress;
+  const arcY = horizon?.progress == null ? null
+    : 90 + (horizon.aboveHorizon ? -232 : 116) * horizon.progress * (1 - horizon.progress);
+  const phaseEvents = [
+    { label: 'Next full moon', event: upcoming.full },
+    { label: 'Next new moon', event: upcoming.new },
+    ...(upcoming.next !== upcoming.full && upcoming.next !== upcoming.new
+      ? [{ label: `Next phase · ${upcoming.next.phase}`, event: upcoming.next }] : []),
+  ].sort((a, b) => a.event.date - b.event.date);
   const selected = month.days.find(({ key }) => key === (selectedKey ?? today)) ?? month.days[0];
 
   function navigateMonth(amount) {
@@ -51,12 +60,27 @@ export default function MoonDetail({ city, latitude, longitude, timeZone, now, m
             {horizon.aboveHorizon === null ? 'Horizon status unavailable'
               : `Moon ${horizon.aboveHorizon ? 'above' : 'below'} the horizon now`}
           </p>
+          {arcX !== null && (
+            <div className="moon-horizon-visual" role="img" aria-label={`Schematic Moon path ${horizon.aboveHorizon ? 'above' : 'below'} the horizon, with a marker for now`}>
+              <svg viewBox="0 0 320 136" aria-hidden="true">
+                <line className="moon-horizon-line" x1="16" y1="90" x2="304" y2="90" />
+                <path className="moon-horizon-arc" d={horizon.aboveHorizon ? 'M 16 90 Q 160 -26 304 90' : 'M 16 90 Q 160 148 304 90'} />
+                <circle className="moon-horizon-marker-ring" cx={arcX} cy={arcY} r="11" />
+                <circle className="moon-horizon-marker" cx={arcX} cy={arcY} r="6" />
+              </svg>
+              <div className="moon-horizon-visual-labels">
+                <span>{horizon.aboveHorizon ? 'Moonrise' : 'Moonset'}</span>
+                <span>Now</span>
+                <span>{horizon.aboveHorizon ? 'Moonset' : 'Moonrise'}</span>
+              </div>
+            </div>
+          )}
           <dl>
-            <div className={horizon.next === 'rise' ? 'moon-next-full' : undefined}>
+            <div className={horizon.next === 'rise' ? 'moon-next-event' : undefined}>
               <dt>Next moonrise</dt>
               <dd>{horizon.rise ? <time dateTime={horizon.rise.toISOString()}>{eventFormatter.format(horizon.rise)}</time> : 'No rise in the next 7 days'}</dd>
             </div>
-            <div className={horizon.next === 'set' ? 'moon-next-full' : undefined}>
+            <div className={horizon.next === 'set' ? 'moon-next-event' : undefined}>
               <dt>Next moonset</dt>
               <dd>{horizon.set ? <time dateTime={horizon.set.toISOString()}>{eventFormatter.format(horizon.set)}</time> : 'No set in the next 7 days'}</dd>
             </div>
@@ -68,20 +92,12 @@ export default function MoonDetail({ city, latitude, longitude, timeZone, now, m
       <section className="detail-card moon-card moon-upcoming" aria-labelledby="moon-upcoming-title">
         <h3 id="moon-upcoming-title">Coming up</h3>
         <dl>
-          <div className="moon-next-full">
-            <dt>Next full moon</dt>
-            <dd><EventTime event={upcoming.full} formatter={eventFormatter} /></dd>
-          </div>
-          {upcoming.next !== upcoming.full && upcoming.next !== upcoming.new && (
-            <div>
-              <dt>Next phase · {upcoming.next.phase}</dt>
-              <dd><EventTime event={upcoming.next} formatter={eventFormatter} /></dd>
+          {phaseEvents.map(({ label, event }, index) => (
+            <div className={index === 0 ? 'moon-next-event' : undefined} key={label}>
+              <dt>{label}<span className="moon-event-countdown">{getMoonEventCountdown(now, event.date, zone)}</span></dt>
+              <dd><EventTime event={event} formatter={eventFormatter} /></dd>
             </div>
-          )}
-          <div>
-            <dt>Next new moon</dt>
-            <dd><EventTime event={upcoming.new} formatter={eventFormatter} /></dd>
-          </div>
+          ))}
         </dl>
       </section>
 

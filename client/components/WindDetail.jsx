@@ -35,6 +35,11 @@ const EDU_BLOCKS = [
   },
 ];
 
+const COMPASS_DEGREES = Object.fromEntries(
+  ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW']
+    .map((direction, index) => [direction, index * 22.5]),
+);
+
 export default function WindDetail({ current, forecastDays, localtime, tempUnit = 'c' }) {
   const [eduOpen, setEduOpen] = useState(false);
 
@@ -50,6 +55,7 @@ export default function WindDetail({ current, forecastDays, localtime, tempUnit 
   const gustInfo = getGustAssessment(current.wind.speed_kph, current.wind.gust_kph);
   const peakHour = getPeakWindHour(forecastDays);
   const prevailingDir = getPrevailingDirection(forecastDays);
+  const prevailingDegrees = COMPASS_DEGREES[prevailingDir];
   const todayMax = forecastDays?.[0]?.max_wind_kph;
   const gustDelta = Math.round((current.wind.gust_kph || 0) - (current.wind.speed_kph || 0));
 
@@ -104,7 +110,21 @@ export default function WindDetail({ current, forecastDays, localtime, tempUnit 
             <span className="wind-stat-label">Peak Hour</span>
           </div>
           <div className="wind-stat-item">
-            <span className="wind-stat-value">{prevailingDir}</span>
+            <span className="wind-stat-value wind-compass-value">
+              {prevailingDegrees !== undefined && (
+                <svg className="wind-compass" viewBox="0 0 60 60" role="img" aria-label={`Wind comes from ${prevailingDir}`}>
+                  <circle cx="30" cy="30" r="18" />
+                  <text x="30" y="8" textAnchor="middle">N</text>
+                  <text x="56" y="32" textAnchor="middle">E</text>
+                  <text x="30" y="58" textAnchor="middle">S</text>
+                  <text x="4" y="32" textAnchor="middle">W</text>
+                  <g className="wind-compass-needle" transform={`rotate(${prevailingDegrees} 30 30)`}>
+                    <path d="M30 39V17M24 23l6-7 6 7" />
+                  </g>
+                </svg>
+              )}
+              {prevailingDir}
+            </span>
             <span className="wind-stat-label">Prevailing Dir</span>
           </div>
         </div>

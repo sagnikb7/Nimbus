@@ -66,6 +66,9 @@ The selected city's time zone determines calendar dates and phase event times.
 Calendar cells show illumination at local noon, or at the event time for a
 new moon, first quarter, full moon, or last quarter. The Moon tile and hero
 show the current phase, with a schematic waxing or waning illustration.
+The Coming up card orders distinct major phases by event time and counts down
+by the selected city's calendar day, so an event just after local midnight
+reads “Tomorrow” even when less than 24 hours away.
 
 Provider-supplied Moon fields remain in the API for compatibility.
 
@@ -86,6 +89,10 @@ first, and derives whether the Moon is above the astronomical horizon now.
 The search is capped at seven days; at high latitudes an event may be absent,
 so the UI states that explicitly. This is a geometric horizon calculation,
 not a visibility forecast: cloud, terrain, and buildings can obscure the Moon.
+The rise/set card draws a schematic arc from the preceding event to the next
+one and places a “Now” marker using elapsed time between those events. The arc
+does not represent the Moon's measured altitude; exact local event times remain
+in text below it.
 The sunrise dashboard strip remains based on the providers' sunrise and sunset.
 
 ## Search and icons

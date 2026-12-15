@@ -41,6 +41,9 @@ For implementation context, use the [docs index](README.md).
 - Moon phases for both providers, with upcoming major events and a forward calendar in the city time zone.
 - Moon detail now includes the next local rise/set and above-horizon state for
   both providers via Astronomy Engine. See [the Moon data notes](weatherapi.md#moonrise-and-moonset).
+- Ordered upcoming Moon phases by date and added local-day countdown labels.
+- Added a schematic Moon horizon arc and a compass beside the prevailing wind
+  direction, with the direction label retained for clarity.
 - Added a saved-city drawer beside the city name, a larger Current weather
   icon, and shared panel and motion patterns. Phone search and More actions
   share one row.

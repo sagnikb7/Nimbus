@@ -14,8 +14,16 @@ export function getUpcomingMoonRiseSet(now, latitude, longitude) {
   const rise = SearchRiseSet(Body.Moon, observer, 1, now, 7)?.date ?? null;
   const set = SearchRiseSet(Body.Moon, observer, -1, now, 7)?.date ?? null;
   const next = rise && set ? (rise < set ? 'rise' : 'set') : rise ? 'rise' : set ? 'set' : null;
+  const aboveHorizon = next === 'set' ? true : next === 'rise' ? false : null;
+  const previous = next
+    ? SearchRiseSet(Body.Moon, observer, aboveHorizon ? 1 : -1, now, -7)?.date ?? null
+    : null;
+  const end = aboveHorizon ? set : rise;
+  const progress = previous && end && end > previous
+    ? Math.min(1, Math.max(0, (now - previous) / (end - previous)))
+    : null;
 
-  return { rise, set, next, aboveHorizon: next === 'set' ? true : next === 'rise' ? false : null };
+  return { rise, set, next, aboveHorizon, progress };
 }
 
 export function getMoonState(date, event) {
@@ -66,6 +74,14 @@ export function moonDateKey(date, timeZone) {
   }).formatToParts(date);
   const part = (name) => parts.find(({ type }) => type === name).value;
   return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+export function getMoonEventCountdown(now, eventDate, timeZone) {
+  const dayNumber = (date) => Date.parse(`${moonDateKey(date, timeZone)}T00:00:00Z`) / DAY;
+  const days = dayNumber(eventDate) - dayNumber(now);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return `In ${days} days`;
 }
 
 function sampleLocalNoon(day, offsetFormatter) {

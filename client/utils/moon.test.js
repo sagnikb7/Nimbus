@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMoonMonth, getMoonState, getUpcomingMoonEvents, getUpcomingMoonRiseSet, moonDateKey, resolveMoonTimeZone } from './moon';
+import { getMoonEventCountdown, getMoonMonth, getMoonState, getUpcomingMoonEvents, getUpcomingMoonRiseSet, moonDateKey, resolveMoonTimeZone } from './moon';
 
 describe('lunar calendar', () => {
   const now = new Date('2026-12-15T12:00:00Z');
@@ -42,6 +42,15 @@ describe('lunar calendar', () => {
     expect(horizon.set.getTime()).toBeGreaterThan(now.getTime());
     expect(horizon.next).toBe(horizon.rise < horizon.set ? 'rise' : 'set');
     expect(horizon.aboveHorizon).toBe(horizon.next === 'set');
+    expect(horizon.progress).toBeGreaterThanOrEqual(0);
+    expect(horizon.progress).toBeLessThanOrEqual(1);
     expect(getUpcomingMoonRiseSet(now, NaN, 88.36)).toBeNull();
+  });
+
+  it('counts calendar days in the city rather than elapsed 24-hour periods', () => {
+    const beforeMidnight = new Date('2026-12-15T18:20:00Z'); // 11:50 PM in Kolkata
+    expect(getMoonEventCountdown(beforeMidnight, new Date('2026-12-15T18:40:00Z'), 'Asia/Kolkata')).toBe('Tomorrow');
+    expect(getMoonEventCountdown(beforeMidnight, new Date('2026-12-18T06:00:00Z'), 'Asia/Kolkata')).toBe('In 3 days');
+    expect(getMoonEventCountdown(beforeMidnight, new Date('2026-12-15T18:25:00Z'), 'Asia/Kolkata')).toBe('Today');
   });
 });
