@@ -4,8 +4,16 @@
 
 Each metric opens a native dialog with a shared reading card and a title row
 outside its scroll area. The primary reading comes first, its meaning or next
-event follows, and forecasts and reference scales sit below. The dashboard
-search header scrolls with the dashboard. Saved cities open beside the city name.
+event follows, and forecasts and reference scales sit below. Settings and the
+Share preview use the same panel. Search suggestions and More actions stay
+anchored to their controls. See the [panel rules](dev-workflow.md#menus-drawers-and-panels).
+
+## 2026-12-15 — Open shared forecasts by coordinates
+
+Use coordinates instead of place names so a link resolves to the intended
+location. Round them to two decimal places and open the linked city ahead of
+saved cities at launch. Keep the image as a snapshot and use the link to open
+the forecast. See [Share weather](pwa.md#share-weather).
 
 ## 2026-12-15 — Calculate Moon phases across providers
 
@@ -26,9 +34,8 @@ including body parsing.
 ## 2026-12-15 — Dashboards own their scroll area
 
 The dashboard uses the full dynamic viewport height and scrolls through the
-final forecast row. Weather details scroll independently. Wide layouts pair
-related cards. The phone header uses one row
-with a three-dot disclosure for Refresh, Share, and Settings. See the
+final forecast row. Pin the header until the current weather card passes its
+midpoint, then let it slide away with scrolling. See the
 [responsive rules](dev-workflow.md#responsive-layout).
 
 ## 2026-07 — Provider-independent UI
@@ -56,11 +63,3 @@ Open the saved-city drawer beside the city name. Tap or click a city to switch
 to it. Press and hold on touch, or use the row's options button with any input,
 to pin or remove a city. If no weather is loaded, keep Saved cities available
 from the dashboard whenever the list has entries.
-
-## 2026-12-15 — Overlay patterns
-
-Search suggestions and More actions use anchored disclosures. Saved cities
-uses a bottom drawer with inline row actions. Settings and every weather
-detail use the shared full-height dialog, including its title, close control,
-and scroll area. Alerts expand inline and Share opens the device share sheet
-where supported. See [overlay rules](dev-workflow.md#menus-drawers-and-panels).

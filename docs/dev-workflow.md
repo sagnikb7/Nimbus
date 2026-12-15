@@ -1,19 +1,11 @@
 # Dev Workflow
 
-How to run Nimbus and verify changes. (Task tracking lives in [`TRACKER.md`](TRACKER.md).)
+Use the [README](../README.md#run-locally) for setup and commands. Current
+maintenance work is listed in the [tracker](TRACKER.md).
 
-## Run
+## Automated checks
 
-```bash
-pnpm dev          # client :5173 (proxies /api → Express :3033) + server together
-pnpm dev:client   # Vite only
-pnpm dev:server   # Express only (nodemon)
-pnpm build        # production build → dist/
-pnpm start        # serve dist/ from Express on one port
-pnpm test         # Client rules and API behavior — watch: pnpm test:watch
-```
-
-Use pnpm and Node.js 22 or later. The default Vitest suite covers the adapter
+The default Vitest suite covers the adapter
 registry, converters, provider mappings, HTTP responses, client chart and
 recommendation rules, and lunar calendar calculations. Provider fetches
 are stubbed with `server/test/provider-fetch.js`. Express tests use ephemeral
@@ -78,8 +70,8 @@ If a dev port is occupied, inspect the listener before choosing another port.
 - Use a bottom drawer for a short list or a quick choice. Keep the header and
   close control visible, cap the height, and let the contents scroll. Account
   for the bottom safe area. The collapsed drawer takes up no dashboard space.
-- Use the shared full-height dialog for longer content, including weather
-  details and Settings. Keep one modal layer open at a time. When closing a
+- Use the shared full-height dialog for weather details, Settings, and the
+  Share preview. Keep one modal layer open at a time. When closing a
   drawer or panel, restore focus to the opener and keep the dashboard at its
   previous scroll position.
 
@@ -103,7 +95,9 @@ were covered.
 
 1. Load the empty state. Search a city with the keyboard, select a suggestion,
    then search a second city. Try a nonexistent place and verify the error.
-2. Check the hourly scroller and last daily forecast row. Open Saved cities,
+2. Check the hourly scroller and last daily forecast row. Verify the three-hour
+   header with a wet forecast and a dry forecast, including one with a late
+   rain peak outside the window. Open Saved cities,
    switch locations, pin a city and reload, and test removal. Verify that the
    drawer opens from the bottom, a touch hold opens inline options, and Escape
    returns focus to the trigger.
@@ -116,7 +110,7 @@ were covered.
 6. Open Moon phases with each provider. Check that Next full moon stays the
    same for the same city and time, browse ahead a month, and select a marked
    phase day. Verify today and event dates follow the city's time zone.
-7. Run [PWA verification](pwa.md#verify) separately for install and offline.
+7. Run [PWA verification](pwa.md#verify) for sharing, install, and offline behavior.
 
 For screenshots or repeatable interaction checks, use the `playwright`
 devDependency and install Chromium with `pnpm exec playwright install chromium`.

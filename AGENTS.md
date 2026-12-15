@@ -11,9 +11,9 @@ same server code.
 - Read the relevant guide in [docs/README.md](docs/README.md) and the current
   [tracker](docs/TRACKER.md). Use the
   [verification checklist](docs/dev-workflow.md#verify-in-a-browser) for UI work.
-- Default tests include client rules and use stubbed upstream responses to test HTTP handlers
-  through loopback. Run `NIMBUS_LIVE_TESTS=1 pnpm test` when checking vendor
-  behavior. The optional WeatherAPI key stays in the server environment.
+- Default tests cover client rules, provider mappings, and HTTP handlers. HTTP
+  tests bind loopback and stub upstream responses. Run `NIMBUS_LIVE_TESTS=1 pnpm test`
+  when checking vendor behavior. The WeatherAPI key stays in the server environment.
 
 ## Where changes belong
 
@@ -22,7 +22,9 @@ same server code.
 | Weather, saved cities, provider changes | `client/App.jsx`, `client/utils/weatherCache.js` | [Provider behavior](docs/weatherapi.md) |
 | Current weather and saved cities | `client/components/CurrentWeather.jsx`, `client/components/SavedCities.jsx`, `client/App.css` | [Panels and responsive rules](docs/dev-workflow.md#menus-drawers-and-panels) |
 | Outdoor recommendation | `client/components/OutdoorWindow.jsx`, `client/utils/outdoorWindow.js` | [Ranking and fixture cases](docs/outdoor-window.md) |
+| Hourly dashboard outlook | `client/components/HourlyForecast.jsx`, `client/utils/hourlySummary.js` | [Three-hour summary](docs/weatherapi.md#hourly-dashboard-summary) |
 | Metric details and navigation | `client/components/DetailDialog.jsx`, `client/components/WeatherDetailPanel.jsx`, `client/utils/weatherDetailPages.js` | [Responsive rules](docs/dev-workflow.md#responsive-layout) |
+| Settings | `client/components/SettingsPanel.jsx`, `client/App.jsx` | [Provider behavior](docs/weatherapi.md) and [shared panels](docs/dev-workflow.md#menus-drawers-and-panels) |
 | HTTP handlers and vendor mapping | `server/routes/weather-response.js`, `server/adapters/`, `netlify/functions/` | [Neutral schema](server/adapters/README.md) |
 | Browser install and offline behavior | `vite.config.js`, `client/hooks/usePWA.js` | [PWA guide](docs/pwa.md) |
 | Weather image and city links | `client/components/SharePanel.jsx`, `client/utils/shareUtils.js`, `client/App.jsx` | [Sharing and public domain](docs/pwa.md#share-weather) |
@@ -36,9 +38,10 @@ same server code.
 - Saved cities support provider-specific place names and legacy saved entries.
   Keep the location key, original lookup query, and provider stamp distinct.
   Unpinned cities are evicted in insertion order at the five-city limit.
+  Shared links take precedence at launch and leave the saved list intact.
 - Keep autocomplete browser-direct with attribution. Search and dashboard
   content share a scroll container. Saved cities opens on demand from Current
-  weather. Details and Settings share one full-height dialog pattern.
+  weather. Details, Settings, and Share use the shared full-height dialog.
 - Keep hourly and daily forecast icons static and respect reduced motion in
   Current weather and dashboard transitions.
 - For all hosts, change the shared weather response handler before changing

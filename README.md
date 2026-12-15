@@ -1,11 +1,12 @@
 # Nimbus
 
-Nimbus is a weather PWA with current conditions, hourly and daily forecasts,
-and a recommended time to walk, run, or commute. Explore air quality,
-precipitation, wind, humidity, dew point, UV, clouds, visibility, pressure,
-and a Moon phase calendar. Switch cities from a drawer beside the current
-location. Nimbus supports portrait weather cards with direct city links and
-light, dark, and system themes.
+Nimbus is an installable weather app with current conditions, a three-hour
+outlook, daily forecasts, and recommended times to walk, run, or commute.
+Explore up to ten detail views, including precipitation, air quality, and a Moon
+phase calendar. Switch between saved cities and share portrait weather cards
+with links that open the city's forecast.
+
+[Open Nimbus](https://nimbus-weather-2026.netlify.app/)
 
 ## Run locally
 
@@ -18,7 +19,7 @@ pnpm dev
 
 Open [localhost:5173](http://localhost:5173/). Vite proxies `/api` to Express
 on port 3033. Open-Meteo works without a key. To enable WeatherAPI.com, add a
-`WEATHERAPI_KEY` to a local `.env` using `.env.example` as a reference.
+`WEATHERAPI_KEY` to a local `.env` using [`.env.example`](.env.example) as a reference.
 The server also accepts the legacy `WEATHER_API_KEY`.
 
 | Command | Purpose |
@@ -45,7 +46,7 @@ provider, UI, and PWA references.
 
 - `GET /api/weather?city=London&provider=open-meteo` accepts a city name or
   `lat,lon`. The provider defaults to `open-meteo`.
-- `GET /api/providers` lists configured providers and public capabilities.
+- `GET /api/providers` lists supported providers, availability, and public capabilities.
 - Weather responses use the [neutral adapter schema](server/adapters/README.md).
   Errors return JSON with an `error` field.
 

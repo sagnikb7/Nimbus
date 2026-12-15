@@ -5,7 +5,7 @@ requests via `?provider=` (default `open-meteo`). Every adapter exports
 `fetchWeather(city, ctx)` + a `meta` descriptor and returns the **neutral schema**
 below, so the entire frontend is provider-agnostic.
 
-- `city` — a city name **or** `"lat,lon"` (used by geolocation + autocomplete).
+- `city` — a city name or `"lat,lon"` (used by geolocation, autocomplete, and shared city links).
 - `ctx` — `{ apiKey }` (only key-requiring providers use it; resolved server-side).
 
 Registry: `server/adapters/index.js`. Express and Netlify delegate to
@@ -36,11 +36,10 @@ everything from it:
 - `listProviders()` — public availability, forecast length, and feature flags; **no keys / env-var
   names** — this is what `GET /api/providers` returns for the Settings provider selector.
 
-**Forecast length is provider-driven.** Each adapter sets its own day count (`meta.forecastDays`;
-Open-Meteo 7, WeatherAPI 3 = free-tier cap) and the neutral `daily[]` simply has that length — the
-UI renders whatever it's given (`Forecast.jsx` header is `${daily.length}-Day Forecast`). Per-day
-fields that a provider can't supply should be `null`/omitted so the UI can show them only when present
-(this is how future provider-specific extras — e.g. per-day UV/AQI — get added, field by field).
+**Forecast length is provider-driven.** Nimbus requests seven days from
+Open-Meteo and three from WeatherAPI. The forecast renders the returned
+`daily.length`. Use `null` for unavailable optional fields or omit them where
+the schema permits.
 
 The route validates `?provider` against the registry (unknown → 400; key-required but
 unconfigured → 400) — provider is client input and is never trusted blindly.
@@ -59,11 +58,11 @@ the client selector all pick it up automatically.
   "current": {
     "temp":       { "c":0, "f":0 },
     "feels_like": { "c":0, "f":0 },
-    "condition":  { "id":1000, "text":"Clear", "icon_url":"" }, // icon_url: ShareCard only
+    "condition":  { "id":1000, "text":"Clear", "icon_url":"" }, // optional vendor icon URL
     "is_day": 1,
     "wind": { "speed_kph":0, "dir":"NW", "degree":0, "gust_kph":0 },
     "humidity":0, "uv":0, "precip_mm":0, "visibility_km":0, "pressure_mb":0,
-    "dewpoint": { "c":0, "f":0 },             // or null; comfort ("muggy") metric
+    "dewpoint": { "c":0, "f":0 },             // or null
     "cloud_cover":0,                          // % (both providers)
     "moon_phase": null, "moon_illumination": null,  // optional vendor fields; Moon UI calculates separately
     "air_quality": { "pm2_5":0,"pm10":0,"o3":0,"no2":0,"so2":0,"co":0, "epa_index":1 } // or null
@@ -92,9 +91,12 @@ the client selector all pick it up automatically.
 - **`condition.id`** is a neutral code seeded from WeatherAPI's numbering so the
   Meteocons icon table (`weatherIcon.js`) and mood table (`weatherMood.js`) work
   unchanged. Non-WeatherAPI vendors translate their codes to it (`convert.wmoToConditionId`).
-- **Open-Meteo** has no alerts → `alerts: []`; no vendor icons → `icon_url: ""`
-  (ShareCard falls back to the bundled Meteocon); no reverse geocoding → names for
-  `"lat,lon"` come from BigDataCloud (keyless).
+- **Open-Meteo** returns an empty alerts list and an empty vendor icon URL.
+  BigDataCloud supplies best-effort place names for coordinate searches.
+- Open-Meteo hourly `chance_of_rain` represents total precipitation probability
+  and is timestamped at the end of its hour. WeatherAPI provides separate
+  rain and snow probabilities in its hourly records. See the
+  [hourly summary timing](../../docs/weatherapi.md#hourly-dashboard-summary).
 
 
 ## Verify an adapter change

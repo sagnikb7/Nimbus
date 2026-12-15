@@ -26,11 +26,11 @@ summary describes a forecast window without predicting a rain start time.
 
 ## Dew point
 
-Both adapters normalize current and hourly dew point into Celsius and Fahrenheit.
-The detail page shows the current dew point beside air temperature and relative
-humidity, highlights the matching Nimbus comfort band, and plots up to 12 upcoming readings alongside
-air temperature when available. Older cached responses may lack hourly
-dew point. See the [National Weather Service explanation](https://www.weather.gov/arx/why_dewpoint_vs_humidity).
+Both adapters normalize current and hourly dew point into Celsius and
+Fahrenheit. The detail page shows the current reading with air temperature
+and relative humidity, highlights the matching comfort band, and plots up to
+12 upcoming readings. Older cached responses may lack hourly dew point.
+See the [National Weather Service explanation](https://www.weather.gov/arx/why_dewpoint_vs_humidity).
 
 ## Other atmospheric details
 
@@ -78,5 +78,5 @@ Bundled [Meteocons](https://github.com/basmilius/weather-icons) live in
 day/night signals to SVGs. Only the current-condition image uses the animated
 assets. Forecasts, detail outlooks, and daylight use stills in
 `public/wx/static/`. Run `node scripts/generate-static-weather-icons.js`
-after changing the source icons. Share cards prefer the provider's raster icon
-when available and fall back to a bundled icon otherwise.
+after changing the source icons. The [share portrait](pwa.md#share-weather)
+draws the bundled static icon into the PNG.

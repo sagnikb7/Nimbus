@@ -7,14 +7,12 @@ row and the update timestamp. Separate it with a subtle horizontal divider.
 Wrap the controls below the heading when space is tight. Walk is the default.
 Use icon controls with accessible names and hover labels. Compare complete
 windows in the next 12 hours. Walk uses two hours, while Run and Commute use
-one hour. Make the city-local time range the largest text in the section and
-keep the selected activity next to it. Pair conditions with simple icons and
-let the cues wrap on narrow screens. Show UV from 3 upwards and flag windows
-that extend into the dark. Put the time and activity on the first line and
-weather cues on the second. Allow wrapping at narrow widths and larger text
-sizes. Use one font family and a shared size for supporting text.
-Leave more space above the recommendation and before the source line than
-between the time and forecast cues.
+one hour. Put the city-local time range and selected activity on the first
+line and the forecast cues with icons on the second. Make the time the largest
+text and allow both lines to wrap. Show UV from 3 upwards and flag windows
+that extend into the dark. Use one font family and a shared size for
+supporting text. Leave more space above the recommendation and before the
+source line than between the time and forecast cues.
 
 ## Data and ranking
 
