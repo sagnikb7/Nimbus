@@ -36,7 +36,7 @@ export default function useDashboardHeader(activeKey) {
     observer.observe(scroller);
     observer.observe(header);
     observer.observe(hero);
-    observer.observe(hero.parentElement);
+    observer.observe(hero.closest('.weather-content'));
     scroller.addEventListener('scroll', schedule, { passive: true });
     measure();
 

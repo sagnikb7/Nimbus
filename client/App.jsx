@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar';
 import SearchBar from './components/SearchBar';
 import HeaderActions from './components/HeaderActions';
 import CurrentWeather from './components/CurrentWeather';
+import OutdoorWindow from './components/OutdoorWindow';
 import AlertsBanner from './components/AlertsBanner';
 import SunriseSunset from './components/SunriseSunset';
 import WeatherDetails from './components/WeatherDetails';
@@ -15,7 +16,7 @@ import WeatherDetailPanel from './components/WeatherDetailPanel';
 import { getWeatherDetailPages } from './utils/weatherDetailPages';
 import SettingsPanel from './components/SettingsPanel';
 import usePWA from './hooks/usePWA';
-import useMoonClock from './hooks/useMoonClock';
+import useMinuteClock from './hooks/useMinuteClock';
 import useDashboardHeader from './hooks/useDashboardHeader';
 import { getMoonState } from './utils/moon';
 import { getWeatherMood } from './utils/weatherMood';
@@ -553,8 +554,8 @@ export default function App() {
   const activeProviderLabel =
     providers.find((p) => p.id === activeWeather?.provider)?.label || activeWeather?.provider || providerLabel;
   const astro = activeWeather?.daily?.[0]?.astro;
-  const moonNow = useMoonClock();
-  const moon = useMemo(() => getMoonState(moonNow), [moonNow]);
+  const now = useMinuteClock();
+  const moon = useMemo(() => getMoonState(now), [now]);
   const { pages: detailPages, aqi } = getWeatherDetailPages(activeWeather?.current, tempUnit);
 
   // Close detail overlays when the active place changes
@@ -596,25 +597,28 @@ export default function App() {
           {activeWeather ? (
             <div className="weather-content" key={activeKey}>
               <AlertsBanner alerts={activeWeather.alerts} />
-              <CurrentWeather
-                data={activeWeather}
-                tempUnit={tempUnit}
-                freshness={
-                  <FreshnessLabel
-                    cacheKey={activeKey}
-                    providerId={activeWeather.provider}
-                    providerLabel={activeProviderLabel}
-                  />
-                }
-              />
-              {astro && (
-                <SunriseSunset
-                  astro={astro}
-                  nextAstro={activeWeather.daily?.[1]?.astro}
-                  localtime={activeWeather.location.localtime}
-                  isDay={activeWeather.current.is_day}
+              <div className="weather-overview">
+                <CurrentWeather
+                  data={activeWeather}
+                  tempUnit={tempUnit}
+                  freshness={
+                    <FreshnessLabel
+                      cacheKey={activeKey}
+                      providerId={activeWeather.provider}
+                      providerLabel={activeProviderLabel}
+                    />
+                  }
                 />
-              )}
+                <OutdoorWindow weather={activeWeather} now={now} aqi={aqi} />
+                {astro && (
+                  <SunriseSunset
+                    astro={astro}
+                    nextAstro={activeWeather.daily?.[1]?.astro}
+                    localtime={activeWeather.location.localtime}
+                    isDay={activeWeather.current.is_day}
+                  />
+                )}
+              </div>
               <WeatherDetails
                 current={activeWeather.current}
                 pages={detailPages}
@@ -720,7 +724,7 @@ export default function App() {
           pages={detailPages}
           weather={activeWeather}
           moon={moon}
-          now={moonNow}
+          now={now}
           tempUnit={tempUnit}
           onNavigate={setWeatherDetail}
           onClose={() => setWeatherDetail(null)}

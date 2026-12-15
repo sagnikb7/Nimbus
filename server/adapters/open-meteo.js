@@ -101,8 +101,8 @@ async function fetchWeather(city) {
         uv: hourly.uv_index?.[j] ?? null,
         condition: { id: wmoToConditionId(code), text: wmoToText(code) },
         is_day: hourly.is_day[j],
-        chance_of_rain: hourly.precipitation_probability?.[j] ?? 0,
-        precip_mm: hourly.precipitation?.[j] ?? 0,
+        chance_of_rain: hourly.precipitation_probability?.[j] ?? null,
+        precip_mm: hourly.precipitation?.[j] ?? null,
         snow_cm: hourly.snowfall?.[j] ?? 0,
         wind: {
           speed_kph: hourly.wind_speed_10m[j],

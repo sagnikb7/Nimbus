@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export default function useMoonClock() {
+export default function useMinuteClock() {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {

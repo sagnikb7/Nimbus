@@ -21,6 +21,7 @@ For implementation context, use the [docs index](README.md).
 
 ## Landed in the workspace on 2026-12-15
 
+- Added a dashboard outdoor window for walking, running, and commuting. See [Best time to go out](outdoor-window.md).
 - Added UV, cloud cover, pressure, visibility, and humidity details. Shared detail headers stay visible, while the dashboard header scrolls away with the cards. Added metric icons and selective attention cues for UV, wind, rain, and visibility.
 - Dew point detail with a comfort scale, humidity context, and hourly values from both providers.
 - Moon phases for both providers, with upcoming major events and a forward calendar in the city time zone.

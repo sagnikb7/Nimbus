@@ -24,8 +24,8 @@ function mapHour(h) {
     uv: h.uv ?? null,
     condition: mapCondition(h.condition),
     is_day: h.is_day,
-    chance_of_rain: h.chance_of_rain ?? 0,
-    precip_mm: h.precip_mm ?? 0,
+    chance_of_rain: h.chance_of_rain ?? null,
+    precip_mm: h.precip_mm ?? null,
     snow_cm: h.snow_cm ?? 0,
     wind: { speed_kph: h.wind_kph, dir: h.wind_dir, degree: h.wind_degree, gust_kph: h.gust_kph },
   };
