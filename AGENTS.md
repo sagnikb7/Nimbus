@@ -11,7 +11,7 @@ same server code.
 - Read the relevant guide in [docs/README.md](docs/README.md) and the current
   [tracker](docs/TRACKER.md). Use the
   [verification checklist](docs/dev-workflow.md#verify-in-a-browser) for UI work.
-- Default backend tests use stubbed upstream responses and test HTTP handlers
+- Default tests include client rules and use stubbed upstream responses to test HTTP handlers
   through loopback. Run `NIMBUS_LIVE_TESTS=1 pnpm test` when checking vendor
   behavior. The optional WeatherAPI key stays in the server environment.
 
@@ -20,8 +20,10 @@ same server code.
 | Area | Entry point | Contract or guide |
 | --- | --- | --- |
 | Weather, saved cities, provider changes | `client/App.jsx`, `client/utils/weatherCache.js` | [Provider behavior](docs/weatherapi.md) |
-| Layout, search, and weather details | `client/App.css`, `client/components/` | [Responsive rules](docs/dev-workflow.md#responsive-layout) |
-| API and vendor mapping | `server/routes/weather-response.js`, `server/adapters/` | [Neutral schema](server/adapters/README.md) |
+| Current weather and saved cities | `client/components/CurrentWeather.jsx`, `client/components/SavedCities.jsx`, `client/App.css` | [Panels and responsive rules](docs/dev-workflow.md#menus-drawers-and-panels) |
+| Outdoor recommendation | `client/components/OutdoorWindow.jsx`, `client/utils/outdoorWindow.js` | [Ranking and fixture cases](docs/outdoor-window.md) |
+| Metric details and navigation | `client/components/DetailDialog.jsx`, `client/components/WeatherDetailPanel.jsx`, `client/utils/weatherDetailPages.js` | [Responsive rules](docs/dev-workflow.md#responsive-layout) |
+| HTTP handlers and vendor mapping | `server/routes/weather-response.js`, `server/adapters/`, `netlify/functions/` | [Neutral schema](server/adapters/README.md) |
 | Browser install and offline behavior | `vite.config.js`, `client/hooks/usePWA.js` | [PWA guide](docs/pwa.md) |
 | Mood, particles, and animation | `client/utils/atmosphere.js`, `client/components/WeatherParticles.jsx` | [Visual behavior](docs/dynamic-weather.md) |
 
@@ -33,9 +35,24 @@ same server code.
 - Saved cities support provider-specific place names and legacy saved entries.
   Keep the location key, original lookup query, and provider stamp distinct.
   Unpinned cities are evicted in insertion order at the five-city limit.
-- Keep autocomplete browser-direct with attribution. Keep search, scrollable
-  the dashboard content in one scroll area, and the dock in its own row.
+- Keep autocomplete browser-direct with attribution. Search and dashboard
+  content share a scroll container. Saved cities opens on demand from Current
+  weather. Details and Settings share one full-height dialog pattern.
+- Keep hourly and daily forecast icons static and respect reduced motion in
+  Current weather and dashboard transitions.
 - For all hosts, change the shared weather response handler before changing
   Express or Netlify wrappers. Cover a regression where it occurs.
 - Put task status in the tracker, durable rationale in the decision log, and
   operational detail in the relevant guide. Link to the source of truth.
+
+## Verify a change
+
+- Run `pnpm exec vitest run <test-path>` for a focused regression, then
+  `pnpm test` and `pnpm build` for integrated changes. Client rule tests sit
+  next to their utilities. API fixtures use `server/test/provider-fetch.js`.
+- For UI work, use the [browser checklist](docs/dev-workflow.md#verify-in-a-browser)
+  and record the device sizes, providers, and states exercised. Freeze the
+  browser clock when comparing date-dependent output with a fixture.
+- Keep local configuration in `.env` and use `.env.example` for documented
+  variables. Generated builds belong in `dist/`, and browser captures stay
+  outside the repository unless requested as release assets.

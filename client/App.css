@@ -5,6 +5,9 @@
    =========================== */
 
 :root {
+  --motion-quick: 140ms;
+  --motion-panel: 220ms;
+  --motion-out: cubic-bezier(0.2, 0.75, 0.25, 1);
   /* Card edges are separate from control outlines and internal dividers. */
   --card-edge:       rgba(183, 200, 223, 0.07);
   --card-edge-strong:rgba(183, 200, 223, 0.14);
@@ -335,7 +338,7 @@ body::before {
 .shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
   position: relative;
@@ -354,7 +357,7 @@ body::before {
 }
 
 /* Keep the dashboard's scroll position while a full-screen panel is open. */
-.shell:has([aria-modal="true"], .detail-dialog[open]) .dashboard-scroll {
+.shell:has(.detail-dialog[open], .saved-cities-dialog[open]) .dashboard-scroll {
   overflow-y: hidden;
 }
 
@@ -518,6 +521,7 @@ body::before {
 
   .header-more[aria-expanded="true"] + .header-action-panel {
     display: flex;
+    animation: menu-enter var(--motion-quick) var(--motion-out);
   }
 
   .header-action-panel > button {
@@ -554,74 +558,14 @@ body::before {
    Settings (full-screen sheet)
    =========================== */
 
-.settings-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: fadeIn 0.2s ease both;
+.settings-content {
+  grid-column: 1 / -1;
+  width: min(100%, 35rem);
+  margin-inline: auto;
 }
 
-.settings-panel {
-  position: fixed;
-  inset: 0;
-  z-index: 201;
-  overflow-y: auto;
-  background: var(--bg);
-  /* Keep settings controls in a readable column on wide screens. */
-  padding: 0 max(1.5rem, calc((100% - 780px) / 2)) 3rem;
-  padding-top: env(safe-area-inset-top, 0px);
-  animation: aqiSlideUp 0.4s cubic-bezier(0.33, 1, 0.68, 1) both;
-}
-
-.settings-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 0;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--bg);
-  max-width: 560px;
-  margin: 0 auto;
-}
-
-.settings-title {
-  font-size: 0.625rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--text-3);
-}
-
-.settings-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
-}
-
-.settings-close svg { width: 16px; height: 16px; }
-
-.settings-close:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 16px var(--accent-glow);
-}
-
-.settings-section {
-  max-width: 560px;
-  margin: 0 auto;
+.settings-section:first-child .settings-label {
+  margin-top: 0;
 }
 
 .settings-label {
@@ -639,7 +583,6 @@ body::before {
   border-radius: var(--card-radius);
   padding: 1.25rem;
   margin-top: 0.75rem;
-  animation: cardIn 0.4s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 
 .settings-row {
@@ -811,7 +754,7 @@ body::before {
 }
 
 @keyframes pwaToastIn {
-  from { opacity: 0; transform: translate(-50%, 1rem); }
+  from { opacity: 0; transform: translate(-50%, 0.375rem); }
   to   { opacity: 1; transform: translate(-50%, 0); }
 }
 
@@ -1109,7 +1052,7 @@ body::before {
     0 4px 12px rgba(0, 0, 0, 0.3);
   max-height: 50dvh;
   overflow-y: auto;
-  animation: suggestIn 0.18s ease;
+  animation: menu-enter var(--motion-quick) var(--motion-out);
 }
 
 [data-theme="light"] .search-suggestions {
@@ -1120,8 +1063,8 @@ body::before {
     0 4px 12px rgba(15, 23, 42, 0.10);
 }
 
-@keyframes suggestIn {
-  from { opacity: 0; transform: translateY(-6px); }
+@keyframes menu-enter {
+  from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -1250,7 +1193,6 @@ body::before {
   border-radius: var(--card-radius);
   margin-bottom: 1.25rem;
   overflow: hidden;
-  animation: revealUp 0.5s ease both;
 }
 
 .alerts-banner.tone-severe {
@@ -1430,28 +1372,16 @@ body::before {
   max-width: 30rem;
   margin: 0 auto;
   padding: 4.5rem 1rem 3rem;
-  animation: blurIn 0.8s ease 0.1s both;
+  animation: surface-enter var(--motion-panel) var(--motion-out);
 }
 
-/* Empty-state brand mark — the raster app icon (indigo→violet cloud tile),
-   matching Settings → About. A gentle float; static under reduced motion. */
+/* Empty-state brand mark, shared with Settings. */
 .empty-app-icon {
   width: 88px;
   height: 88px;
   margin: 0 auto 1.125rem;
   border-radius: 22px;
   box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45);
-  animation: emptyIconFloat 4s ease-in-out infinite;
-  will-change: transform;
-}
-
-@keyframes emptyIconFloat {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .empty-app-icon { animation: none; }
 }
 
 /* Brand wordmark — the identity moment now that the header is logo-less.
@@ -1554,52 +1484,29 @@ body::before {
   to   { opacity: 1; }
 }
 
-/* Removed `filter: blur(...)` from entry animations — each was a per-frame
-   GPU filter pass for the whole element. Pure transform+opacity reads identical
-   to humans and is essentially free for the compositor. */
-@keyframes blurIn {
-  from { opacity: 0; transform: translateY(16px); }
+@keyframes surface-enter {
+  from { opacity: 0.82; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes revealUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.97); }
-  to   { opacity: 1; transform: translateY(0)    scale(1); }
 }
 
 .weather-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--layout-gap);
-  animation: fadeIn 0.2s ease;
-}
-
-.weather-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--layout-gap);
+  animation: surface-enter var(--motion-panel) var(--motion-out);
 }
 
 @media (min-width: 60rem) {
-  .weather-content,
-  .weather-overview {
+  .weather-content {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 
-  .weather-content > *,
-  .outdoor-window,
-  .current-weather:not(:has(~ .sun-timeline)) {
+  .weather-content > :not(.current-weather, .sun-timeline),
+  .current-weather:not(:has(+ .sun-timeline)) {
     grid-column: 1 / -1;
   }
 
-  .weather-overview > .sun-timeline {
-    grid-column: 2;
-    grid-row: 1;
+  .weather-content > .sun-timeline {
     align-content: center;
   }
 }
@@ -1632,7 +1539,6 @@ body::before {
   padding: 1.75rem 1.75rem 1.5rem;
   box-shadow: var(--card-hero-shadow);
   text-align: left;
-  animation: revealUp 0.6s cubic-bezier(0.33, 1, 0.68, 1) both;
   transition: background 0.5s ease, box-shadow 0.5s ease;
 }
 
@@ -1699,25 +1605,28 @@ body::before {
   opacity: 0.85;
 }
 
-/* Split hero: dominant temperature on the left, condition + stats on the right */
+/* The temperature and condition share the main row; secondary readings sit below the temperature. */
 .current-main {
-  margin-top: 1.25rem;
-  display: flex;
+  margin-top: 0.875rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "temperature condition"
+    "readings condition";
+  column-gap: clamp(0.5rem, 2vw, 1.5rem);
+  row-gap: 0.625rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
 }
 
 .current-temp {
+  grid-area: temperature;
   display: inline-flex;
   align-items: flex-start;
-  flex-shrink: 0;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(4.5rem, 23vw, 7.5rem);
+  font-size: clamp(4.25rem, 20vw, 7.5rem);
   letter-spacing: -0.04em;
   line-height: 0.9;
-  animation: tempReveal 0.9s ease-out both;
 }
 
 /* The number carries the gradient text-fill */
@@ -1728,7 +1637,6 @@ body::before {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  transition: background 0.8s ease;
 }
 
 /* Degree mark: solid accent superscript, kept OUT of the gradient text-clip so
@@ -1741,70 +1649,54 @@ body::before {
   color: var(--accent);
 }
 
-@keyframes tempReveal {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Right column: condition pill on top, stats stacked beneath, right-aligned */
-.current-side {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-end;
-  gap: 0.875rem;
-  min-width: 0;
-}
-
 .current-condition {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4375rem;
-  padding: 0.375rem 0.875rem 0.375rem 0.4375rem;
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  max-width: 100%;
+  grid-area: condition;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  justify-self: center;
+  min-width: 0;
+  width: 100%;
+  max-width: 14rem;
+  text-align: center;
+}
+
+.current-condition picture {
+  display: block;
+  width: min(100%, clamp(6rem, 32vw, 10rem));
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--accent-soft), transparent 69%);
 }
 
 .current-condition img {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .current-condition span {
-  font-size: 0.875rem;
+  margin-top: -0.375rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.875rem, 2.5vw, 1.0625rem);
   font-weight: 500;
   color: var(--text-1);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
-/* High · Feels · Low — horizontal row, sits above the condition chip */
 .current-stats {
+  grid-area: readings;
   display: flex;
-  flex-direction: row;
   align-items: baseline;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.375rem clamp(0.625rem, 2vw, 1rem);
 }
 
 .current-stat {
   display: inline-flex;
   align-items: baseline;
   gap: 0.3125rem;
+  white-space: nowrap;
 }
 
 .current-stat-key {
@@ -1835,14 +1727,6 @@ body::before {
   color: var(--accent);
 }
 
-.current-stat-sep {
-  align-self: center;
-  width: 1px;
-  height: 14px;
-  background: var(--glass-border);
-}
-
-/* "Updated X mins ago" — pinned beneath the split hero, aligned to the card edge */
 /* Two key at-a-glance params in the hero, divided from the temp block above. */
 .current-params {
   display: flex;
@@ -1892,7 +1776,6 @@ body::before {
   border: 1px solid var(--card-edge);
   border-radius: var(--card-radius);
   padding: 1.5rem 1.75rem;
-  animation: revealUp 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.04s both;
   transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
 }
 
@@ -2021,7 +1904,6 @@ body::before {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   margin: 0.25rem 0;
-  animation: revealUp 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.05s both;
 }
 
 
@@ -2033,7 +1915,6 @@ body::before {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   gap: clamp(0.5rem, 1vw, 0.875rem);
-  animation: revealUp 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.06s both;
 }
 
 .detail-pill {
@@ -2048,7 +1929,6 @@ body::before {
   background: var(--tile-fill);
   border: 1px solid var(--card-edge);
   border-radius: var(--card-tile-radius);
-  animation: cardIn 0.4s cubic-bezier(0.33, 1, 0.68, 1) both;
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
@@ -2117,7 +1997,6 @@ body::before {
   border-radius: var(--radius);
   padding: 1.25rem 1rem 1rem;
   box-shadow: var(--card-shadow);
-  animation: revealUp 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.08s both;
   transition: background 0.5s ease, border-color 0.5s ease;
 }
 
@@ -2186,7 +2065,6 @@ body::before {
   border: 1px solid var(--card-edge);
   border-radius: var(--card-radius);
   padding: 1.125rem 1rem 0.875rem;
-  animation: revealUp 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.12s both;
   transition: background 0.5s ease, border-color 0.5s ease;
 }
 
@@ -2244,16 +2122,6 @@ body::before {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .hourly-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: hourlyDraw 1s ease-out 0.15s forwards;
-  }
-}
-
-@keyframes hourlyDraw { to { stroke-dashoffset: 0; } }
 
 .hourly-now-line {
   stroke: var(--accent);
@@ -2404,7 +2272,6 @@ body::before {
   border: 1px solid var(--card-edge);
   border-radius: var(--card-radius);
   padding: 1.5rem;
-  animation: revealUp 0.5s cubic-bezier(0.33, 1, 0.68, 1) 0.2s both;
   transition: background 0.5s ease, border-color 0.5s ease;
 }
 
@@ -2428,7 +2295,6 @@ body::before {
   align-items: center;
   gap: 0.875rem;
   padding: 0.875rem 0.75rem;
-  animation: cardIn 0.4s cubic-bezier(0.33, 1, 0.68, 1) both;
   border-radius: 14px;
   transition: background 0.2s ease;
 }
@@ -2561,360 +2427,200 @@ body::before {
 }
 
 
-/* ===========================
-   City Dock (Bottom Bar)
-   =========================== */
+/* Saved-city chooser */
+.current-location-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+}
 
-.dock {
-  grid-row: 2;
+.current-location-heading .current-city {
   min-width: 0;
-  padding: 0.625rem var(--page-right)
-    calc(0.625rem + env(safe-area-inset-bottom, 0px)) var(--page-left);
-  background: #101017;
-  border-top: 1px solid var(--glass-border);
+  overflow-wrap: anywhere;
 }
 
-[data-theme="light"] .dock {
-  background: #eef1f8;
-}
-
-.dock-track {
-  display: flex;
-  /* `safe` keeps centering only while items fit; once they overflow it falls
-     back to start alignment so the FIRST pill stays reachable (a centered
-     overflow's leading edge is unreachable — scrollLeft can't go negative). */
-  justify-content: safe center;
-  gap: 0.5rem;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.dock-track::-webkit-scrollbar {
-  display: none;
-}
-
-.dock-item {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  color: var(--text-2);
-  cursor: pointer;
-  font-family: var(--font);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.3s cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-.dock-item:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent-glow);
-}
-
-.dock-item.active {
-  background: var(--accent-soft);
-  border-color: var(--accent-glow);
-  color: var(--accent);
-  box-shadow: 0 0 24px var(--accent-glow);
-}
-
-.dock-city {
+.saved-cities-trigger,
+.saved-cities-icon,
+.saved-city-actions button {
   display: inline-flex;
-  flex-direction: column;
-  line-height: 1.1;
-  font-family: var(--font-display);
-  letter-spacing: 0.01em;
-}
-
-.dock-region {
-  font-family: var(--font);
-  font-size: 0.625rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 9ch;
-}
-
-.dock-temp {
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 400;
-  color: var(--text-3);
-  opacity: 0.8;
-}
-
-.dock-item.active .dock-temp {
-  color: var(--accent);
-  opacity: 0.7;
-}
-
-.dock-pin {
-  display: flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
-  color: var(--text-3);
-  opacity: 0.35;
+  gap: 0.375rem;
+  min-height: 44px;
+  border: 1px solid var(--card-edge);
+  border-radius: 10px;
+  background: var(--card-inset);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 0.8125rem;
   cursor: pointer;
-  margin-right: -0.125rem;
-  transition: opacity 0.2s, color 0.2s, transform 0.2s;
 }
 
-.dock-pin svg {
-  width: 12px;
-  height: 12px;
+.saved-cities-trigger,
+.saved-city-actions button {
+  padding: 0.25rem 0.75rem;
 }
 
-.dock-item:hover .dock-pin {
-  opacity: 0.85;
-}
-
-.dock-pin:hover {
-  color: var(--accent);
-  transform: scale(1.15);
-}
-
-.dock-pin.is-pinned {
-  color: var(--accent);
-  opacity: 1;
-}
-
-.dock-item.active .dock-pin {
-  color: inherit;
-}
-
-.dock-item.active .dock-pin.is-pinned {
-  color: var(--accent);
-}
-
-.dock-remove {
+.saved-cities-fallback {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  color: var(--text-3);
-  cursor: pointer;
-  opacity: 0;
-  /* Hidden ✕ must NOT catch taps — otherwise tapping the right edge of a pill
-     on mobile (no hover) silently deletes the city. Re-enabled only when shown. */
-  pointer-events: none;
-  transition: opacity 0.2s, color 0.2s, background 0.2s;
-  margin-left: -0.125rem;
+  justify-content: flex-end;
 }
 
-.dock-remove svg {
-  width: 11px;
-  height: 11px;
-  display: block;
+.saved-cities-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 32rem);
+  max-width: none;
+  max-height: min(85dvh, calc(100dvh - env(safe-area-inset-top, 0px)));
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid var(--card-edge);
+  border-bottom: 0;
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  background: var(--card-primary);
+  color: var(--text-1);
+  box-shadow: var(--card-hero-shadow);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-/* Reveal on hover (desktop) AND on the active pill (touch): the deliberate
-   path on mobile is tap-to-open → then the ✕ appears to remove. */
-.dock-item:hover .dock-remove,
-.dock-item.active .dock-remove {
-  opacity: 1;
-  pointer-events: auto;
+.saved-cities-dialog::backdrop {
+  background: rgb(0 0 0 / 48%);
 }
 
-.dock-remove:hover,
-.dock-remove:focus-visible {
-  color: var(--error);
-  background: var(--error-glow);
-  outline: none;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .saved-cities-dialog[open] {
+    animation: drawer-enter var(--motion-panel) var(--motion-out);
+  }
 
-/* Touch devices: no inline pin/✕ — long-press a pill for the action sheet.
-   Also suppress the iOS long-press text-selection / callout on pills. */
-@media (hover: none) {
-  .dock-pin,
-  .dock-remove { display: none; }
-
-  .dock-item {
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
+  .saved-cities-dialog[open]::backdrop {
+    animation: fadeIn var(--motion-quick) ease-out;
   }
 }
 
-/* One-time discoverability hint above the dock (touch only). */
-.dock-hint {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: max-content;
-  max-width: calc(100% - 2rem);
-  margin: 0 auto 0.625rem;
-  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
-  border-radius: var(--radius-pill);
-  background: var(--glass-strong);
-  border: 1px solid var(--glass-border);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-2);
-  animation: blurIn 0.4s ease both;
+@keyframes drawer-enter {
+  from { opacity: 0.88; transform: translateY(1.5rem); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.dock-hint-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  border: none;
-  border-radius: 50%;
-  background: var(--glass);
-  color: var(--text-3);
-  cursor: pointer;
+.saved-cities-panel {
+  padding: 0 var(--page-right) calc(0.875rem + env(safe-area-inset-bottom, 0px)) var(--page-left);
 }
 
-.dock-hint-close svg { width: 12px; height: 12px; }
-
-/* Long-press action sheet centered at the bottom of the viewport. */
-.dock-sheet-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  animation: fadeIn 0.2s ease both;
-}
-
-/* An elevated drawer: a raised surface (top-lit over the page bg) with an inner
-   top-edge highlight + a deep lift shadow, so it reads as its own layer above
-   the dimmed page — not the same flat --bg. */
-.dock-sheet {
-  width: 100%;
-  max-width: 780px;
-  margin: 0 auto;
-  background:
-    linear-gradient(180deg, var(--surface-hover) 0%, transparent 160px),
-    var(--bg);
-  border: 1px solid var(--glass-border);
-  border-bottom: none;
-  border-radius: 26px 26px 0 0;
-  padding: 0.75rem 0.875rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    0 -16px 50px rgba(0, 0, 0, 0.5);
-  animation: dockSheetUp 0.34s cubic-bezier(0.33, 1, 0.68, 1) both;
-}
-
-@keyframes dockSheetUp {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
-}
-
-.dock-sheet-grip {
-  display: block;
-  width: 40px;
-  height: 4px;
-  margin: 0.25rem auto 1rem;
-  border-radius: 100px;
-  background: var(--text-3);
-  opacity: 0.4;
-}
-
-.dock-sheet-header {
+.saved-cities-panel header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: 0.625rem;
+  padding: 0.75rem 0;
+  background: var(--card-primary);
 }
 
-.dock-sheet-title {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  color: var(--text-1);
+.saved-cities-panel h2 {
+  font: 600 1.125rem var(--font-display);
+}
+
+.saved-cities-icon {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+
+.saved-cities-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.saved-cities-list {
+  display: grid;
+  gap: 0.375rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.saved-city {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.saved-city[data-active="true"] {
+  background: var(--card-inset);
+  border-color: var(--card-edge);
+}
+
+.saved-city-select {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   min-width: 0;
-}
-
-/* Persistent close button — same 36px circular ✕ as the detail overlays. */
-.dock-sheet-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
-}
-
-.dock-sheet-close:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent-glow);
-  box-shadow: 0 0 16px var(--accent-glow);
-}
-
-.dock-sheet-close svg { width: 16px; height: 16px; }
-
-.dock-sheet-region {
-  margin-left: 0.4375rem;
-  font-family: var(--font);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-3);
-}
-
-.dock-sheet-action {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  width: 100%;
-  min-height: 56px;
-  padding: 0 0.875rem 0 1rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  background: var(--glass);
+  min-height: 44px;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
   color: var(--text-1);
-  font-family: var(--font);
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  margin-bottom: 0.5rem;
-  transition: background 0.2s, border-color 0.2s;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.dock-sheet-action:hover {
-  background: var(--surface-hover);
-  border-color: var(--glass-highlight);
+.saved-city-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.dock-sheet-action > svg:first-child { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-2); }
+.saved-city-name small {
+  display: block;
+  color: var(--text-2);
+}
 
-.dock-sheet-action span { flex: 1; text-align: left; }
+.saved-city-temp {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 
-.dock-sheet-chevron { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-3); opacity: 0.6; }
+.saved-city-select svg {
+  flex: none;
+  color: var(--accent);
+}
 
-.dock-sheet-action.danger { color: var(--error); }
-.dock-sheet-action.danger > svg:first-child,
-.dock-sheet-action.danger .dock-sheet-chevron { color: var(--error); }
-.dock-sheet-action.danger:hover { background: var(--error-glow); border-color: transparent; }
+.saved-city-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  padding: 0 0.25rem 0.25rem;
+}
 
+.saved-city-actions button:last-child {
+  color: var(--error);
+}
+
+.saved-cities-trigger:hover,
+.saved-cities-dialog button:hover {
+  background: var(--tile-hover);
+}
+
+.saved-cities-trigger:focus-visible,
+.saved-cities-dialog button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
 
 /* ===========================
    Weather Particles
@@ -3040,19 +2746,6 @@ body::before {
     font-size: 1.5rem;
   }
 
-  .current-main {
-    gap: 0.75rem;
-  }
-
-  .current-stats {
-    flex-wrap: wrap;
-    gap: 0.375rem;
-  }
-
-  .current-stat-sep {
-    display: none;
-  }
-
   .current-params {
     flex-wrap: wrap;
     gap: 0.5rem 1.25rem;
@@ -3108,17 +2801,19 @@ body::before {
     font-size: 0.875rem;
   }
 
-  .dock-item {
-    padding: 0.4375rem 0.75rem;
-    font-size: 0.75rem;
-  }
 }
 
 
-@media (max-width: 23rem) {
-  .current-temp {
-    font-size: 4.25rem;
+@media (max-width: 26rem) {
+  .current-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "temperature condition"
+      "readings readings";
   }
+}
+
+@media (max-width: 23rem) {
 
   .forecast-range {
     width: 1.5rem;
@@ -3190,6 +2885,7 @@ body::before {
 
 .detail-content {
   display: grid;
+  animation: surface-enter var(--motion-panel) var(--motion-out);
   align-content: start;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--layout-gap);
@@ -3275,11 +2971,6 @@ body::before {
   .weather-detail-wide {
     grid-column: 1 / -1;
   }
-}
-
-@keyframes aqiSlideUp {
-  from { transform: translateY(100%); opacity: 0; }
-  to   { transform: translateY(0); opacity: 1; }
 }
 
 /* Interactive pill variant — used for Wind, AQI, or any drill-down metric */
@@ -3438,14 +3129,6 @@ body::before {
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .wind-graph-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: hourlyDraw 1s ease-out 0.15s forwards;
-  }
 }
 
 .wind-graph-gust {
@@ -3754,7 +3437,7 @@ body::before {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  animation: blurIn 0.3s ease both;
+  animation: surface-enter var(--motion-panel) var(--motion-out);
 }
 
 .precip-edu-block {
@@ -3804,14 +3487,6 @@ body::before {
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .precip-graph-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: hourlyDraw 1s ease-out 0.15s forwards;
-  }
 }
 
 .precip-graph-now-line {
@@ -3984,7 +3659,7 @@ body::before {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  animation: blurIn 0.3s ease both;
+  animation: surface-enter var(--motion-panel) var(--motion-out);
 }
 
 .wind-edu-block {
@@ -4283,7 +3958,7 @@ body::before {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  animation: blurIn 0.3s ease both;
+  animation: surface-enter var(--motion-panel) var(--motion-out);
 }
 
 .aqi-edu-block {
@@ -4903,11 +4578,9 @@ button.detail-pill {
 
 /* Outdoor weather window */
 .outdoor-window {
-  min-width: 0;
-  padding: clamp(0.875rem, 2vw, 1.375rem);
-  border: 1px solid var(--card-edge);
-  border-radius: var(--card-radius);
-  background: var(--card-fill);
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--glass-border);
 }
 
 .outdoor-window-header {
@@ -4915,14 +4588,15 @@ button.detail-pill {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.625rem 1.25rem;
-  margin-bottom: 0.75rem;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.375rem;
 }
 
 .outdoor-window h3 {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .outdoor-activities {
@@ -4933,7 +4607,7 @@ button.detail-pill {
   max-width: 100%;
   padding: 0.125rem;
   border-radius: 8px;
-  background: var(--card-inset);
+  background: color-mix(in srgb, var(--card-inset) 55%, transparent);
 }
 
 .outdoor-activities button {
@@ -4948,12 +4622,14 @@ button.detail-pill {
   background: transparent;
   color: var(--text-2);
   cursor: pointer;
+  transition: background var(--motion-quick) ease, border-color var(--motion-quick) ease,
+    color var(--motion-quick) ease;
 }
 
 .outdoor-activities button[aria-pressed="true"] {
   border-color: var(--card-edge);
   color: var(--text-1);
-  background: var(--card-primary);
+  background: var(--tile-hover);
 }
 
 .outdoor-activities button:hover:not([aria-pressed="true"]) {
@@ -4967,20 +4643,91 @@ button.detail-pill {
 
 .outdoor-window-result {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.5rem;
   color: var(--text-2);
   font-size: 0.875rem;
 }
 
+.outdoor-window-recommendation {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.625rem;
+  font-weight: 500;
+}
+
 .outdoor-window-time {
   font-family: var(--font-display);
-  font-size: clamp(0.9375rem, 2.2vw, 1.125rem);
+  font-size: clamp(1.375rem, 4.5vw, 1.75rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--text-1);
+}
+
+.outdoor-window-message {
   font-weight: 600;
   color: var(--text-1);
 }
 
-.outdoor-window-aqi {
-  margin-top: 0.75rem;
+.outdoor-window-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.875rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.outdoor-window-conditions li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.outdoor-window-conditions svg {
+  flex: none;
   color: var(--text-2);
-  font-size: 0.8125rem;
+}
+
+.outdoor-window-aqi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  margin-top: 0.875rem;
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.outdoor-window-aqi strong {
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.outdoor-window-aqi[data-level="3"] .outdoor-window-aqi-level {
+  color: var(--tile-caution);
+}
+
+.outdoor-window-aqi:is([data-level="4"], [data-level="5"], [data-level="6"]) .outdoor-window-aqi-level {
+  color: var(--tile-severe);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :is(.detail-pill--interactive, .outdoor-activities button, .saved-cities-trigger):active {
+    scale: 0.98;
+  }
+}
+
+/* Keep focus, loading status, and selected treatments visible without moving them. */
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .shell,
+  .shell *,
+  .shell *::before,
+  .shell *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
 }

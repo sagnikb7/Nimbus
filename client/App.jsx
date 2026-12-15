@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import Sidebar from './components/Sidebar';
+import { Bookmark } from 'lucide-react';
+import SavedCities from './components/SavedCities';
 import SearchBar from './components/SearchBar';
 import HeaderActions from './components/HeaderActions';
 import CurrentWeather from './components/CurrentWeather';
@@ -125,6 +126,8 @@ export default function App() {
   const [sharing, setSharing] = useState(false);
   const [weatherDetail, setWeatherDetail] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [savedCitiesOpen, setSavedCitiesOpen] = useState(false);
+  const savedCitiesButtonRef = useRef(null);
   const shareCardRef = useRef(null);
 
   // PWA install state (drives the Settings → About install control).
@@ -287,7 +290,7 @@ export default function App() {
   async function handleSearch(query) {
     setError('');
 
-    // upsertCity: always update weather cache; auto-add to dock if not present
+    // Always update the weather cache and add the city to the saved list.
     // (FIFO-evicts oldest unpinned when at cap 5; silently skips if all pinned).
     const upsertCity = (key, data) => {
       setSavedWeather((prev) => ({ ...prev, [key]: data }));
@@ -304,6 +307,8 @@ export default function App() {
           query: `${loc.lat},${loc.lon}`,
           pinned: false,
         };
+        const unresolved = prev.find((c) => !c.key && c.query === query);
+        if (unresolved) return prev.map((c) => c === unresolved ? { ...entry, pinned: c.pinned } : c);
         if (prev.length < 5) return [...prev, entry];
         const evictIdx = prev.findIndex((c) => !c.pinned);
         if (evictIdx === -1) return prev; // all pinned — silently skip
@@ -363,14 +368,15 @@ export default function App() {
     handleSearch(`${place.lat},${place.lon}`);
   }
 
-  function handleTogglePin(key) {
+  function handleTogglePin(city) {
     setSavedCities((prev) =>
-      prev.map((c) => (c.key === key ? { ...c, pinned: !c.pinned } : c))
+      prev.map((c) => (c === city ? { ...c, pinned: !c.pinned } : c))
     );
   }
 
-  function handleRemove(key) {
-    setSavedCities((prev) => prev.filter((c) => c.key !== key));
+  function handleRemove(city) {
+    const { key } = city;
+    setSavedCities((prev) => prev.filter((c) => c !== city));
     setSavedWeather((prev) => {
       const next = { ...prev };
       delete next[key];
@@ -382,11 +388,13 @@ export default function App() {
     }
   }
 
-  function handleSelectCity(key) {
-    const data = savedWeather[key];
+  function handleSelectCity(city) {
+    const data = savedWeather[city.key];
     if (data) {
       setActiveWeather(data);
       setError('');
+    } else {
+      handleSearch(city.query);
     }
   }
 
@@ -563,6 +571,22 @@ export default function App() {
     setWeatherDetail(null);
   }, [activeKey]);
 
+  const savedCitiesButton = savedCities.length > 0 && (
+    <button
+      ref={savedCitiesButtonRef}
+      type="button"
+      className="saved-cities-trigger"
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        setSavedCitiesOpen(true);
+      }}
+    >
+      <Bookmark size={16} aria-hidden="true" />
+      Saved cities
+    </button>
+  );
+
   return (
     <div className="shell">
       <WeatherParticles
@@ -593,32 +617,33 @@ export default function App() {
 
         <main className="main">
           {error && <div className="error-message">{error}</div>}
+          {!activeWeather && savedCitiesButton && <div className="saved-cities-fallback">{savedCitiesButton}</div>}
 
           {activeWeather ? (
             <div className="weather-content" key={activeKey}>
               <AlertsBanner alerts={activeWeather.alerts} />
-              <div className="weather-overview">
-                <CurrentWeather
-                  data={activeWeather}
-                  tempUnit={tempUnit}
-                  freshness={
-                    <FreshnessLabel
-                      cacheKey={activeKey}
-                      providerId={activeWeather.provider}
-                      providerLabel={activeProviderLabel}
-                    />
-                  }
-                />
-                <OutdoorWindow weather={activeWeather} now={now} aqi={aqi} />
-                {astro && (
-                  <SunriseSunset
-                    astro={astro}
-                    nextAstro={activeWeather.daily?.[1]?.astro}
-                    localtime={activeWeather.location.localtime}
-                    isDay={activeWeather.current.is_day}
+              <CurrentWeather
+                data={activeWeather}
+                tempUnit={tempUnit}
+                locationAction={savedCitiesButton}
+                freshness={
+                  <FreshnessLabel
+                    cacheKey={activeKey}
+                    providerId={activeWeather.provider}
+                    providerLabel={activeProviderLabel}
                   />
-                )}
-              </div>
+                }
+              >
+                <OutdoorWindow weather={activeWeather} now={now} aqi={aqi} />
+              </CurrentWeather>
+              {astro && (
+                <SunriseSunset
+                  astro={astro}
+                  nextAstro={activeWeather.daily?.[1]?.astro}
+                  localtime={activeWeather.location.localtime}
+                  isDay={activeWeather.current.is_day}
+                />
+              )}
               <WeatherDetails
                 current={activeWeather.current}
                 pages={detailPages}
@@ -702,8 +727,8 @@ export default function App() {
         </main>
       </div>
 
-      {savedCities.length > 0 && (
-        <Sidebar
+      {savedCitiesOpen && (
+        <SavedCities
           cities={savedCities}
           weatherData={savedWeather}
           activeKey={activeKey}
@@ -711,6 +736,15 @@ export default function App() {
           onRemove={handleRemove}
           onTogglePin={handleTogglePin}
           tempUnit={tempUnit}
+          onClose={() => {
+            setSavedCitiesOpen(false);
+            requestAnimationFrame(() => {
+              if (document.activeElement === document.body) {
+                const target = savedCitiesButtonRef.current ?? scrollerRef.current?.querySelector('.search-bar input');
+                target?.focus({ preventScroll: true });
+              }
+            });
+          }}
         />
       )}
 

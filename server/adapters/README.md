@@ -77,8 +77,9 @@ the client selector all pick it up automatically.
     "hour": [ {
       "time":"YYYY-MM-DD HH:MM", "time_epoch":0, "temp":{"c":0,"f":0},
       "dewpoint":{"c":0,"f":0}, // null when unavailable
-      "humidity":0,"cloud_cover":0,"pressure_mb":0,"visibility_km":0,"uv":0, // optional hourly readings
+      "humidity":0,"cloud_cover":0,"pressure_mb":0,"visibility_km":0,"uv":0,"feels_like_c":0, // optional hourly readings
       "condition":{"id":1000,"text":"Clear"}, "is_day":1, "chance_of_rain":0, // null when unavailable
+      "chance_of_snow":0, // WeatherAPI only, null when unavailable
       "precip_mm":0, "snow_cm":0, // precipitation amount may be null
       "wind":{"speed_kph":0,"dir":"NW","degree":0,"gust_kph":0}
     } ]

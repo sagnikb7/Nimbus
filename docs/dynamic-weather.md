@@ -16,5 +16,10 @@ motion preference can change independently. Design controls with
 `--ui-accent`, and pair a solid accent fill with `--on-accent`. Use background
 tint and accent text for selected reference-scale rows.
 
+In Current weather, place the large day or night icon opposite the temperature
+and let the condition label wrap below it. Move the high, feels-like, and low
+readings below the pair on narrow phones. Use the static icon for reduced
+motion and keep hourly and daily forecast icons static.
+
 The corner glow in `body::before` is static and theme-specific. See
 [particles](particles.md) for precipitation, stars, and reduced motion.

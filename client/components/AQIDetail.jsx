@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import useAnimatedNumber from '../hooks/useAnimatedNumber';
 import DetailReading from './DetailReading';
 import {
   AQI_LEVELS,
@@ -46,14 +45,13 @@ export default function AQIDetail({ airQuality }) {
   const pollutants = getSortedPollutants(airQuality);
   const summary = getAQISummary(airQuality);
 
-  const animAqi = useAnimatedNumber(numericAqi ?? 0);
 
   return (
     <>
       <DetailReading
         kind="aqi"
         label={numericAqi != null ? 'Current US AQI' : 'Current EPA category'}
-        value={numericAqi != null ? animAqi : epa}
+        value={numericAqi ?? epa}
         status={<span className={`aqi-badge ${level.className}`}>{level.label}</span>}
       />
 

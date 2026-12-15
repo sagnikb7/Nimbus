@@ -38,7 +38,6 @@ export default function Forecast({ days, tempUnit }) {
             <div
               className={`forecast-row${isToday ? ' is-today' : ''}`}
               key={day.date}
-              style={{ animationDelay: `${i * 80}ms` }}
             >
               <div className="forecast-when">
                 <span className="forecast-day">{weekday}</span>

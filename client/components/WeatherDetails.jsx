@@ -28,7 +28,7 @@ export default function WeatherDetails({ current, pages, aqi, tempUnit, moon, fo
 
   return (
     <div className="weather-metrics">
-      {pages.map(({ id, title }, i) => {
+      {pages.map(({ id, title }) => {
         const unit = ATMOSPHERE_METRICS[id]?.unit;
         const suffix = unit === '%' ? '%' : unit ? ` ${unit}` : '';
         const tile = tiles[id] ?? { label: title, value: `${formatMetricNumber(current[id])}${suffix}` };
@@ -42,7 +42,7 @@ export default function WeatherDetails({ current, pages, aqi, tempUnit, moon, fo
           <button
             className={cls}
             key={id}
-            style={{ animationDelay: `${i * 60}ms`, ...(alert ? { '--alert-color': alert.color } : null) }}
+            style={alert ? { '--alert-color': alert.color } : undefined}
             onClick={(event) => onOpenDetail(id, event)}
             type="button"
           >

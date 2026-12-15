@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import useAnimatedNumber from '../hooks/useAnimatedNumber';
 import { getWeatherIcon } from '../utils/weatherIcon';
 
 // Live clock in the city's own timezone, so users can relate the sunrise/sunset
@@ -30,7 +29,7 @@ function useCityClock(tzId, fallbackLocaltime) {
   return time;
 }
 
-export default function CurrentWeather({ data, tempUnit, freshness }) {
+export default function CurrentWeather({ data, tempUnit, freshness, locationAction, children }) {
   const { location, current } = data;
 
   const date = new Date(location.localtime);
@@ -47,13 +46,16 @@ export default function CurrentWeather({ data, tempUnit, freshness }) {
 
   const localTime = useCityClock(location.timezone, location.localtime);
 
-  const animTemp = useAnimatedNumber(Math.round(current.temp[tempUnit]));
-  const animFeels = useAnimatedNumber(Math.round(current.feels_like[tempUnit]));
+  const temperature = Math.round(current.temp[tempUnit]);
+  const feelsLike = Math.round(current.feels_like[tempUnit]);
 
   return (
     <div className="current-weather">
       <div className="current-location">
-        <h2 className="current-city">{location.name}</h2>
+        <div className="current-location-heading">
+          <h2 className="current-city">{location.name}</h2>
+          {locationAction}
+        </div>
         <p className="current-region">
           {[location.region, location.country].filter(Boolean).join(', ')}
         </p>
@@ -73,42 +75,41 @@ export default function CurrentWeather({ data, tempUnit, freshness }) {
 
       <div className="current-main">
         <div className="current-temp">
-          <span className="current-temp-value">{animTemp}</span>
+          <span className="current-temp-value">{temperature}</span>
           <span className="current-temp-deg">&deg;</span>
         </div>
 
-        <div className="current-side">
-          <div className="current-condition">
-            <img src={iconUrl} alt={current.condition.text} />
-            <span>{current.condition.text}</span>
-          </div>
+        <div className="current-condition">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcSet={getWeatherIcon(current.condition.id, current.is_day)} />
+            <img src={iconUrl} alt="" width="160" height="160" />
+          </picture>
+          <span>{current.condition.text}</span>
+        </div>
 
-          <div className="current-stats">
-            {hi !== null && (
-              <span className="current-stat" title="High">
-                <svg className="current-stat-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-label="High">
-                  <path d="M8 13V3" />
-                  <path d="M4 7l4-4 4 4" />
-                </svg>
-                <span className="current-stat-val">{hi}&deg;</span>
-              </span>
-            )}
-            {hi !== null && <span className="current-stat-sep" />}
-            <span className="current-stat current-stat--accent" title="Feels like">
-              <span className="current-stat-key">Feels</span>
-              <span className="current-stat-val">{animFeels}&deg;</span>
+        <div className="current-stats">
+          {hi !== null && (
+            <span className="current-stat" title="High">
+              <svg className="current-stat-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-label="High">
+                <path d="M8 13V3" />
+                <path d="M4 7l4-4 4 4" />
+              </svg>
+              <span className="current-stat-val">{hi}&deg;</span>
             </span>
-            {lo !== null && <span className="current-stat-sep" />}
-            {lo !== null && (
-              <span className="current-stat" title="Low">
-                <svg className="current-stat-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-label="Low">
-                  <path d="M8 3v10" />
-                  <path d="M4 9l4 4 4-4" />
-                </svg>
-                <span className="current-stat-val">{lo}&deg;</span>
-              </span>
-            )}
-          </div>
+          )}
+          <span className="current-stat current-stat--accent" title="Feels like">
+            <span className="current-stat-key">Feels</span>
+            <span className="current-stat-val">{feelsLike}&deg;</span>
+          </span>
+          {lo !== null && (
+            <span className="current-stat" title="Low">
+              <svg className="current-stat-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-label="Low">
+                <path d="M8 3v10" />
+                <path d="M4 9l4 4 4-4" />
+              </svg>
+              <span className="current-stat-val">{lo}&deg;</span>
+            </span>
+          )}
         </div>
       </div>
 
@@ -131,6 +132,7 @@ export default function CurrentWeather({ data, tempUnit, freshness }) {
         </span>
       </div>
 
+      {children}
       {freshness && <div className="current-freshness">{freshness}</div>}
     </div>
   );

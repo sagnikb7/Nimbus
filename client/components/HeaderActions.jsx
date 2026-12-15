@@ -90,9 +90,13 @@ export default function HeaderActions({ hasWeather, refreshing, sharing, onRefre
         )}
         <button
           className="settings-btn"
-          onClick={() => runAction(onSettings)}
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            runAction(onSettings);
+          }}
           title="Settings"
           aria-label="Settings"
+          aria-haspopup="dialog"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="3" />

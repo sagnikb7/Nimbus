@@ -1,17 +1,16 @@
 import { useState } from 'react';
-import { Footprints, PersonRunning, Route } from 'lucide-react';
+import { CloudRain, DropletOff, Footprints, Moon, PersonRunning, Route, Snowflake, Sun, Wind } from 'lucide-react';
 import {
-  describeOutdoorWindow, formatOutdoorWindow, getOutdoorWindow, OUTDOOR_ACTIVITIES,
+  formatOutdoorWindow, getOutdoorConditions, getOutdoorWindow, OUTDOOR_ACTIVITIES,
 } from '../utils/outdoorWindow';
 
 const activityIcons = { walk: Footprints, run: PersonRunning, commute: Route };
+const conditionIcons = { dry: DropletOff, precip: CloudRain, snow: Snowflake, wind: Wind, uv: Sun, dark: Moon };
 
 export default function OutdoorWindow({ weather, now, aqi }) {
   const [selected, setSelected] = useState('walk');
   const result = getOutdoorWindow(weather, selected, now);
-  const label = OUTDOOR_ACTIVITIES[selected].label.toLowerCase();
-  const aqiReading = aqi.numeric != null ? aqi.numeric : aqi.level?.label;
-  const aqiLabel = aqi.numeric != null && aqi.level ? ` · ${aqi.level.label}` : '';
+  const label = OUTDOOR_ACTIVITIES[selected].label;
 
   return (
     <section className="outdoor-window" aria-labelledby="outdoor-window-title">
@@ -36,27 +35,36 @@ export default function OutdoorWindow({ weather, now, aqi }) {
         </div>
       </header>
 
-      <div className="outdoor-window-result" aria-live="polite">
+      <div className="outdoor-window-result" aria-live="polite" aria-atomic="true">
         {result.kind === 'window' ? (
           <>
-            <p className="outdoor-window-time">Best weather window for a {label} · {formatOutdoorWindow(result)}</p>
-            <p>{describeOutdoorWindow(result.slots)}</p>
+            <p className="outdoor-window-recommendation">
+              <strong className="outdoor-window-time">{formatOutdoorWindow(result)}</strong>
+              <span>{label}</span>
+            </p>
+            <ul className="outdoor-window-conditions" role="list">
+              {getOutdoorConditions(result.slots).map(({ kind, text }) => {
+                const Icon = conditionIcons[kind];
+                return <li key={kind}><Icon aria-hidden="true" size={15} />{text}</li>;
+              })}
+            </ul>
           </>
         ) : result.kind === 'rough' ? (
           <>
-            <p className="outdoor-window-time">No good weather window in the next 12 hours</p>
-            <p>Check the hourly forecast and any active weather alerts before heading out.</p>
+            <p className="outdoor-window-message">{label} · No recommended window</p>
+            <p>Check the next 12 hours and any weather alerts.</p>
           </>
         ) : (
-          <>
-            <p className="outdoor-window-time">Not enough hourly data to compare</p>
-            <p>A complete forecast window is needed for a {label}.</p>
-          </>
+          <p className="outdoor-window-message">{label} · Not enough forecast data</p>
         )}
       </div>
 
-      {aqiReading != null && (
-        <p className="outdoor-window-aqi">Current AQI · <strong>{aqiReading}{aqiLabel}</strong></p>
+      {aqi.level && (
+        <p className="outdoor-window-aqi" data-level={aqi.level.index}>
+          <span>Current AQI</span>
+          {aqi.numeric != null && <strong>{aqi.numeric}</strong>}
+          <span className="outdoor-window-aqi-level">{aqi.level.label}</span>
+        </p>
       )}
     </section>
   );

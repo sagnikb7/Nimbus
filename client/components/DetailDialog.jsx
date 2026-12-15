@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import CloseButton from './CloseButton';
 
-export default function DetailDialog({ title, closeLabel, previous, next, onNavigate, onClose, children }) {
+export default function DetailDialog({ title, closeLabel, contentLabel = `${title} readings and forecast`, previous, next, onNavigate, onClose, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -40,7 +40,7 @@ export default function DetailDialog({ title, closeLabel, previous, next, onNavi
         </div>
         <CloseButton className="detail-dialog-close" onClick={close} label={closeLabel} />
       </header>
-      <div key={title} className="detail-scroll" tabIndex={0} role="region" aria-label={`${title} readings and forecast`}>
+      <div key={title} className="detail-scroll" tabIndex={0} role="region" aria-label={contentLabel}>
         <div className="detail-content">{children}</div>
       </div>
     </dialog>

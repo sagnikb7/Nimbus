@@ -1,5 +1,4 @@
-import useOverlayDismiss from '../hooks/useOverlayDismiss';
-import CloseButton from './CloseButton';
+import DetailDialog from './DetailDialog';
 
 // Icons kept inline so the panel is self-contained (stroke = currentColor).
 const SunIcon = () => (
@@ -85,22 +84,9 @@ export default function SettingsPanel({
   const available = providers.filter((p) => p.available);
   const selected = providers.find((p) => p.id === weatherProvider);
 
-  useOverlayDismiss(onClose);
-
   return (
-    <div className="settings-overlay" onClick={onClose}>
-      <div
-        className="settings-panel"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Settings"
-      >
-        <div className="settings-header">
-          <span className="settings-title">Settings</span>
-          <CloseButton className="settings-close" onClick={onClose} label="Close settings" />
-        </div>
-
+    <DetailDialog title="Settings" closeLabel="Close settings" contentLabel="Weather preferences" onClose={onClose}>
+      <div className="settings-content">
         <section className="settings-section">
           <h3 className="settings-label">Appearance</h3>
           <div className="settings-card">
@@ -260,6 +246,6 @@ export default function SettingsPanel({
           </div>
         </section>
       </div>
-    </div>
+    </DetailDialog>
   );
 }

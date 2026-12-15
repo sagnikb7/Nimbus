@@ -2,12 +2,17 @@
 
 ## Product behavior
 
-Place a compact card after Current weather. Walk is the default. Let users
-switch between Walk, Run, and Commute using icons with accessible names and
-hover labels. Compare complete windows in the next 12 hours. Walk uses two
-hours, while Run and Commute use one hour. Show the
-recommended window in the city's local time with one sentence that describes
-the forecast behind it. Show current AQI separately when available.
+Use a compact section inside Current weather, between the humidity and wind
+row and the update timestamp. Separate it with a subtle horizontal divider.
+Wrap the controls below the heading when space is tight. Walk is the default.
+Use icon controls with accessible names and hover labels. Compare complete
+windows in the next 12 hours. Walk uses two hours, while Run and Commute use
+one hour. Make the city-local time range the largest text in the section and
+keep the selected activity next to it. Pair conditions with simple icons and
+let the cues wrap on narrow screens. Show UV from 3 upwards and flag windows
+that extend into the dark. Put current AQI on a separate line with its category
+in text, using color to reinforce elevated readings. Keep the section on the
+Current weather surface.
 
 ## Data and ranking
 
@@ -22,11 +27,19 @@ the forecast behind it. Show current AQI separately when available.
   wind and UV, temperature, and daylight. Runners give more weight to heat and
   UV. Commutes give more weight to rain and earlier departures. Rank by the
   worst relevant conditions in the window and prefer earlier windows when
-  scores are equal. Display the peak hourly chance as such when nonzero.
+  scores are equal. Use apparent temperature when provided and fall back to
+  air temperature for older forecasts. Open-Meteo reports precipitation
+  probability. WeatherAPI reports separate rain and snow chances. Label the
+  highest reading with its type and hourly period. Chance affects ranking,
+  while the amount of precipitation determines the heavy-precipitation cutoff.
   [NWS explanation of precipitation probability](https://www.weather.gov/lmk/pops)
-- Reject hours with a severe or extreme provider alert, thunderstorm
-  conditions, high gusts, very high UV, heavy precipitation, or outlying
-  temperatures. The numeric cutoffs are Nimbus screening rules for comparisons.
+- Reject overlapping severe or extreme provider alerts, freezing rain, and
+  forecast thunderstorms. Leave a full hour after a forecast thunderstorm
+  because only hourly data is available. Also screen out gusts or sustained
+  wind at 62 km/h, UV at 8, precipitation at 7.6 mm in an hour, and apparent
+  temperatures of −10°C or colder, 32°C or hotter for runs, and 35°C or hotter
+  for walks and commutes. These cutoffs are Nimbus forecast filters. Official
+  alerts and observed conditions take priority.
   [NWS lightning guidance](https://www.weather.gov/safety/lightning-safety) ·
   [WHO UV index guidance](https://www.who.int/News-Room/Questions-and-Answers/Item/Radiation-the-Ultraviolet-%28Uv%29-Index)
 - Require valid rain, wind, and temperature inputs across the whole window.

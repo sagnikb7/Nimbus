@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import useAnimatedNumber from '../hooks/useAnimatedNumber';
 import DetailReading from './DetailReading';
 import WindHourlyGraph from './WindHourlyGraph';
 import { formatHour } from '../utils/chart';
@@ -54,13 +53,13 @@ export default function WindDetail({ current, forecastDays, localtime, tempUnit 
   const todayMax = forecastDays?.[0]?.max_wind_kph;
   const gustDelta = Math.round((current.wind.gust_kph || 0) - (current.wind.speed_kph || 0));
 
-  const animSpeed = useAnimatedNumber(Math.round(current.wind.speed_kph));
-  const animGust = useAnimatedNumber(Math.round(current.wind.gust_kph || 0));
+  const speed = Math.round(current.wind.speed_kph);
+  const gust = Math.round(current.wind.gust_kph || 0);
 
   return (
     <>
-      <DetailReading kind="wind" label="Current wind" value={animSpeed} unit="km/h" status={category.label}>
-        {animSpeed > 0 && <p className="detail-reading-meta">From {current.wind.dir} · {current.wind.degree}°</p>}
+      <DetailReading kind="wind" label="Current wind" value={speed} unit="km/h" status={category.label}>
+        {speed > 0 && <p className="detail-reading-meta">From {current.wind.dir} · {current.wind.degree}°</p>}
         {windChill && <p className="detail-reading-meta">Wind chill · feels like {feelsLike}°</p>}
       </DetailReading>
 
@@ -81,7 +80,7 @@ export default function WindDetail({ current, forecastDays, localtime, tempUnit 
         </div>
         <div className="wind-gust-row">
           <div className="wind-gust-stat">
-            <span className="wind-stat-value">{animGust} km/h</span>
+            <span className="wind-stat-value">{gust} km/h</span>
             <span className="wind-stat-label">Current Gust</span>
           </div>
           <div className="wind-gust-stat">

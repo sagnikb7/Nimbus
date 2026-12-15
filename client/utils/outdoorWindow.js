@@ -1,12 +1,13 @@
-import { STORM_CODES } from './weatherMood';
+import { RAIN_CODES, SNOW_CODES, STORM_CODES } from './weatherMood';
 
 const HOUR = 3_600_000;
 const LOOKAHEAD = 12 * HOUR;
+const FREEZING_RAIN_CODES = new Set([1072, 1168, 1171, 1198, 1201]);
 
 export const OUTDOOR_ACTIVITIES = {
-  walk: { label: 'Walk', hours: 2, comfortable: [12, 27], weights: { rain: 1, wind: 1, uv: 1, temperature: 1, wait: 1 } },
-  run: { label: 'Run', hours: 1, comfortable: [8, 21], weights: { rain: 0.8, wind: 1.1, uv: 1.6, temperature: 2, wait: 0.8 } },
-  commute: { label: 'Commute', hours: 1, comfortable: [10, 29], weights: { rain: 1.5, wind: 1, uv: 0.6, temperature: 0.7, wait: 2.5 } },
+  walk: { label: 'Walk', hours: 2, comfortable: [12, 27], heatLimit: 35, weights: { rain: 1, wind: 1, uv: 1, temperature: 1, wait: 1 } },
+  run: { label: 'Run', hours: 1, comfortable: [8, 21], heatLimit: 32, weights: { rain: 0.8, wind: 1.1, uv: 1.6, temperature: 2, wait: 0.8 } },
+  commute: { label: 'Commute', hours: 1, comfortable: [10, 29], heatLimit: 35, weights: { rain: 1.5, wind: 1, uv: 0.6, temperature: 0.7, wait: 2.5 } },
 };
 
 function wallHour(time) {
@@ -57,26 +58,33 @@ function getSlot(rows, start, precedingHour) {
   if (!row || !period) return null;
 
   const rain = period.chance_of_rain;
+  const snowChance = precedingHour ? 0 : period.chance_of_snow ?? 0;
   const amount = period.precip_mm;
   const speed = row.wind?.speed_kph;
-  const temp = row.temp?.c;
-  if (!Number.isFinite(rain) || !Number.isFinite(amount) || !Number.isFinite(speed) || !Number.isFinite(temp)) return null;
+  const temp = Number.isFinite(row.feels_like_c) ? row.feels_like_c : row.temp?.c;
+  if (![rain, snowChance, amount, speed, temp].every(Number.isFinite)
+    || rain < 0 || rain > 100 || snowChance < 0 || snowChance > 100 || amount < 0 || speed < 0) return null;
 
   const gust = period.wind?.gust_kph;
+  const code = period.condition?.id;
   return {
-    rain,
+    chance: Math.max(rain, snowChance),
+    chanceType: precedingHour ? 'Precip' : snowChance > rain ? 'Snow' : 'Rain',
     amount,
     speed,
     temp,
     gust: Number.isFinite(gust) ? gust : null,
     uv: Number.isFinite(period.uv) ? period.uv : null,
     daylight: row.is_day == null ? null : Boolean(row.is_day),
-    storm: STORM_CODES.has(period.condition?.id) || STORM_CODES.has(row.condition?.id),
+    freezingRain: FREEZING_RAIN_CODES.has(code),
+    snow: period.snow_cm > 0 || SNOW_CODES.has(code),
+    snowChance,
+    wet: RAIN_CODES.has(code),
   };
 }
 
 function scoreWindow(slots, activity, start, now) {
-  const rain = Math.max(...slots.map((slot) => slot.rain));
+  const rain = Math.max(...slots.map((slot) => slot.chance));
   const amount = slots.reduce((total, slot) => total + slot.amount, 0);
   const wind = Math.max(...slots.map((slot) => Math.max(slot.speed, slot.gust ?? slot.speed)));
   const uv = Math.max(...slots.map((slot) => slot.uv ?? 3));
@@ -108,6 +116,7 @@ export function getOutdoorWindow(weather, activityId, now = new Date()) {
   let best = null;
   const precedingHour = weather.provider === 'open-meteo';
   const startHour = Math.ceil(localNow / HOUR) * HOUR;
+  const stormAt = (start) => STORM_CODES.has(rows.get(start + (precedingHour ? HOUR : 0))?.condition?.id);
 
   for (let start = startHour; start + activity.hours * HOUR <= localNow + LOOKAHEAD; start += HOUR) {
     const end = start + activity.hours * HOUR;
@@ -115,9 +124,12 @@ export function getOutdoorWindow(weather, activityId, now = new Date()) {
     if (slots.some((slot) => slot === null)) continue;
     complete = true;
     if (alertIntervals.some((alert) => start < alert.end && end > alert.start)) continue;
-    if (slots.some(({ rain, amount, speed, gust, uv, storm, temp }) => (
-      storm || rain >= 80 || amount >= 7.6 || Math.max(speed, gust ?? speed) >= 62
-        || uv >= 8 || temp >= 35 || temp <= -10
+    // A forecast only gives hourly resolution. Keep the first whole hour
+    // after a forecast thunderstorm out of the recommendations too.
+    if (stormAt(start - HOUR) || slots.some((_, offset) => stormAt(start + offset * HOUR))) continue;
+    if (slots.some(({ amount, speed, gust, uv, freezingRain, temp }) => (
+      freezingRain || amount >= 7.6 || Math.max(speed, gust ?? speed) >= 62
+        || uv >= 8 || temp >= activity.heatLimit || temp <= -10
     ))) continue;
 
     const score = scoreWindow(slots, activity, start, localNow);
@@ -141,18 +153,26 @@ export function formatOutdoorWindow({ start, end, today }) {
   return `${prefix}${first.slice(-2) === last.slice(-2) ? first.slice(0, -3) : first}–${last}`;
 }
 
-export function describeOutdoorWindow(slots) {
-  const peakRain = Math.round(Math.max(...slots.map((slot) => slot.rain)));
+export function getOutdoorConditions(slots) {
+  const peak = slots.reduce((highest, slot) => slot.chance > highest.chance ? slot : highest);
   const total = slots.reduce((sum, slot) => sum + slot.amount, 0);
   const wind = Math.round(Math.max(...slots.map((slot) => slot.speed)));
   const gust = Math.round(Math.max(...slots.map((slot) => slot.gust ?? 0)));
-  const rain = peakRain === 0 && total === 0 ? 'No rain in the forecast'
-    : peakRain === 0 ? `About ${Math.round(total * 10) / 10} mm of precipitation forecast`
-    : peakRain <= 25 ? `Low rain chance (up to ${peakRain}% per hour)`
-    : `Up to ${peakRain}% rain chance per hour`;
-  const facts = [rain, gust > Math.max(25, wind + 5) ? `gusts up to ${gust} km/h` : `wind up to ${wind} km/h`];
-  if (slots.every(({ uv }) => uv != null)) facts.push(`UV up to ${Math.round(Math.max(...slots.map((slot) => slot.uv)) * 10) / 10}`);
-  if (slots.every(({ daylight }) => daylight === false)) facts.push('after dark');
-  else if (slots.some(({ daylight }) => daylight === false)) facts.push('partly after dark');
-  return `${facts.join(' · ')}.`;
+  const snow = slots.some((slot) => slot.snow);
+  const wet = slots.some((slot) => slot.wet);
+  const dry = peak.chance === 0 && total === 0 && !snow && !wet;
+  const precipitation = peak.chance > 0 ? `${peak.chanceType} ${Math.round(peak.chance)}% hourly`
+    : snow ? 'Snow forecast' : wet ? 'Rain forecast' : dry ? 'Dry forecast' : 'Precip forecast';
+  const facts = [
+    { kind: peak.chanceType === 'Snow' || (peak.chance === 0 && snow) ? 'snow' : dry ? 'dry' : 'precip', text: precipitation },
+    { kind: 'wind', text: gust > Math.max(25, wind + 5) ? `Gusts ${gust} km/h` : `Wind ${wind} km/h` },
+  ];
+  if (peak.chance > 0 && peak.chanceType !== 'Snow' && (snow || slots.some((slot) => slot.snowChance > 0))) {
+    facts.push({ kind: 'snow', text: snow ? 'Snow forecast' : 'Snow possible' });
+  }
+  const uv = Math.max(...slots.map((slot) => slot.uv ?? 0));
+  if (uv >= 3) facts.push({ kind: 'uv', text: `UV ${Math.round(uv * 10) / 10}` });
+  if (slots.every(({ daylight }) => daylight === false)) facts.push({ kind: 'dark', text: 'After dark' });
+  else if (slots.some(({ daylight }) => daylight === false)) facts.push({ kind: 'dark', text: 'Partly after dark' });
+  return facts;
 }

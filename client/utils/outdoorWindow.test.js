@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeOutdoorWindow, formatOutdoorWindow, getOutdoorWindow } from './outdoorWindow';
+import { formatOutdoorWindow, getOutdoorConditions, getOutdoorWindow } from './outdoorWindow';
 
 const now = new Date('2026-12-15T06:30:00Z');
 const hour = (h, changes = {}) => ({
@@ -19,7 +19,9 @@ describe('outdoor forecast windows', () => {
     ]), 'walk', now);
     expect(result.kind).toBe('window');
     expect(formatOutdoorWindow(result)).toBe('8–10 AM');
-    expect(describeOutdoorWindow(result.slots)).toBe('Low rain chance (up to 5% per hour) · wind up to 10 km/h · UV up to 1.');
+    expect(getOutdoorConditions(result.slots)).toEqual([
+      { kind: 'precip', text: 'Rain 5% hourly' }, { kind: 'wind', text: 'Wind 10 km/h' },
+    ]);
   });
 
   it('prefers a cooler hour for a run and an earlier dry hour for a commute', () => {
@@ -34,7 +36,8 @@ describe('outdoor forecast windows', () => {
     ], { provider: 'open-meteo' });
     const result = getOutdoorWindow(weather, 'walk', now);
     expect(formatOutdoorWindow(result)).toBe('7–9 AM');
-    expect(result.slots.map(({ rain, uv }) => [rain, uv])).toEqual([[5, 1], [5, 1]]);
+    expect(result.slots.map(({ chance, uv }) => [chance, uv])).toEqual([[5, 1], [5, 1]]);
+    expect(getOutdoorConditions(result.slots)[0].text).toBe('Precip 5% hourly');
   });
 
   it('does not recommend thunderstorm hours, heavy rain, or overlapping severe alerts', () => {
@@ -51,6 +54,29 @@ describe('outdoor forecast windows', () => {
     expect(formatOutdoorWindow(getOutdoorWindow(weather, 'walk', now))).toBe('8–10 AM');
   });
 
+  it('keeps the hour after a storm and hours with freezing rain out of the ranking', () => {
+    const weather = forecast([
+      hour(7, { condition: { id: 1276 } }), hour(8), hour(9, { condition: { id: 1198 } }), hour(10),
+    ]);
+    expect(formatOutdoorWindow(getOutdoorWindow(weather, 'run', now))).toBe('10–11 AM');
+  });
+
+  it('uses apparent heat for runs and distinguishes likely rain from heavy rain', () => {
+    const weather = forecast([
+      hour(7, { feels_like_c: 33 }), hour(8, { chance_of_rain: 90, precip_mm: 0.1 }),
+    ]);
+    const result = getOutdoorWindow(weather, 'run', now);
+    expect(formatOutdoorWindow(result)).toBe('8–9 AM');
+    expect(getOutdoorConditions(result.slots)[0].text).toBe('Rain 90% hourly');
+  });
+
+  it('shows snow probabilities and actionable UV with the correct icons', () => {
+    const result = getOutdoorWindow(forecast([hour(7, { chance_of_rain: 0, chance_of_snow: 40, uv: 3 })]), 'run', now);
+    expect(getOutdoorConditions(result.slots)).toEqual([
+      { kind: 'snow', text: 'Snow 40% hourly' }, { kind: 'wind', text: 'Wind 10 km/h' }, { kind: 'uv', text: 'UV 3' },
+    ]);
+  });
+
   it('does not bridge gaps, ambiguous clocks, or missing rainfall readings', () => {
     const hours = [hour(7), hour(7), hour(8), hour(10, { chance_of_rain: null }), hour(11)];
     expect(getOutdoorWindow(forecast(hours), 'walk', now)).toEqual({ kind: 'unavailable' });
@@ -62,7 +88,7 @@ describe('outdoor forecast windows', () => {
     }];
     const result = getOutdoorWindow(forecast(hours, { location: { timezone: 'Asia/Kolkata' } }), 'run', new Date('2026-12-15T18:00:00Z'));
     expect(formatOutdoorWindow(result)).toBe('Tomorrow, 12–1 AM');
-    expect(describeOutdoorWindow(result.slots)).toContain('after dark');
-    expect(describeOutdoorWindow(result.slots)).not.toMatch(/UV/i);
+    expect(getOutdoorConditions(result.slots)).toContainEqual({ kind: 'dark', text: 'After dark' });
+    expect(getOutdoorConditions(result.slots).some(({ kind }) => kind === 'uv')).toBe(false);
   });
 });
