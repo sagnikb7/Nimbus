@@ -16,6 +16,14 @@ Open-Meteo uses BigDataCloud for best-effort reverse geocoding of coordinates.
 The WeatherAPI adapter sends the city name or coordinates as its `q` value.
 Check vendor plans and attribution terms before adding a new data dependency.
 
+## Hourly dashboard summary
+
+Summarize the next three hours using the highest available hourly rain or
+snow chance. Open-Meteo attaches the probability to the end of the hour and
+WeatherAPI attaches it to the start. When there is no positive probability
+reading, show the available temperature range in the selected unit. The
+summary describes a forecast window without predicting a rain start time.
+
 ## Dew point
 
 Both adapters normalize current and hourly dew point into Celsius and Fahrenheit.

@@ -661,6 +661,7 @@ export default function App() {
                   forecastDays={activeWeather.daily}
                   localtime={activeWeather.location.localtime}
                   tempUnit={tempUnit}
+                  provider={activeWeather.provider}
                 />
               )}
               {activeWeather.daily?.length > 0 && (

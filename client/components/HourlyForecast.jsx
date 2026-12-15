@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { getWeatherIcon } from '../utils/weatherIcon';
 import { smoothLine, hourLabel } from '../utils/chart';
+import { getHourlySummary } from '../utils/hourlySummary';
 
 // Fixed layout geometry (px). JS owns it so the SVG curve and the per-column
 // labels/values/bars stay pixel-aligned; CSS only handles color & type.
@@ -14,19 +15,16 @@ const Y_BOT = 58;    // curve y for the coldest hour
 const DAMP_RANGE = 12; // °span that maps to full curve amplitude (smaller = gentler)
 const RAIN_LABEL_MIN = 30; // show the % only when it's worth reading
 
-export default function HourlyForecast({ forecastDays, localtime, tempUnit }) {
+export default function HourlyForecast({ forecastDays, localtime, tempUnit, provider }) {
   const model = useMemo(() => {
     const now = new Date(localtime);
 
     // Window: current hour → +24h (same as before), capped at 24 points.
-    const hours = [];
-    for (const day of forecastDays) {
-      for (const hour of day.hour) {
-        const diffH = (new Date(hour.time) - now) / 3.6e6;
-        if (diffH >= -0.5 && diffH <= 24) hours.push(hour);
-      }
-    }
-    const window = hours.slice(0, 24);
+    const hours = forecastDays.flatMap((day) => day.hour ?? []);
+    const window = hours.filter((hour) => {
+      const diffH = (new Date(hour.time) - now) / 3.6e6;
+      return diffH >= -0.5 && diffH <= 24;
+    }).slice(0, 24);
     if (window.length === 0) return null;
 
     // Temperatures in the displayed unit drive both the curve and the labels.
@@ -68,26 +66,13 @@ export default function HourlyForecast({ forecastDays, localtime, tempUnit }) {
 
     const hasRain = window.some((h) => (h.chance_of_rain ?? 0) > 0);
 
-    // Micro-summary: trend + a rain heads-up, from the data we already have.
-    // Trend = the biggest swing from "now" across the window (so an overnight
-    // drop reads as "Cooling" even if temps recover a day later).
-    let peak = 0;
-    for (const c of cols) {
-      if (Math.abs(c.temp - first.temp) > Math.abs(peak)) peak = c.temp - first.temp;
-    }
-    const trend =
-      peak >= 2 ? { arrow: '↑', word: 'Warming' } : peak <= -2 ? { arrow: '↓', word: 'Cooling' } : { arrow: '→', word: 'Steady' };
-    const rainHour = cols.find((c) => !c.isNow && c.chance >= 40);
-    const maxChance = Math.max(...cols.map((c) => c.chance));
-    let rainNote = '';
-    if (rainHour) rainNote = `Rain by ${rainHour.label}`;
-    else if (maxChance >= 30) rainNote = 'Showers possible';
+    const summary = getHourlySummary(hours, localtime, tempUnit, provider);
 
-    return { cols, width, line, area, hasRain, trend, rainNote };
-  }, [forecastDays, localtime, tempUnit]);
+    return { cols, width, line, area, hasRain, summary };
+  }, [forecastDays, localtime, tempUnit, provider]);
 
   if (!model) return null;
-  const { cols, width, line, area, hasRain, trend, rainNote } = model;
+  const { cols, width, line, area, hasRain, summary } = model;
 
   const graphTop = H_TIME + H_ICON;
 
@@ -95,10 +80,7 @@ export default function HourlyForecast({ forecastDays, localtime, tempUnit }) {
     <div className="hourly">
       <div className="hourly-head">
         <h3 className="hourly-title">Hourly</h3>
-        <span className="hourly-summary">
-          <span className="hourly-summary-trend">{trend.arrow} {trend.word}</span>
-          {rainNote && <span className="hourly-summary-rain"> · {rainNote}</span>}
-        </span>
+        {summary && <p className="hourly-summary"><strong>{summary}</strong> · Next 3 h</p>}
       </div>
 
       <div className="hourly-scroll">

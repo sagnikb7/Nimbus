@@ -13,6 +13,8 @@ let the cues wrap on narrow screens. Show UV from 3 upwards and flag windows
 that extend into the dark. Put the time and activity on the first line and
 weather cues on the second. Allow wrapping at narrow widths and larger text
 sizes. Use one font family and a shared size for supporting text.
+Leave more space above the recommendation and before the source line than
+between the time and forecast cues.
 
 ## Data and ranking
 
