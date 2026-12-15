@@ -6,6 +6,28 @@ export const UV_BANDS = [
   { min: 11, label: 'Extreme', range: '11+' },
 ];
 
+// Met Office visibility categories, with NWS dense and very dense fog
+// thresholds split out below 0.4 km and 0.16 km respectively.
+export const VISIBILITY_BANDS = [
+  { min: 0, max: 0.16, label: 'Very dense', range: 'Under 160 m', guidance: 'Travel may be hazardous. Consider delaying a trip.' },
+  { min: 0.16, max: 0.4, label: 'Dense', range: '160–400 m', guidance: 'Avoid driving in dense fog if possible.' },
+  { min: 0.4, max: 1, label: 'Very poor', range: '400 m–1 km', guidance: 'Short sightlines. Slow down and leave extra space.' },
+  { min: 1, max: 4, label: 'Poor', range: '1–4 km', guidance: 'Reduced sightlines; watch for quickly changing patches.' },
+  { min: 4, max: 10, label: 'Moderate', range: '4–10 km', guidance: 'Distant landmarks may be harder to see.' },
+  { min: 10, max: Infinity, label: 'Good', range: '10 km or more', guidance: 'Longer sightlines; check local conditions before travel.' },
+];
+
+export function getVisibilityBand(km) {
+  if (!Number.isFinite(km) || km < 0) return null;
+  return VISIBILITY_BANDS.find(({ min, max }) => km >= min && km < max) ?? null;
+}
+
+export function formatVisibilityReading(km) {
+  if (!Number.isFinite(km) || km < 0) return { value: '—', unit: '' };
+  if (km < 0.1) return { value: Math.round(km * 1000), unit: 'm' };
+  return { value: formatMetricNumber(km), unit: 'km' };
+}
+
 export const ATMOSPHERE_METRICS = {
   uv: {
     title: 'UV index',
@@ -29,7 +51,7 @@ export const ATMOSPHERE_METRICS = {
     title: 'Visibility',
     unit: 'km',
     summary: 'Visibility estimates how far you can see horizontally. Lower numbers mean distant objects are harder to make out.',
-    guide: 'Fog, haze, smoke, and precipitation can all reduce visibility. Compare the upcoming hourly readings to see when conditions may improve.',
+    guide: 'Fog, haze, smoke, and precipitation can all reduce visibility. The guide below describes sightlines, not a guarantee that travel is safe.',
   },
   humidity: {
     title: 'Humidity',

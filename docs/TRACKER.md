@@ -44,6 +44,7 @@ For implementation context, use the [docs index](README.md).
 - Ordered upcoming Moon phases by date and added local-day countdown labels.
 - Added a schematic Moon horizon arc and a compass beside the prevailing wind
   direction, with the direction label retained for clarity.
+- Added a visibility distance guide and metre display for very short sightlines.
 - Added a saved-city drawer beside the city name, a larger Current weather
   icon, and shared panel and motion patterns. Phone search and More actions
   share one row.

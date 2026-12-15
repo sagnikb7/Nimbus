@@ -1,7 +1,8 @@
 import DetailReading from './DetailReading';
 import DetailHourlyChart from './DetailHourlyChart';
 import {
-  ATMOSPHERE_METRICS, formatMetricNumber, getUpcomingMetricHours, getUVBand, UV_BANDS,
+  ATMOSPHERE_METRICS, formatMetricNumber, formatVisibilityReading, getUpcomingMetricHours,
+  getUVBand, getVisibilityBand, UV_BANDS, VISIBILITY_BANDS,
 } from '../utils/atmosphereMetrics';
 
 export default function AtmosphereMetricDetail({ metric, current, forecastDays, localtime }) {
@@ -9,6 +10,8 @@ export default function AtmosphereMetricDetail({ metric, current, forecastDays, 
   const reading = current[metric];
   const hours = getUpcomingMetricHours(forecastDays, localtime, metric);
   const uvBand = metric === 'uv' ? getUVBand(reading) : null;
+  const visibilityBand = metric === 'visibility_km' ? getVisibilityBand(reading) : null;
+  const visibilityReading = metric === 'visibility_km' ? formatVisibilityReading(reading) : null;
   const dailyUV = metric === 'uv' ? forecastDays?.[0]?.uv : null;
   const uvChartMax = metric === 'uv'
     ? Math.max(4, Math.ceil(Math.max(...hours.map((hour) => hour.uv ?? 0)) / 4) * 4)
@@ -21,9 +24,9 @@ export default function AtmosphereMetricDetail({ metric, current, forecastDays, 
       <DetailReading
         kind={metric}
         label={`Current ${metric === 'uv' ? config.title : config.title.toLowerCase()}`}
-        value={formatMetricNumber(reading)}
-        unit={config.unit}
-        status={uvBand?.label}
+        value={visibilityReading?.value ?? formatMetricNumber(reading)}
+        unit={visibilityReading?.unit ?? config.unit}
+        status={uvBand?.label ?? visibilityBand?.label}
       >
         {Number.isFinite(dailyUV) && <p className="detail-reading-meta">Today’s forecast peak · {formatMetricNumber(dailyUV)}</p>}
       </DetailReading>
@@ -38,6 +41,23 @@ export default function AtmosphereMetricDetail({ metric, current, forecastDays, 
           </p>
         )}
       </section>
+
+      {visibilityBand && (
+        <section className="detail-card visibility-guide weather-detail-wide" aria-labelledby="visibility-guide-title">
+          <h3 id="visibility-guide-title">Visibility guide</h3>
+          <p className="visibility-guide-current">{visibilityBand.label} · {visibilityBand.guidance}</p>
+          <ol className="visibility-guide-bands" aria-label="Visibility distance bands">
+            {VISIBILITY_BANDS.map((band) => (
+              <li key={band.label} aria-current={band === visibilityBand ? 'true' : undefined}>
+                <span className="visibility-guide-step" aria-hidden="true" />
+                <strong>{band.label}</strong>
+                <span>{band.range}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="visibility-guide-note">Conditions can change quickly. In dense fog, slow down, use low-beam lights, and leave extra space. <a href="https://www.weather.gov/safety/fog-driving" target="_blank" rel="noreferrer">NWS driving guidance</a></p>
+        </section>
+      )}
 
       {hours.length > 0 && (
         <DetailHourlyChart

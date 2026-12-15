@@ -4460,6 +4460,70 @@ button.detail-pill {
   color: var(--ui-accent);
 }
 
+.visibility-guide-current {
+  margin-bottom: 0.875rem;
+  color: var(--text-1);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.visibility-guide-bands {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.visibility-guide-bands li {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.625rem;
+  border: 1px solid var(--card-edge);
+  border-radius: 8px;
+  color: var(--text-2);
+  font-size: 0.6875rem;
+}
+
+.visibility-guide-bands li[aria-current="true"] {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  color: var(--text-1);
+}
+
+.visibility-guide-step {
+  height: 5px;
+  margin-bottom: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--band-color);
+}
+
+.visibility-guide-bands li:nth-child(1) { --band-color: #fb7185; }
+.visibility-guide-bands li:nth-child(2) { --band-color: #fb923c; }
+.visibility-guide-bands li:nth-child(3) { --band-color: #fbbf24; }
+.visibility-guide-bands li:nth-child(4) { --band-color: #fcd34d; }
+.visibility-guide-bands li:nth-child(5) { --band-color: #7dd3fc; }
+.visibility-guide-bands li:nth-child(6) { --band-color: #6ee7b7; }
+
+.visibility-guide-bands strong {
+  color: var(--text-1);
+  font-size: 0.75rem;
+}
+
+.visibility-guide-note {
+  margin-top: 0.875rem;
+  color: var(--text-2);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 60rem) {
+  .visibility-guide-bands {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 .detail-card a {
   color: var(--ui-accent);
 }

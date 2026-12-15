@@ -42,6 +42,12 @@ and hourly fields from the selected provider. UV shows the day's forecast
 maximum when supplied. Pressure compares the first and last readings in the
 hourly outlook. Charts preserve gaps in missing readings and expose exact
 values below the plot. Hourly sections render when the relevant data is present.
+Visibility detail uses Met Office distance categories, with the NWS dense-fog
+thresholds called out below 0.4 km. It displays readings below 0.1 km in
+metres to avoid rounding a small positive distance to “0 km.” The guide is
+about sight distance, not a declaration that a road is safe to drive.
+See the [Met Office visibility categories](https://datahub.metoffice.gov.uk/definition-of-codes)
+and [NWS fog driving advice](https://www.weather.gov/safety/fog-driving).
 For sun protection, see [WHO UV index guidance](https://www.who.int/News-Room/Questions-and-Answers/Item/Radiation-the-Ultraviolet-%28Uv%29-Index).
 
 ## Dashboard attention cues
