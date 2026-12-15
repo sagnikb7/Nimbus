@@ -482,7 +482,7 @@ body::before {
   }
 
   .search-bar .location-btn {
-    right: 0.25rem;
+    right: 0.5rem;
   }
 }
 
@@ -970,8 +970,8 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 50%;
   cursor: pointer;
   color: var(--text-3);
@@ -980,14 +980,18 @@ body::before {
 }
 
 .location-btn svg {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
 }
 
 .location-btn:hover:not(:disabled) {
   color: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 16px var(--accent-glow);
+  background: var(--glass-strong);
+}
+
+.location-btn:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
 }
 
 .location-btn:disabled {
@@ -4693,6 +4697,16 @@ button.detail-pill {
 .outdoor-window-conditions svg {
   flex: none;
   color: var(--text-2);
+}
+
+@media (max-width: 32rem) {
+  .outdoor-window-time {
+    font-size: 1.125rem;
+  }
+
+  .outdoor-window-conditions {
+    font-size: 0.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
