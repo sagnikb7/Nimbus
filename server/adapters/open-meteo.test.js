@@ -1,8 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { fetchWeather, meta } from './open-meteo.js';
 
-// LIVE tests — hit Open-Meteo (keyless) + BigDataCloud reverse geocoding.
-// Assert schema invariants, not exact values (weather changes hour to hour).
+import { liveProviders, stubProviderFetch } from '../test/provider-fetch.js';
+
+beforeEach(() => {
+  if (!liveProviders) stubProviderFetch();
+});
+afterEach(() => vi.unstubAllGlobals());
+
 function assertNeutralShape(d) {
   expect(typeof d.location.name).toBe('string');
   expect(d.location.name.length).toBeGreaterThan(0);
@@ -23,13 +28,18 @@ function assertNeutralShape(d) {
   expect(d.daily.length).toBe(meta.forecastDays); // provider-driven (7 for Open-Meteo)
   expect(d.daily[0].hour.length).toBeGreaterThan(0);
   expect(typeof d.daily[0].hour[0].chance_of_rain).toBe('number');
+  expect(d.daily[0].hour[0]).toEqual(expect.objectContaining({
+    humidity: expect.any(Number), cloud_cover: expect.any(Number), pressure_mb: expect.any(Number),
+    visibility_km: expect.any(Number), uv: expect.any(Number),
+  }));
+  expect(typeof d.daily[0].hour[0].dewpoint.c).toBe('number');
   expect(typeof d.daily[0].hour[0].precip_mm).toBe('number');
   expect(typeof d.daily[0].hour[0].snow_cm).toBe('number');
   expect(typeof d.daily[0].astro.sunrise).toBe('string');
   expect(typeof d.daily[0].high.c).toBe('number');
 }
 
-describe('open-meteo adapter (live)', () => {
+describe('Open-Meteo adapter', () => {
   it('resolves a city name into the neutral schema', async () => {
     const d = await fetchWeather('London');
     assertNeutralShape(d);
@@ -47,5 +57,14 @@ describe('open-meteo adapter (live)', () => {
 
   it('throws for an unknown city', async () => {
     await expect(fetchWeather('zzzznotacityxyz123')).rejects.toThrow(/not found/i);
+  });
+
+  it.skipIf(liveProviders)('keeps the forecast when optional providers are unavailable', async () => {
+    stubProviderFetch({ airUnavailable: true, reverseUnavailable: true });
+    const weather = await fetchWeather('51.5072,-0.1276');
+
+    expect(weather.location.name).toBe('Selected location');
+    expect(weather.current.air_quality).toBeNull();
+    expect(weather.daily[0].hour[0].chance_of_rain).toBe(72);
   });
 });

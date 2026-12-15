@@ -1,0 +1,50 @@
+import AQIDetail from './AQIDetail';
+import AtmosphereMetricDetail from './AtmosphereMetricDetail';
+import DetailDialog from './DetailDialog';
+import DewPointDetail from './DewPointDetail';
+import MoonDetail from './MoonDetail';
+import PrecipDetail from './PrecipDetail';
+import WindDetail from './WindDetail';
+import { getWeatherDetailNeighbors } from '../utils/weatherDetailPages';
+
+const DETAIL_COMPONENTS = {
+  aqi: AQIDetail,
+  dewpoint: DewPointDetail,
+  moon: MoonDetail,
+  precip: PrecipDetail,
+  wind: WindDetail,
+};
+
+export default function WeatherDetailPanel({ id, pages, weather, moon, now, tempUnit, onNavigate, onClose }) {
+  const active = pages.find((page) => page.id === id);
+  if (!active) return null;
+
+  const Detail = Object.hasOwn(DETAIL_COMPONENTS, id) ? DETAIL_COMPONENTS[id] : AtmosphereMetricDetail;
+  const { previous, next } = getWeatherDetailNeighbors(pages, id);
+  const { current, daily, location } = weather;
+
+  return (
+    <DetailDialog
+      title={active.title}
+      closeLabel={`Close ${active.title.toLowerCase()} details`}
+      previous={previous}
+      next={next}
+      onNavigate={onNavigate}
+      onClose={onClose}
+    >
+      <Detail
+        key={id}
+        metric={id}
+        current={current}
+        airQuality={current.air_quality}
+        forecastDays={daily ?? []}
+        localtime={location.localtime}
+        city={location.name}
+        timeZone={location.timezone}
+        moon={moon}
+        now={now}
+        tempUnit={tempUnit}
+      />
+    </DetailDialog>
+  );
+}

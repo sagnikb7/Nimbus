@@ -35,3 +35,8 @@ describe('adapter registry', () => {
     expect(list.find((p) => p.id === 'open-meteo').available).toBe(true);
   });
 });
+
+
+it('rejects names outside the provider registry', () => {
+  expect(() => getAdapter('toString')).toThrow(/unknown/i);
+});

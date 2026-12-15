@@ -13,75 +13,81 @@ pnpm start        # serve dist/ from Express on one port
 pnpm test         # Vitest (backend only) — watch: pnpm test:watch
 ```
 
-Package manager is **pnpm** (not npm). **Vitest** covers the backend
-(`server/**/*.test.js`, config `vitest.config.mjs`) — unit tests for the adapter
-registry/`convert.js` + **live** integration tests hitting the real providers (the
-WeatherAPI test self-skips without `WEATHERAPI_KEY`). No linter; **frontend** has no
-tests — verify it via **build + manual/visual**.
+Use pnpm and Node.js 22 or later. The default Vitest suite covers the adapter
+registry, converters, provider mappings, HTTP responses, and lunar calendar calculations. Provider fetches
+are stubbed with `server/test/provider-fetch.js`. Express tests use ephemeral
+local sockets, so a restricted sandbox may need permission to bind loopback.
 
-If ports are stuck: `lsof -ti:3033,5173 | xargs kill -9`.
+Run `NIMBUS_LIVE_TESTS=1 pnpm test` for live vendor coverage. Open-Meteo is
+keyless. WeatherAPI's live mapping test skips without a configured key.
+If a dev port is occupied, inspect the listener before choosing another port.
 
-## Verify visually (Playwright screenshot recipe)
+## Responsive layout
 
-**Playwright is a devDependency.** One-time browser install: `pnpm exec playwright install chromium`.
-Write a CJS script and run it from the repo root so `require('playwright')` resolves
-(`node script.cjs`, or `NODE_PATH="$(pwd)/node_modules" node /tmp/script.cjs` if it lives
-elsewhere). Then **Read the PNG** to actually see it.
+- Use the shared page gutters in `client/App.css` for the dashboard, toolbar, dock,
+  and weather details. Gutters scale from 14px to 48px and account for device safe areas.
+- Pin the dashboard header until the current weather card is halfway past it,
+  then slide it out with the remaining scroll. Keep it visible during search
+  and menu use, and keep it pinned for reduced motion. Keep the city dock in
+  its own row and size the shell to the dynamic viewport height.
+  Check that the last forecast row can scroll fully into view with the dock hint showing.
+- Keep the header on one row. At 512px and below, keep geolocation inside search
+  and group Refresh, Share, and Settings under the three-dot More actions button.
+  Keep the input at least 16px in font size and let suggestions scroll independently.
+  Check that the actions close on selection, Escape, and outside taps.
+- Let metric tiles wrap in source order. Keep any necessary horizontal scrolling within
+  the hourly charts or the dock track, with the first and last items reachable.
+- Stack dashboard cards below 960px. From 960px, pair current conditions with daylight.
+  From 1360px, also pair hourly and daily forecasts. Keep grid tracks shrinkable so
+  charts and optional tiles cannot widen the page.
+- Use the shared detail layout for every metric. Each panel scrolls
+  independently, with the title and close control in a dedicated header row. At 960px and above,
+  pair the reading with its interpretation. Show hourly trends as charts, with
+  exact values in a disclosure. Keep the detail header outside the scroll area.
+  The previous and next buttons follow dashboard order and wrap at the ends.
+  Verify that unavailable readings are skipped and each new page starts at the top.
+- Check at 320×568 and 390×844 for phones, 667×375 for short landscape, 768×1024
+  and 1024×768 for iPad-sized viewports, and 1440×900, 1920×1080, and 2560×1440
+  for desktops. Open every detail panel, reach its final section, and close it.
+  Exercise search with the keyboard and check touch safe areas in Safari or on a device.
 
-```js
-const { chromium } = require('playwright');
-const b = await chromium.launch();
-// colorScheme drives the `system` theme → data-theme. Use 'dark' | 'light'.
-const ctx = await b.newContext({ viewport: { width: 1000, height: 1400 }, colorScheme: 'dark' });
-const p = await ctx.newPage();
-await p.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
-// Empty state is the default (fresh context = empty localStorage).
-// Load a city: raw-text Enter search avoids needing the geocoding dropdown.
-await p.locator('.search-bar input').fill('London');
-await p.waitForTimeout(600);
-await p.locator('.search-bar input').press('Enter');
-await p.waitForSelector('.current-weather', { timeout: 20000 });
-await p.keyboard.press('Escape');                                  // close autocomplete
-await p.locator('.current-weather').click({ position: { x: 10, y: 10 } }); // blur input
-await p.waitForTimeout(1200);
-await p.screenshot({ path: '/tmp/main.png', fullPage: true });
-await b.close();
-```
+## Card borders and surfaces
 
-- **Theme:** set `colorScheme: 'dark' | 'light'` on the context (the app's `system` pref reads it).
-- **Detail overlays:** `await p.click('.detail-pill:has-text("Precip")')` → `.precip-detail`
-  (same for Wind/AQI). Settings: `.settings-btn` → `.settings-panel`.
-- **Night UI:** load a city currently in night (e.g. `Tokyo` in our daytime).
-- **Touch dock long-press:** new context with `{ hasTouch: true, isMobile: true }`, load a city,
-  then fire a real long-press (CDP taps don't "hold"):
+- Use the card edge and fill tokens for weather cards and Settings groups.
+  Card edges are separate from control outlines and chart or table dividers.
+- Give the current weather and detail reading cards a subtle accent on their
+  top edge. Use the tighter tile radius and a neutral border for dashboard
+  metrics. Keep hover and keyboard focus visually distinct.
+- Keep subcards and calendar cells quiet. Use an inset fill for grouping and
+  an accent outline for the selected date.
+- Reserve colored outlines and tints on metric tiles for attention cues.
+  Preserve their text labels and check the card edges in both light and dark.
 
-  ```js
-  await p.evaluate(() => {
-    const el = document.querySelector('.dock-item');
-    const r = el.getBoundingClientRect();
-    const t = new Touch({ identifier: 1, target: el, clientX: r.x + r.width/2, clientY: r.y + r.height/2 });
-    el.dispatchEvent(new TouchEvent('touchstart', { touches: [t], targetTouches: [t], changedTouches: [t], bubbles: true }));
-  });
-  await p.waitForTimeout(700);  // exceed the 450ms long-press threshold
-  await p.evaluate(() => document.querySelector('.dock-item')
-    .dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [], bubbles: true })));
-  // → .dock-sheet action sheet is now open
-  ```
+## Verify in a browser
 
-### Forcing a weather mood deterministically
+Use the production build for release checks and a fresh browser profile or
+isolated context. Record which providers, browser, viewport, and input modes
+were covered.
 
-To screenshot a specific mood/condition regardless of real weather, intercept the API and
-override `current.condition.code` + `current.is_day` (mood is derived from those):
+1. Load the empty state. Search a city with the keyboard, select a suggestion,
+   then search a second city. Try a nonexistent place and verify the error.
+2. Check the hourly scroller, last daily forecast row, and saved-city dock.
+   Pin a test city and reload. Verify switching cities and touch long-press
+   where the device supports it.
+3. Open Precip, AQI, and Wind. Scroll to the final section, expand its
+   educational content, then dismiss the detail.
+4. Change theme, units, and provider in Settings. Confirm that the source
+   label and forecast length match the displayed provider.
+5. At phone widths, verify the toolbar stays on one row, autocomplete and
+   More actions fit the viewport, and refresh and share work from the menu.
+6. Open Moon phases with each provider. Check that Next full moon stays the
+   same for the same city and time, browse ahead a month, and select a marked
+   phase day. Verify today and event dates follow the city's time zone.
+7. Run [PWA verification](pwa.md#verify) separately for install and offline.
 
-```js
-await p.route('**/api/weather**', async (route) => {
-  const resp = await route.fetch();
-  const data = await resp.json();
-  data.current.condition.code = 1183;   // e.g. light rain
-  data.current.is_day = 1;
-  await route.fulfill({ response: resp, body: JSON.stringify(data) });
-});
-```
-
-The same trick injects `data.alerts.alert[]` to preview the alerts banner, since live
-alert data is only present during actual severe weather.
+For screenshots or repeatable interaction checks, use the `playwright`
+devDependency and install Chromium with `pnpm exec playwright install chromium`.
+Intercept `**/api/weather?*` before loading the page when you need deterministic
+conditions. Use neutral fields `current.condition.id` and `current.is_day`
+to drive mood, and supply an `alerts` array for banner cases. Use emulated
+geolocation with test coordinates when exercising the location flow.

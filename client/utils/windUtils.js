@@ -85,6 +85,7 @@ function getWindTrend(forecastDays, localtime) {
 
 // Assesses gust severity relative to sustained wind
 export function getGustAssessment(windKph, gustKph) {
+  if (gustKph < 10) return { severity: 'minimal', description: 'Gusts are light' };
   const ratio = (gustKph || 0) / Math.max(windKph || 0, 1);
   if (ratio < 1.3) return { severity: 'minimal', description: 'Gusts are minimal' };
   if (ratio < 1.6) return { severity: 'moderate', description: 'Occasional moderate gusts' };

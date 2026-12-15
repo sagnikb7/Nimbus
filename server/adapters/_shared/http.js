@@ -1,22 +1,27 @@
-// Thin fetch wrapper shared by every adapter. Uses Node's global fetch
-// (Node 18+), so the same module works in Express and in Netlify functions
-// with no build step or extra dependency.
+// A deadline applies to both the connection and response body. Optional
+// providers/lookup failures can still be handled by the calling adapter.
+const UPSTREAM_TIMEOUT_MS = 5000;
+
 async function getJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) {
-    // Surface the vendor's error body when it's JSON with a message.
-    let detail = '';
-    try {
-      const body = await res.json();
-      detail = body?.error?.message || body?.reason || '';
-    } catch {
-      /* non-JSON error body — ignore */
+  const signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal });
+    if (res.ok) return await res.json();
+
+    // Error responses may contain readable details such as "no matching location".
+    const body = await res.json().catch(() => null);
+    signal.throwIfAborted();
+    const error = new Error(body?.error?.message || body?.reason || `Upstream request failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  } catch (error) {
+    if (signal.aborted) {
+      const timeout = new Error('Weather provider timed out');
+      timeout.status = 504;
+      throw timeout;
     }
-    const err = new Error(detail || `Upstream request failed (${res.status})`);
-    err.status = res.status;
-    throw err;
+    throw error;
   }
-  return res.json();
 }
 
 module.exports = { getJson };

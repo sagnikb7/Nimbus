@@ -61,7 +61,7 @@ async function fetchWeather(city) {
     `${FORECAST}?latitude=${loc.lat}&longitude=${loc.lon}` +
     `&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,is_day,weather_code,` +
     `wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,surface_pressure,visibility,uv_index,cloud_cover` +
-    `&hourly=temperature_2m,weather_code,is_day,precipitation_probability,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
+    `&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,cloud_cover,surface_pressure,visibility,uv_index,weather_code,is_day,precipitation_probability,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
     `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,` +
     `snowfall_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset` +
     `&timezone=auto&forecast_days=${FORECAST_DAYS}`;
@@ -88,10 +88,17 @@ async function fetchWeather(city) {
       if (!t.startsWith(date)) continue;
       const code = hourly.weather_code[j];
       const deg = hourly.wind_direction_10m[j];
+      const dewpoint = hourly.dew_point_2m?.[j];
       hour.push({
         time: isoToSpace(t),
         time_epoch: localEpoch(t, offset),
         temp: { c: hourly.temperature_2m[j], f: cToF(hourly.temperature_2m[j]) },
+        dewpoint: dewpoint != null ? { c: dewpoint, f: cToF(dewpoint) } : null,
+        humidity: hourly.relative_humidity_2m?.[j] ?? null,
+        cloud_cover: hourly.cloud_cover?.[j] ?? null,
+        pressure_mb: hourly.surface_pressure?.[j] ?? null,
+        visibility_km: hourly.visibility?.[j] != null ? hourly.visibility[j] / 1000 : null,
+        uv: hourly.uv_index?.[j] ?? null,
         condition: { id: wmoToConditionId(code), text: wmoToText(code) },
         is_day: hourly.is_day[j],
         chance_of_rain: hourly.precipitation_probability?.[j] ?? 0,

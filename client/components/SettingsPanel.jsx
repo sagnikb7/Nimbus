@@ -71,7 +71,6 @@ function providerFeatures(p) {
   if (p.supportsAlerts) f.push('Severe weather alerts');
   if (p.supportsAirQuality) f.push('Air quality (US AQI)');
   if (p.supportsCloudCover) f.push('Cloud cover');
-  if (p.supportsMoonPhase) f.push('Moon phase');
   if (!p.keyRequired) f.push('No API key required');
   return f;
 }

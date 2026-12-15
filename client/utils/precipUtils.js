@@ -3,20 +3,19 @@
 import { RAIN_CODES, SNOW_CODES, STORM_CODES } from './weatherMood';
 import { formatHour } from './chart';
 
-// Standard meteorological rain-rate bands (mm per hour), with plain-language
-// descriptions so a first-timer understands what the number feels like.
+// Nimbus guide bands for precipitation accumulated over one hour.
 export const PRECIP_INTENSITY_LEVELS = [
-  { key: 'none',     label: 'None',     min: 0,    max: 0.1,      description: 'No measurable precipitation.' },
-  { key: 'light',    label: 'Light',    min: 0.1,  max: 2.5,      description: 'A drizzle or light shower — barely need an umbrella.' },
-  { key: 'moderate', label: 'Moderate', min: 2.5,  max: 7.6,      description: 'Steady rain — an umbrella definitely helps.' },
-  { key: 'heavy',    label: 'Heavy',    min: 7.6,  max: 50,       description: 'A downpour — you get soaked fast, roads pool up.' },
-  { key: 'violent',  label: 'Violent',  min: 50,   max: Infinity, description: 'Torrential — poor visibility, flooding possible.' },
+  { key: 'dry', label: 'Dry or trace', min: 0, max: 0.1, description: 'Little or no measurable precipitation.' },
+  { key: 'very-light', label: 'Very light', min: 0.1, max: 0.5, description: 'Think a few drops or a fine drizzle.' },
+  { key: 'light', label: 'Light', min: 0.5, max: 2.5, description: 'Think a light shower that leaves surfaces wet.' },
+  { key: 'moderate', label: 'Moderate', min: 2.5, max: 7.6, description: 'Steadier rain that can soak through light clothing.' },
+  { key: 'heavy', label: 'Heavy', min: 7.6, max: 50, description: 'A downpour that can leave standing water.' },
+  { key: 'very-heavy', label: 'Very heavy', min: 50, max: Infinity, description: 'Intense rain that can reduce visibility quickly.' },
 ];
 
 export function getPrecipIntensity(mm) {
-  const v = Number(mm) || 0;
-  return PRECIP_INTENSITY_LEVELS.find((l) => v >= l.min && v < l.max)
-    || PRECIP_INTENSITY_LEVELS[PRECIP_INTENSITY_LEVELS.length - 1];
+  if (!Number.isFinite(mm) || mm < 0) return null;
+  return PRECIP_INTENSITY_LEVELS.find((level) => mm >= level.min && mm < level.max) ?? null;
 }
 
 // Precip type from the neutral condition id (WeatherAPI code space).
@@ -105,9 +104,8 @@ export function getPrecipSummary(current, forecastDays, localtime) {
 
   const parts = [];
   if (raining) {
-    const level = getPrecipIntensity(nowMm);
     const word = type === 'snow' ? 'snow' : type === 'thunderstorm' ? 'thundery rain' : 'rain';
-    parts.push(`${level.label} ${word} right now.`);
+    parts.push(`${word[0].toUpperCase()}${word.slice(1)} right now.`);
     if (change.kind === 'stops') parts.push(`Easing off around ${change.label}.`);
     if (snow_cm >= 0.5) parts.push(`About ${fmtMm(snow_cm)} cm of snow expected today.`);
     else if (mm >= 0.5) parts.push(`Around ${fmtMm(mm)} mm expected today.`);

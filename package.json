@@ -22,9 +22,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "astronomy-engine": "^2.1.19",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "html2canvas": "^1.4.1",
+    "lucide-react": "^1.92.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

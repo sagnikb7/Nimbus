@@ -1,8 +1,18 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 import router from './weather.js';
-import { isAvailable } from '../adapters/index.js';
+import weatherFunction from '../../netlify/functions/weather.js';
+import providersFunction from '../../netlify/functions/providers.js';
+import { liveProviders, stubProviderFetch } from '../test/provider-fetch.js';
+
+beforeEach(() => {
+  if (!liveProviders) stubProviderFetch();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 function makeApp() {
   const app = express();
@@ -10,8 +20,6 @@ function makeApp() {
   return app;
 }
 
-// LIVE route integration — provider is selected via the query param now, so no
-// env juggling. Open-Meteo is keyless; the calls hit the real API.
 describe('GET /api/weather', () => {
   it('returns 400 when city is missing', async () => {
     const res = await request(makeApp()).get('/api/weather');
@@ -39,9 +47,50 @@ describe('GET /api/weather', () => {
     expect(res.body.error).toMatch(/unknown/i);
   });
 
-  it.skipIf(isAvailable('weatherapi'))('rejects a key-required provider that is unconfigured', async () => {
+  it('rejects a key-required provider that is unconfigured', async () => {
+    vi.stubEnv('WEATHERAPI_KEY', '');
+    vi.stubEnv('WEATHER_API_KEY', '');
     const res = await request(makeApp()).get('/api/weather?city=London&provider=weatherapi');
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/not configured|key/i);
+  });
+
+  it.each(['city=%20', 'city=London&city=Paris', 'city=London&provider=open-meteo&provider=weatherapi'])(
+    'rejects missing or ambiguous query values (%s)',
+    async (query) => {
+      const res = await request(makeApp()).get(`/api/weather?${query}`);
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBeTruthy();
+    }
+  );
+
+  it('returns the same validation response from Express and Netlify', async () => {
+    const express = await request(makeApp()).get('/api/weather?city=London&city=Paris');
+    const netlify = await weatherFunction.handler({ multiValueQueryStringParameters: { city: ['London', 'Paris'] } });
+
+    expect(netlify.statusCode).toBe(express.status);
+    expect(netlify.headers['Content-Type']).toMatch(/application\/json/);
+    expect(JSON.parse(netlify.body)).toEqual(express.body);
+  });
+
+  it('returns the same public capabilities from Express and Netlify', async () => {
+    const express = await request(makeApp()).get('/api/providers');
+    const netlify = await providersFunction.handler();
+
+    expect(netlify.statusCode).toBe(express.status);
+    expect(netlify.headers['Content-Type']).toMatch(/application\/json/);
+    expect(JSON.parse(netlify.body)).toEqual(express.body);
+  });
+
+  it.skipIf(liveProviders)('returns a provider timeout as a JSON 504', async () => {
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(AbortSignal.abort());
+    vi.stubGlobal('fetch', vi.fn(async (_, { signal }) => signal.throwIfAborted()));
+    try {
+      const res = await request(makeApp()).get('/api/weather?city=London');
+      expect(res.status).toBe(504);
+      expect(res.body.error).toBe('Weather provider timed out');
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

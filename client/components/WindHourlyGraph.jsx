@@ -65,15 +65,15 @@ export default function WindHourlyGraph({ hours }) {
   const { cols, width, speedLine, gustLine, area, trend, peakGust } = model;
 
   return (
-    <div className="wind-card">
+    <div className="wind-card weather-detail-wide">
       <div className="wind-card-header">
-        <span className="wind-section-title">Hourly Wind</span>
+        <h3 className="wind-section-title">Hourly wind</h3>
         <span className="wind-graph-trend">
           {trend.arrow} {trend.word} · peak {peakGust} km/h
         </span>
       </div>
 
-      <div className="wind-graph-scroll">
+      <div className="wind-graph-scroll" tabIndex={0} role="region" aria-label="Hourly wind and gusts">
         <div className="wind-graph-track" style={{ width, height: H_TIME + H_GRAPH + H_ARROW }}>
           <svg
             className="wind-graph-svg"

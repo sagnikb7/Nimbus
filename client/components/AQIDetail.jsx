@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import useAnimatedNumber from '../hooks/useAnimatedNumber';
-import useOverlayDismiss from '../hooks/useOverlayDismiss';
-import CloseButton from './CloseButton';
+import DetailReading from './DetailReading';
 import {
   AQI_LEVELS,
   calculateAQI,
@@ -36,7 +35,7 @@ const EDU_BLOCKS = [
   },
 ];
 
-export default function AQIDetail({ airQuality, onClose }) {
+export default function AQIDetail({ airQuality }) {
   const [eduOpen, setEduOpen] = useState(false);
 
   const result = calculateAQI(airQuality);
@@ -49,145 +48,120 @@ export default function AQIDetail({ airQuality, onClose }) {
 
   const animAqi = useAnimatedNumber(numericAqi ?? 0);
 
-  useOverlayDismiss(onClose);
-
   return (
-    <div className="aqi-overlay" onClick={onClose}>
-      <div
-        className="aqi-detail"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Air Quality Details"
-      >
-        {/* Header */}
-        <div className="aqi-detail-header">
-          <span className="aqi-detail-title">Air Quality</span>
-          <CloseButton className="aqi-detail-close" onClick={onClose} label="Close air quality details" />
-        </div>
+    <>
+      <DetailReading
+        kind="aqi"
+        label={numericAqi != null ? 'Current US AQI' : 'Current EPA category'}
+        value={numericAqi != null ? animAqi : epa}
+        status={<span className={`aqi-badge ${level.className}`}>{level.label}</span>}
+      />
 
-        {/* Hero */}
-        <div className="aqi-hero">
-          {numericAqi != null ? (
-            <>
-              <div className="aqi-hero-index" style={{ color: level.color }}>{animAqi}</div>
-              <span className="aqi-hero-index-label">US AQI</span>
-            </>
-          ) : (
-            <>
-              <div className="aqi-hero-index" style={{ color: level.color }}>{epa}</div>
-              <span className="aqi-hero-index-label">US EPA Index</span>
-            </>
-          )}
-          <span className={`aqi-hero-badge aqi-badge ${level.className}`}>{level.label}</span>
-        </div>
+      {/* At a glance — plain-language takeaway, right under the hero */}
+      <div className="aqi-card">
+        <h3 className="aqi-section-title">At a glance</h3>
+        <p className="aqi-summary-text">{summary}</p>
+      </div>
 
-        {/* At a glance — plain-language takeaway, right under the hero */}
+      {/* Outdoor activity guidance — the actionable "what do I do" */}
+      <div className="aqi-card">
+        <h3 className="aqi-section-title">Outdoor Activity</h3>
+        <p className="aqi-guidance-text">{level.outdoorGuidance}</p>
+        <div className="aqi-sensitive-box">
+          <span className="aqi-sensitive-label">Sensitive Groups</span>
+          <p className="aqi-sensitive-text">{level.sensitiveAdvice}</p>
+        </div>
+      </div>
+
+      {/* Primary pollutant — what's driving it (only when one exceeds half its threshold) */}
+      {primary && primary.ratio > 0.5 && (
         <div className="aqi-card">
-          <span className="aqi-section-title">At a Glance</span>
-          <p className="aqi-summary-text">{summary}</p>
-        </div>
-
-        {/* Outdoor activity guidance — the actionable "what do I do" */}
-        <div className="aqi-card">
-          <span className="aqi-section-title">Outdoor Activity</span>
-          <p className="aqi-guidance-text">{level.outdoorGuidance}</p>
-          <div className="aqi-sensitive-box">
-            <span className="aqi-sensitive-label">Sensitive Groups</span>
-            <p className="aqi-sensitive-text">{level.sensitiveAdvice}</p>
+          <div className="aqi-card-header">
+            <h3 className="aqi-section-title">Primary Pollutant</h3>
+            <span className={`aqi-pollutant-badge aqi-status-${getPollutantStatus(primary.value, primary.goodThreshold)}`}>
+              {getPollutantStatus(primary.value, primary.goodThreshold)}
+            </span>
           </div>
-        </div>
-
-        {/* Primary pollutant — what's driving it (only when one exceeds half its threshold) */}
-        {primary && primary.ratio > 0.5 && (
-          <div className="aqi-card">
-            <div className="aqi-card-header">
-              <span className="aqi-section-title">Primary Pollutant</span>
-              <span className={`aqi-pollutant-badge aqi-status-${getPollutantStatus(primary.value, primary.goodThreshold)}`}>
-                {getPollutantStatus(primary.value, primary.goodThreshold)}
-              </span>
+          <div className="aqi-primary-row">
+            <div className="aqi-primary-stat">
+              <span className="aqi-stat-value">{Math.round(primary.value * 10) / 10} {primary.unit}</span>
+              <span className="aqi-stat-label">{primary.label}</span>
             </div>
-            <div className="aqi-primary-row">
-              <div className="aqi-primary-stat">
-                <span className="aqi-stat-value">{Math.round(primary.value * 10) / 10} {primary.unit}</span>
-                <span className="aqi-stat-label">{primary.label}</span>
-              </div>
-              <div className="aqi-primary-stat">
-                <span className="aqi-stat-value">{primary.fullName}</span>
-                <span className="aqi-stat-label">Pollutant</span>
-              </div>
-            </div>
-            <p className="aqi-primary-note">{primary.description}</p>
-          </div>
-        )}
-
-        {/* Pollutant breakdown grid */}
-        {pollutants.length > 0 && (
-          <div className="aqi-card">
-            <span className="aqi-section-title">Pollutant Breakdown</span>
-            <div className="aqi-pollutant-grid">
-              {pollutants.map((p) => {
-                const status = getPollutantStatus(p.value, p.goodThreshold);
-                return (
-                  <div className="aqi-pollutant-item" key={p.key}>
-                    <div className="aqi-pollutant-item-header">
-                      <span className="aqi-pollutant-label">{p.label}</span>
-                      <span className={`aqi-pollutant-dot aqi-dot-${status}`} />
-                    </div>
-                    <span className="aqi-pollutant-value">{Math.round(p.value * 10) / 10}</span>
-                    <span className="aqi-pollutant-unit">{p.unit}</span>
-                    <span className="aqi-pollutant-name">{p.fullName}</span>
-                  </div>
-                );
-              })}
+            <div className="aqi-primary-stat">
+              <span className="aqi-stat-value">{primary.fullName}</span>
+              <span className="aqi-stat-label">Pollutant</span>
             </div>
           </div>
-        )}
+          <p className="aqi-primary-note">{primary.description}</p>
+        </div>
+      )}
 
-        {/* AQI scale ladder — reference */}
+      {/* Pollutant breakdown grid */}
+      {pollutants.length > 0 && (
         <div className="aqi-card">
-          <span className="aqi-section-title">AQI Scale</span>
-          <div className="aqi-ladder">
-            {AQI_LEVELS.map((lvl) => {
-              const activeAqi = numericAqi ?? ((epa || 1) - 1) * 50 + 25;
-              const isActive = activeAqi >= lvl.rangeMin && activeAqi <= lvl.rangeMax;
-              const isAbove = lvl.rangeMin > activeAqi;
+          <h3 className="aqi-section-title">Pollutant Breakdown</h3>
+          <div className="aqi-pollutant-grid">
+            {pollutants.map((p) => {
+              const status = getPollutantStatus(p.value, p.goodThreshold);
               return (
-                <div
-                  className={`aqi-ladder-step${isActive ? ' active' : ''}${isAbove ? ' dimmed' : ''}`}
-                  key={lvl.label}
-                >
-                  <div className="aqi-ladder-left">
-                    <span className="aqi-ladder-index" style={isActive ? { color: lvl.color } : undefined}>{lvl.index}</span>
-                    <span className="aqi-ladder-label">{lvl.label}</span>
+                <div className="aqi-pollutant-item" key={p.key}>
+                  <div className="aqi-pollutant-item-header">
+                    <span className="aqi-pollutant-label">{p.label}</span>
+                    <span className={`aqi-pollutant-dot aqi-dot-${status}`} />
                   </div>
-                  <span className="aqi-ladder-range">{lvl.range}</span>
+                  <span className="aqi-pollutant-value">{Math.round(p.value * 10) / 10}</span>
+                  <span className="aqi-pollutant-unit">{p.unit}</span>
+                  <span className="aqi-pollutant-name">{p.fullName}</span>
                 </div>
               );
             })}
           </div>
         </div>
+      )}
 
-        {/* Educational section */}
-        <div className="aqi-card">
-          <button className="aqi-edu-toggle" onClick={() => setEduOpen((o) => !o)}>
-            Learn about air quality
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: eduOpen ? 'rotate(180deg)' : 'none' }}>
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-          {eduOpen && (
-            <div className="aqi-edu-content">
-              {EDU_BLOCKS.map((block) => (
-                <div className="aqi-edu-block" key={block.title}>
-                  <h5 className="aqi-edu-title">{block.title}</h5>
-                  <p className="aqi-edu-body">{block.body}</p>
+      {/* AQI scale ladder — reference */}
+      <div className="aqi-card">
+        <h3 className="aqi-section-title">AQI Scale</h3>
+        <div className="aqi-ladder">
+          {AQI_LEVELS.map((lvl) => {
+            const activeAqi = numericAqi ?? ((epa || 1) - 1) * 50 + 25;
+            const isActive = activeAqi >= lvl.rangeMin && activeAqi <= lvl.rangeMax;
+            const isAbove = lvl.rangeMin > activeAqi;
+            return (
+              <div
+                className={`aqi-ladder-step${isActive ? ' active' : ''}${isAbove ? ' dimmed' : ''}`}
+                key={lvl.label}
+              >
+                <div className="aqi-ladder-left">
+                  <span className="aqi-ladder-index" style={isActive ? { color: lvl.color } : undefined}>{lvl.index}</span>
+                  <span className="aqi-ladder-label">{lvl.label}</span>
                 </div>
-              ))}
-            </div>
-          )}
+                <span className="aqi-ladder-range">{lvl.range}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
-    </div>
+
+      {/* Educational section */}
+      <div className="aqi-card weather-detail-wide">
+        <button className="aqi-edu-toggle" onClick={() => setEduOpen((o) => !o)}>
+          Learn about air quality
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: eduOpen ? 'rotate(180deg)' : 'none' }}>
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        {eduOpen && (
+          <div className="aqi-edu-content">
+            {EDU_BLOCKS.map((block) => (
+              <div className="aqi-edu-block" key={block.title}>
+                <h5 className="aqi-edu-title">{block.title}</h5>
+                <p className="aqi-edu-body">{block.body}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

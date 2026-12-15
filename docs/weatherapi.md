@@ -1,100 +1,74 @@
-# Data Providers Reference
+# Nimbus data sources
 
-What our data sources give us, verified against pricing + docs (June 2026).
-Backlog items reference this file instead of restating capabilities.
+Nimbus selects a provider in Settings and sends it with weather requests. The
+server normalizes the response using the [adapter contract](../server/adapters/README.md).
 
-Weather is fetched through the **adapter registry** (`server/adapters/`) — each vendor is
-normalized to one neutral schema (contract in `server/adapters/README.md`). The provider is
-a **client setting** sent as `?provider=` (default `open-meteo`); keys resolve server-side.
-Both the Express route and the Netlify functions `require()` that one registry — there is no
-hand-mirrored fetch logic to keep in sync.
+| Capability | Open-Meteo | WeatherAPI.com |
+| --- | --- | --- |
+| Nimbus forecast length | Seven days | Three days |
+| Current and hourly data | Forecast endpoint | `forecast.json` |
+| Air quality | Separate request, optional when unavailable | `aqi=yes` |
+| Alerts | Empty list | `alerts=yes`, when supplied |
+| Vendor Moon fields | Unavailable | Forecast astronomy |
+| Credentials | Keyless in this repo | Server-side `WEATHERAPI_KEY` |
 
-## Weather — Open-Meteo (keyless, default provider)
+Open-Meteo uses BigDataCloud for best-effort reverse geocoding of coordinates.
+The WeatherAPI adapter sends the city name or coordinates as its `q` value.
+Check vendor plans and attribution terms before adding a new data dependency.
 
-The default source — no key required. Merges two endpoints into the neutral schema:
+## Dew point
 
-```
-GET https://api.open-meteo.com/v1/forecast?…&current=…&hourly=…&daily=…&timezone=auto&forecast_days=7
-GET https://air-quality-api.open-meteo.com/v1/air-quality?…&current=pm2_5,pm10,ozone,…,us_aqi
-```
+Both adapters normalize current and hourly dew point into Celsius and Fahrenheit.
+The detail page shows the current dew point beside air temperature and relative
+humidity, highlights the matching Nimbus comfort band, and plots up to 12 upcoming readings alongside
+air temperature when available. Older cached responses may lack hourly
+dew point. See the [National Weather Service explanation](https://www.weather.gov/arx/why_dewpoint_vs_humidity).
 
-- **7-day** forecast (vs WeatherAPI's 3) — `Forecast.jsx` renders whatever length `daily[]` has.
-- Adapter absorbs the gaps: WMO code → neutral condition id, wind degrees → compass, ISO →
-  "h:mm AM", `us_aqi` (0–500) → EPA index (1–6). **No** severe-weather alerts (`alerts: []`),
-  **no** moon phase, **no** vendor icons (`icon_url: ""` → bundled Meteocon fallback).
-- `lat,lon` queries are reverse-geocoded to a place name via **BigDataCloud** (keyless).
-- Same free geocoding backend as autocomplete (below); generous limits, quota a non-issue.
+## Other atmospheric details
 
-## Weather — WeatherAPI.com (optional; free tier, ~1M calls/month)
+UV index, cloud cover, pressure, visibility, and relative humidity use current
+and hourly fields from the selected provider. UV shows the day's forecast
+maximum when supplied. Pressure compares the first and last readings in the
+hourly outlook. Charts preserve gaps in missing readings and expose exact
+values below the plot. Hourly sections render when the relevant data is present.
+For sun protection, see [WHO UV index guidance](https://www.who.int/News-Room/Questions-and-Answers/Item/Radiation-the-Ultraviolet-%28Uv%29-Index).
 
-One call powers the whole app:
+## Dashboard attention cues
 
-```
-GET https://api.weatherapi.com/v1/forecast.json?key=…&q=…&days=3&aqi=yes&alerts=yes
-→ current + hourly + 3-day forecast + astro + AQI + government alerts
-```
+The metric tiles add a text label and tint when a reading warrants attention.
+AQI follows its existing US AQI or EPA bands. UV uses the high and very-high
+bands. Wind flags current speeds or gusts from 62 km/h and escalates at 89 km/h.
+Visibility flags below 1 km and escalates at 0.4 km or less. The Precip tile
+flags the existing heavy-rain bands using hourly forecasts within three hours.
+The remaining metrics keep their regular appearance. These cues summarize app
+readings. Provider-issued weather alerts are shown separately.
 
-Server-side only (key hidden), via the `weatherapi` adapter. The `q` param accepts a city
-name *or* `lat,lng` (used by geolocation + autocomplete selection).
+Wind and visibility references are the [National Weather Service Beaufort scale](https://www.weather.gov/mfl/beaufort)
+and [dense fog guidance](https://www.weather.gov/safety/fog-ww).
 
-### Free-tier capabilities
+## Moon phases and calendar
 
-| Capability | Free | Notes |
-|---|---|---|
-| `current.json` (Realtime) | ✅ | All tiers |
-| `forecast.json` | ✅ **3 days max** | 7-day needs Starter ($7/mo); 14-day needs Pro+ |
-| `forecast.json` + `alerts=yes` | ✅ | Government warnings — same call, no extra cost (in use) |
-| `forecast.json` + `aqi=yes` | ✅ | In use |
-| `history.json` | ✅ **past 1 day only** | Enables "vs yesterday" |
-| `marine.json` | ✅ **1 day, no tides** | Coastal/sailing |
-| `astronomy.json` / `timezone.json` | ✅ | Redundant — already in `forecast.json` |
-| `search.json` | ✅ | Superseded by Open-Meteo for autocomplete |
-| `future.json` (14–300 days) | ❌ | Paid only |
-| `pollen` / `solar` / `et0` | ❌ | Starter+ / Business+ |
-| `sports.json` / `ip.json` | ❌ | Paid |
+The Moon tile and detail page work with either weather provider.
+`client/utils/moon.js` uses [Astronomy Engine](https://github.com/cosinekitty/astronomy)
+in the browser, so the calendar needs no additional API request or credentials.
+The selected city's time zone determines calendar dates and phase event times.
+Calendar cells show illumination at local noon, or at the event time for a
+new moon, first quarter, full moon, or last quarter. The Moon tile and hero
+show the current phase, with a schematic waxing or waning illustration.
 
-**Translation:** nearly every backlog item is free. Only 7+ day forecast, pollen, and
-solar require a paid bump.
+Provider-supplied Moon fields remain in the API for compatibility.
 
-### Fetched but not (fully) rendered
+## Search and icons
 
-`forecast.json` already returns fields we under-use — most P0 tracker items are pure UI
-over data we already pay for: `dewpoint_c/f`, `cloud` %, hourly `vis_km`,
-`windchill/heatindex`, `snow_cm`, `moon_phase`, `moon_illumination`, `is_moon_up`,
-`maxwind_kph`, `totalsnow_cm`, `daily_chance_of_rain/snow`.
+`SearchBar.jsx` calls the Open-Meteo geocoder from the browser, debounces
+requests, caches matches in memory, and shows the Open-Meteo and CC BY 4.0
+attribution in its suggestions. Selecting a match sends its coordinates
+through the Nimbus weather API.
 
-## Geocoding — Open-Meteo (keyless, CORS-open, CC-BY 4.0)
-
-City autocomplete calls Open-Meteo **directly from the browser** (no proxy):
-
-```
-https://geocoding-api.open-meteo.com/v1/search?name=…&count=5&language=en&format=json
-```
-
-GeoNames-backed — far richer disambiguation than WeatherAPI's `search.json` ("Gopalpur"
-returns 5 distinct cities). Returns `admin1`–`admin4`, `population`, `timezone`.
-Normalized at the fetch boundary (`latitude/longitude/admin1` → `lat/lon/region`) so the
-rest of the app stays provider-agnostic. See `client/components/SearchBar.jsx`.
-
-- **Limits:** 600/min · 5k/hour · 10k/day · 300k/month. Debounce (300 ms) + in-memory
-  `Map` cache make quota a non-issue.
-- **Attribution:** CC-BY 4.0 — credited in the search-dropdown footer. ✅
-
-## Weather icons — Meteocons (`@bybas/weather-icons`, MIT)
-
-**These are the _animated_ Meteocons, not static.** Each SVG in `public/wx/` (31 files)
-carries native **SMIL** animation (`<animate>` / `<animateTransform>`) — e.g. `clear-day.svg`
-rotates the sun 360° over 45s, `rain.svg` has 6 animated drops, `thunderstorms-*` flash.
-
-- **Source / how to add one:**
-  `https://cdn.jsdelivr.net/npm/@bybas/weather-icons@2.0.0/production/fill/all/{name}.svg`
-  (note: `gh/basmilius/…` and `production/fill/svg/` paths 404 — use `@bybas` +
-  `production/fill/all/`). Download into `public/wx/` and map the code in `utils/weatherIcon.js`.
-- **Mapping:** `getWeatherIcon(code, is_day)` → `/wx/{name}.svg` (all 60 WeatherAPI codes
-  covered; `SUN_ICONS` for the sunrise/sunset/moon glyphs). `utils/weatherIcon.js`.
-- **Rendered as `<img src=…>`** in `CurrentWeather` / `Forecast` / `HourlyForecast`. This
-  matters: **SMIL animations DO play through `<img>`** (CSS/JS-driven SVG animation would
-  not — SMIL does), so the icons animate live in the app with zero JS.
-- **`ShareCard` exception:** prefers the vendor's **raster icon** (`condition.icon_url`, e.g.
-  WeatherAPI's PNG) because html2canvas can't reliably rasterize gradient/animated SVGs; when the
-  provider supplies none (Open-Meteo), it falls back to the bundled Meteocon via `getWeatherIcon`.
+Bundled [Meteocons](https://github.com/basmilius/weather-icons) live in
+`public/wx/`. `client/utils/weatherIcon.js` maps neutral condition IDs and
+day/night signals to SVGs. Only the current-condition image uses the animated
+assets. Forecasts, detail outlooks, and daylight use stills in
+`public/wx/static/`. Run `node scripts/generate-static-weather-icons.js`
+after changing the source icons. Share cards prefer the provider's raster icon
+when available and fall back to a bundled icon otherwise.

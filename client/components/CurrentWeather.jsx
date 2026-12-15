@@ -38,7 +38,7 @@ export default function CurrentWeather({ data, tempUnit, freshness }) {
   const monthDay = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
   const formatted = `${weekday} · ${monthDay}`;
 
-  const iconUrl = getWeatherIcon(current.condition.id, current.is_day);
+  const iconUrl = getWeatherIcon(current.condition.id, current.is_day, { animated: true });
 
   // High / low from today's forecast (data already includes 3-day forecast)
   const today = data.daily?.[0];

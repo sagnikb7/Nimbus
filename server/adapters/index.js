@@ -15,13 +15,12 @@ const DEFAULT_PROVIDER = 'open-meteo';
 
 // Resolve the adapter for a provider id, throwing a clear error otherwise.
 function getAdapter(provider) {
-  const adapter = adapters[provider];
-  if (!adapter) {
+  if (typeof provider !== 'string' || !Object.hasOwn(adapters, provider)) {
     throw new Error(
       `Unknown weather provider "${provider}". Valid: ${Object.keys(adapters).join(', ')}`
     );
   }
-  return adapter;
+  return adapters[provider];
 }
 
 // The API key for a provider, resolved from env by descriptor (never stored in

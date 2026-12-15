@@ -105,12 +105,14 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
 
   function handleKeyDown(e) {
     if (!open || results.length === 0) return;
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      setActive((i) => (i + 1) % results.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActive((i) => (i <= 0 ? results.length - 1 : i - 1));
+      const next = e.key === 'ArrowDown'
+        ? (active + 1) % results.length
+        : active <= 0 ? results.length - 1 : active - 1;
+      setActive(next);
+      document.getElementById(`search-option-${next}`)
+        ?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Escape') {
       setOpen(false);
       setActive(-1);
@@ -139,11 +141,12 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
           onKeyDown={handleKeyDown}
           onFocus={() => results.length > 0 && setOpen(true)}
           placeholder="Search for a city..."
-          autoFocus
+          aria-label="Search for a city"
           role="combobox"
           aria-expanded={open}
           aria-controls="search-listbox"
           aria-autocomplete="list"
+          aria-activedescendant={open && active >= 0 ? `search-option-${active}` : undefined}
         />
         {loading && <div className="search-spinner" />}
         {!loading && (
@@ -178,6 +181,7 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
             return (
               <li
                 key={place.id ?? `${place.lat},${place.lon}`}
+                id={`search-option-${i}`}
                 role="option"
                 aria-selected={i === active}
                 className={`search-suggestion${i === active ? ' active' : ''}`}

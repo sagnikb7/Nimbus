@@ -51,17 +51,16 @@ const FIXED = {
   1087: 'thunderstorms-rain', 1276: 'thunderstorms-rain', 1282: 'thunderstorms-rain',
 };
 
-export function getWeatherIcon(code, isDay = 1) {
-  const dn = DAY_NIGHT[code];
-  if (dn) return `/wx/${isDay ? dn[0] : dn[1]}.svg`;
-  const fixed = FIXED[code];
-  if (fixed) return `/wx/${fixed}.svg`;
-  return `/wx/${isDay ? 'cloudy' : 'overcast-night'}.svg`; // sensible fallback
+export function getWeatherIcon(code, isDay = 1, { animated = false } = {}) {
+  const dayNight = DAY_NIGHT[code];
+  const name = dayNight?.[isDay ? 0 : 1] ?? FIXED[code] ?? (isDay ? 'cloudy' : 'overcast-night');
+  const directory = animated ? '/wx' : '/wx/static';
+  return `${directory}/${name}.svg`;
 }
 
-// Sun/astro glyphs for the sunrise/sunset timeline
+// Sun/astro glyphs for the sunrise/sunset timeline.
 export const SUN_ICONS = {
-  sunrise: '/wx/sunrise.svg',
-  sunset: '/wx/sunset.svg',
-  moonrise: '/wx/moonrise.svg',
+  sunrise: '/wx/static/sunrise.svg',
+  sunset: '/wx/static/sunset.svg',
+  moonrise: '/wx/static/moonrise.svg',
 };

@@ -8,10 +8,12 @@ below, so the entire frontend is provider-agnostic.
 - `city` — a city name **or** `"lat,lon"` (used by geolocation + autocomplete).
 - `ctx` — `{ apiKey }` (only key-requiring providers use it; resolved server-side).
 
-Registry: `server/adapters/index.js`. Shared helpers: `_shared/` (`http.getJson`,
-`convert.*`). Both the Express route (`server/routes/weather.js`) and the Netlify
-function (`netlify/functions/weather.js`) `require()` this same registry — no build
-step, no duplicated vendor logic.
+Registry: `server/adapters/index.js`. Express and Netlify delegate to
+`server/routes/weather-response.js` for query validation, provider selection,
+and JSON errors. A weather response includes the serving provider's ID in
+`provider`. Missing, blank, or multi-value city inputs and invalid providers
+return 400. Mandatory upstream timeouts return 504. The shared HTTP helper
+uses a five-second deadline per request, including body reads.
 
 ## Provider descriptor + capabilities
 
@@ -31,8 +33,8 @@ everything from it:
 - `DEFAULT_PROVIDER` — `open-meteo` (keyless → always usable).
 - `resolveKey(id)` — reads `process.env[keyEnvVar]` (or the legacy fallback) at runtime.
 - `isAvailable(id)` — `!keyRequired || !!resolveKey(id)`.
-- `listProviders()` — `[{ id, label, keyRequired, available, forecastDays }]`; **no keys / env-var
-  names** — this is what `GET /api/providers` returns for the client's (future) provider selector.
+- `listProviders()` — public availability, forecast length, and feature flags; **no keys / env-var
+  names** — this is what `GET /api/providers` returns for the Settings provider selector.
 
 **Forecast length is provider-driven.** Each adapter sets its own day count (`meta.forecastDays`;
 Open-Meteo 7, WeatherAPI 3 = free-tier cap) and the neutral `daily[]` simply has that length — the
@@ -51,7 +53,8 @@ the client selector all pick it up automatically.
 
 ```jsonc
 {
-  "location": { "name","region","country","lat","lon",
+  "provider": "open-meteo",
+  "location": { "name":"London", "region":"England", "country":"United Kingdom", "lat":51.5, "lon":-0.1,
                 "localtime":"YYYY-MM-DD HH:MM", "timezone":"IANA" },
   "current": {
     "temp":       { "c":0, "f":0 },
@@ -62,7 +65,7 @@ the client selector all pick it up automatically.
     "humidity":0, "uv":0, "precip_mm":0, "visibility_km":0, "pressure_mb":0,
     "dewpoint": { "c":0, "f":0 },             // or null; comfort ("muggy") metric
     "cloud_cover":0,                          // % (both providers)
-    "moon_phase": null, "moon_illumination": null,  // WeatherAPI only; null = omit in UI
+    "moon_phase": null, "moon_illumination": null,  // optional vendor fields; Moon UI calculates separately
     "air_quality": { "pm2_5":0,"pm10":0,"o3":0,"no2":0,"so2":0,"co":0, "epa_index":1 } // or null
   },
   "daily": [ {
@@ -73,12 +76,14 @@ the client selector all pick it up automatically.
     "astro": { "sunrise":"6:30 AM", "sunset":"6:00 PM" },
     "hour": [ {
       "time":"YYYY-MM-DD HH:MM", "time_epoch":0, "temp":{"c":0,"f":0},
+      "dewpoint":{"c":0,"f":0}, // null when unavailable
+      "humidity":0,"cloud_cover":0,"pressure_mb":0,"visibility_km":0,"uv":0, // optional hourly readings
       "condition":{"id":1000,"text":"Clear"}, "is_day":1, "chance_of_rain":0,
       "precip_mm":0, "snow_cm":0,
       "wind":{"speed_kph":0,"dir":"NW","degree":0,"gust_kph":0}
     } ]
   } ],
-  "alerts": [ { "event","headline","severity","areas","effective","expires","description","instruction" } ]
+  "alerts": [] // when present, entries include event, headline, severity, areas, effective, expires, description, instruction
 }
 ```
 
@@ -89,3 +94,10 @@ the client selector all pick it up automatically.
 - **Open-Meteo** has no alerts → `alerts: []`; no vendor icons → `icon_url: ""`
   (ShareCard falls back to the bundled Meteocon); no reverse geocoding → names for
   `"lat,lon"` come from BigDataCloud (keyless).
+
+
+## Verify an adapter change
+
+Run `pnpm test` for fixture-backed mappings and HTTP behavior.
+Run `NIMBUS_LIVE_TESTS=1 pnpm test` when checking real vendor payloads.
+New optional fields should have fixtures for present and missing values.

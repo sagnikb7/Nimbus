@@ -56,8 +56,8 @@ export default function PrecipHourlyGraph({ forecastDays, localtime }) {
 
   if (!anyPrecip) {
     return (
-      <div className="precip-card">
-        <span className="precip-section-title">Next 24 Hours</span>
+      <div className="precip-card weather-detail-wide">
+        <h3 className="precip-section-title">Next 24 hours</h3>
         <p className="precip-empty">No precipitation expected in the next 24 hours. ☀️</p>
       </div>
     );
@@ -66,13 +66,13 @@ export default function PrecipHourlyGraph({ forecastDays, localtime }) {
   const graphTop = H_TIME;
 
   return (
-    <div className="precip-card">
+    <div className="precip-card weather-detail-wide">
       <div className="precip-card-header">
-        <span className="precip-section-title">Next 24 Hours</span>
+        <h3 className="precip-section-title">Next 24 hours</h3>
         <span className="precip-graph-peak">peak chance {maxChance}%</span>
       </div>
 
-      <div className="precip-graph-scroll">
+      <div className="precip-graph-scroll" tabIndex={0} role="region" aria-label="Hourly precipitation and probability">
         <div className="precip-graph-track" style={{ width, height: H_TIME + H_LINE + H_BARS }}>
           <svg
             className="precip-graph-svg"

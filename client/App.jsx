@@ -2,19 +2,22 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import Sidebar from './components/Sidebar';
 import SearchBar from './components/SearchBar';
+import HeaderActions from './components/HeaderActions';
 import CurrentWeather from './components/CurrentWeather';
 import AlertsBanner from './components/AlertsBanner';
 import SunriseSunset from './components/SunriseSunset';
 import WeatherDetails from './components/WeatherDetails';
-import AQIDetail from './components/AQIDetail';
 import Forecast from './components/Forecast';
 import HourlyForecast from './components/HourlyForecast';
 import WeatherParticles from './components/WeatherParticles';
 import ShareCard from './components/ShareCard';
-import WindDetail from './components/WindDetail';
-import PrecipDetail from './components/PrecipDetail';
+import WeatherDetailPanel from './components/WeatherDetailPanel';
+import { getWeatherDetailPages } from './utils/weatherDetailPages';
 import SettingsPanel from './components/SettingsPanel';
 import usePWA from './hooks/usePWA';
+import useMoonClock from './hooks/useMoonClock';
+import useDashboardHeader from './hooks/useDashboardHeader';
+import { getMoonState } from './utils/moon';
 import { getWeatherMood } from './utils/weatherMood';
 import { getPeriod, getPrecipIntensity } from './utils/atmosphere';
 import { captureShareCard, shareOrDownload } from './utils/shareUtils';
@@ -119,9 +122,7 @@ export default function App() {
   const [geoLoading, setGeoLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [windDetailOpen, setWindDetailOpen] = useState(false);
-  const [aqiDetailOpen, setAQIDetailOpen] = useState(false);
-  const [precipDetailOpen, setPrecipDetailOpen] = useState(false);
+  const [weatherDetail, setWeatherDetail] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const shareCardRef = useRef(null);
 
@@ -545,18 +546,20 @@ export default function App() {
 
   const activeCity = activeWeather?.location?.name;
   const activeKey = activeWeather ? getLocationKey(activeWeather.location) : null;
+  const { scrollerRef, headerRef } = useDashboardHeader(activeKey);
   const providerLabel = providers.find((p) => p.id === weatherProvider)?.label || weatherProvider;
   // Label the freshness line by the DATA's actual source (stamped server-side),
   // not the selected setting — so it never mislabels during a switch.
   const activeProviderLabel =
     providers.find((p) => p.id === activeWeather?.provider)?.label || activeWeather?.provider || providerLabel;
   const astro = activeWeather?.daily?.[0]?.astro;
+  const moonNow = useMoonClock();
+  const moon = useMemo(() => getMoonState(moonNow), [moonNow]);
+  const { pages: detailPages, aqi } = getWeatherDetailPages(activeWeather?.current, tempUnit);
 
   // Close detail overlays when the active place changes
   useEffect(() => {
-    setWindDetailOpen(false);
-    setAQIDetailOpen(false);
-    setPrecipDetailOpen(false);
+    setWeatherDetail(null);
   }, [activeKey]);
 
   return (
@@ -567,157 +570,133 @@ export default function App() {
         intensity={atmosphere?.intensity}
       />
 
-      <header className="header">
-        <SearchBar
-          onSearch={handleSearch}
-          onSelectPlace={handleSelectPlace}
-          loading={loading}
-          onUseLocation={handleGeolocation}
-          geoLoading={geoLoading}
-        />
+      <div className="dashboard-scroll" ref={scrollerRef}>
+        <header className="header" ref={headerRef}>
+          <SearchBar
+            onSearch={handleSearch}
+            onSelectPlace={handleSelectPlace}
+            loading={loading}
+            onUseLocation={handleGeolocation}
+            geoLoading={geoLoading}
+          />
 
-        <div className="header-actions">
-          {activeWeather && (
-            <>
-              <button
-                className={`refresh-btn${refreshing ? ' spinning' : ''}`}
-                onClick={handleRefresh}
-                disabled={refreshing}
-                title="Refresh weather"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="23 4 23 10 17 10" />
-                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-                </svg>
-              </button>
-              <button
-                className="share-btn"
-                onClick={handleShare}
-                disabled={sharing}
-                title="Share weather"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                  <polyline points="16 6 12 2 8 6" />
-                  <line x1="12" y1="2" x2="12" y2="15" />
-                </svg>
-              </button>
-            </>
-          )}
-          <button
-            className="settings-btn"
-            onClick={() => setSettingsOpen(true)}
-            title="Settings"
-            aria-label="Settings"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-          </button>
-        </div>
-      </header>
+          <HeaderActions
+            hasWeather={Boolean(activeWeather)}
+            refreshing={refreshing}
+            sharing={sharing}
+            onRefresh={handleRefresh}
+            onShare={handleShare}
+            onSettings={() => setSettingsOpen(true)}
+          />
+        </header>
 
-      <main className="main">
-        {error && <div className="error-message">{error}</div>}
+        <main className="main">
+          {error && <div className="error-message">{error}</div>}
 
-        {activeWeather ? (
-          <div className="weather-content" key={activeKey}>
-            <AlertsBanner alerts={activeWeather.alerts} />
-            <CurrentWeather
-              data={activeWeather}
-              tempUnit={tempUnit}
-              freshness={
-                <FreshnessLabel
-                  cacheKey={activeKey}
-                  providerId={activeWeather.provider}
-                  providerLabel={activeProviderLabel}
-                />
-              }
-            />
-            {astro && (
-              <SunriseSunset
-                astro={astro}
-                nextAstro={activeWeather.daily?.[1]?.astro}
-                localtime={activeWeather.location.localtime}
-                isDay={activeWeather.current.is_day}
+          {activeWeather ? (
+            <div className="weather-content" key={activeKey}>
+              <AlertsBanner alerts={activeWeather.alerts} />
+              <CurrentWeather
+                data={activeWeather}
+                tempUnit={tempUnit}
+                freshness={
+                  <FreshnessLabel
+                    cacheKey={activeKey}
+                    providerId={activeWeather.provider}
+                    providerLabel={activeProviderLabel}
+                  />
+                }
               />
-            )}
-            <WeatherDetails
-              current={activeWeather.current}
-              tempUnit={tempUnit}
-              onWindClick={() => setWindDetailOpen(true)}
-              onAQIClick={() => setAQIDetailOpen(true)}
-              onPrecipClick={() => setPrecipDetailOpen(true)}
-            />
-            {activeWeather.daily?.length > 0 && (
-              <HourlyForecast
+              {astro && (
+                <SunriseSunset
+                  astro={astro}
+                  nextAstro={activeWeather.daily?.[1]?.astro}
+                  localtime={activeWeather.location.localtime}
+                  isDay={activeWeather.current.is_day}
+                />
+              )}
+              <WeatherDetails
+                current={activeWeather.current}
+                pages={detailPages}
+                aqi={aqi}
+                tempUnit={tempUnit}
+                moon={moon}
                 forecastDays={activeWeather.daily}
                 localtime={activeWeather.location.localtime}
-                tempUnit={tempUnit}
+                onOpenDetail={(detail, event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setWeatherDetail(detail);
+                }}
               />
-            )}
-            {activeWeather.daily?.length > 0 && (
-              <Forecast
-                days={activeWeather.daily}
-                tempUnit={tempUnit}
-              />
-            )}
-          </div>
-        ) : (
-          !error && (
-            <div className="empty-state">
-              <img className="empty-app-icon" src="/pwa-192x192.png" alt="Nimbus app icon" width="88" height="88" />
-              <h1 className="brand-word empty-wordmark">Nimbus</h1>
-              <p className="empty-tagline">Weather, beautifully.</p>
-              <p className="empty-subtitle">
-                Live conditions, hourly trends, and deep dives on air quality, wind, and rain — for any city on Earth.
-              </p>
+              {activeWeather.daily?.length > 0 && (
+                <HourlyForecast
+                  forecastDays={activeWeather.daily}
+                  localtime={activeWeather.location.localtime}
+                  tempUnit={tempUnit}
+                />
+              )}
+              {activeWeather.daily?.length > 0 && (
+                <Forecast
+                  days={activeWeather.daily}
+                  tempUnit={tempUnit}
+                />
+              )}
+            </div>
+          ) : (
+            !error && (
+              <div className="empty-state">
+                <img className="empty-app-icon" src="/pwa-192x192.png" alt="Nimbus app icon" width="88" height="88" />
+                <h1 className="brand-word empty-wordmark">Nimbus</h1>
+                <p className="empty-tagline">Weather, beautifully.</p>
+                <p className="empty-subtitle">
+                  Live conditions, hourly trends, and deep dives on air quality, wind, and rain — for any city on Earth.
+                </p>
 
-              <button
-                className="empty-locate"
-                onClick={handleGeolocation}
-                disabled={geoLoading}
-              >
-                {geoLoading ? (
-                  <>Locating…</>
-                ) : (
-                  <>
+                <button
+                  className="empty-locate"
+                  onClick={handleGeolocation}
+                  disabled={geoLoading}
+                >
+                  {geoLoading ? (
+                    <>Locating…</>
+                  ) : (
+                    <>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="10" r="3" />
+                        <path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z" />
+                      </svg>
+                      Use my location
+                    </>
+                  )}
+                </button>
+                <p className="empty-hint">or search for any city above</p>
+
+                <div className="empty-features">
+                  <div className="empty-feature">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="10" r="3" />
-                      <path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z" />
+                      <polyline points="3 16 8 11 12 14 21 5" />
+                      <polyline points="15 5 21 5 21 11" />
                     </svg>
-                    Use my location
-                  </>
-                )}
-              </button>
-              <p className="empty-hint">or search for any city above</p>
-
-              <div className="empty-features">
-                <div className="empty-feature">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="3 16 8 11 12 14 21 5" />
-                    <polyline points="15 5 21 5 21 11" />
-                  </svg>
-                  <span>Hourly &amp; multi-day forecast</span>
-                </div>
-                <div className="empty-feature">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 2.2s6.5 7.2 6.5 11.6A6.5 6.5 0 0 1 12 20.3a6.5 6.5 0 0 1-6.5-6.5C5.5 9.4 12 2.2 12 2.2z" />
-                  </svg>
-                  <span>Air quality, UV, wind &amp; rain</span>
-                </div>
-                <div className="empty-feature">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                  </svg>
-                  <span>Save your favourite cities</span>
+                    <span>Hourly &amp; multi-day forecast</span>
+                  </div>
+                  <div className="empty-feature">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 2.2s6.5 7.2 6.5 11.6A6.5 6.5 0 0 1 12 20.3a6.5 6.5 0 0 1-6.5-6.5C5.5 9.4 12 2.2 12 2.2z" />
+                    </svg>
+                    <span>Air quality, UV, wind &amp; rain</span>
+                  </div>
+                  <div className="empty-feature">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>Save your favourite cities</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          )
-        )}
-      </main>
+            )
+          )}
+        </main>
+      </div>
 
       {savedCities.length > 0 && (
         <Sidebar
@@ -735,29 +714,16 @@ export default function App() {
         <ShareCard ref={shareCardRef} data={activeWeather} tempUnit={tempUnit} mood={mood} />
       )}
 
-      {windDetailOpen && activeWeather && (
-        <WindDetail
-          current={activeWeather.current}
-          forecastDays={activeWeather.daily || []}
-          localtime={activeWeather.location.localtime}
+      {activeWeather && weatherDetail && (
+        <WeatherDetailPanel
+          id={weatherDetail}
+          pages={detailPages}
+          weather={activeWeather}
+          moon={moon}
+          now={moonNow}
           tempUnit={tempUnit}
-          onClose={() => setWindDetailOpen(false)}
-        />
-      )}
-
-      {aqiDetailOpen && activeWeather?.current?.air_quality && (
-        <AQIDetail
-          airQuality={activeWeather.current.air_quality}
-          onClose={() => setAQIDetailOpen(false)}
-        />
-      )}
-
-      {precipDetailOpen && activeWeather && (
-        <PrecipDetail
-          current={activeWeather.current}
-          forecastDays={activeWeather.daily || []}
-          localtime={activeWeather.location.localtime}
-          onClose={() => setPrecipDetailOpen(false)}
+          onNavigate={setWeatherDetail}
+          onClose={() => setWeatherDetail(null)}
         />
       )}
 

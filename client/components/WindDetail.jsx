@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import useAnimatedNumber from '../hooks/useAnimatedNumber';
-import useOverlayDismiss from '../hooks/useOverlayDismiss';
-import CloseButton from './CloseButton';
+import DetailReading from './DetailReading';
 import WindHourlyGraph from './WindHourlyGraph';
 import { formatHour } from '../utils/chart';
 import {
@@ -37,7 +36,7 @@ const EDU_BLOCKS = [
   },
 ];
 
-export default function WindDetail({ current, forecastDays, localtime, tempUnit = 'c', onClose }) {
+export default function WindDetail({ current, forecastDays, localtime, tempUnit = 'c' }) {
   const [eduOpen, setEduOpen] = useState(false);
 
   // Wind chill: only surface when wind makes it feel COLDER (feels_like below
@@ -58,128 +57,101 @@ export default function WindDetail({ current, forecastDays, localtime, tempUnit 
   const animSpeed = useAnimatedNumber(Math.round(current.wind.speed_kph));
   const animGust = useAnimatedNumber(Math.round(current.wind.gust_kph || 0));
 
-  useOverlayDismiss(onClose);
-
   return (
-    <div className="wind-overlay" onClick={onClose}>
-      <div
-        className="wind-detail"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Wind Details"
-      >
-        {/* Header */}
-        <div className="wind-detail-header">
-          <span className="wind-detail-title">Wind Details</span>
-          <CloseButton className="wind-detail-close" onClick={onClose} label="Close wind details" />
+    <>
+      <DetailReading kind="wind" label="Current wind" value={animSpeed} unit="km/h" status={category.label}>
+        {animSpeed > 0 && <p className="detail-reading-meta">From {current.wind.dir} · {current.wind.degree}°</p>}
+        {windChill && <p className="detail-reading-meta">Wind chill · feels like {feelsLike}°</p>}
+      </DetailReading>
+
+      {/* At a glance — plain-language takeaway, right under the hero */}
+      <div className="wind-card">
+        <h3 className="wind-section-title">At a glance</h3>
+        <p className="wind-summary-text">{summary}</p>
+      </div>
+
+      {/* Hourly wind graph — what's coming next */}
+      <WindHourlyGraph hours={hourlyWind} />
+
+      {/* Gust card */}
+      <div className="wind-card">
+        <div className="wind-card-header">
+          <h3 className="wind-section-title">Gusts</h3>
+          <span className={`wind-gust-badge wind-gust-${gustInfo.severity}`}>{gustInfo.severity}</span>
         </div>
-
-        {/* Hero */}
-        <div className="wind-hero">
-          <div className="wind-hero-main">
-            <span className="wind-hero-speed">{animSpeed}</span>
-            <span className="wind-hero-unit">km/h</span>
+        <div className="wind-gust-row">
+          <div className="wind-gust-stat">
+            <span className="wind-stat-value">{animGust} km/h</span>
+            <span className="wind-stat-label">Current Gust</span>
           </div>
-          <div className="wind-hero-meta">
-            <span className="wind-hero-dir-badge">{current.wind.dir}</span>
-            <span className="wind-hero-deg">{current.wind.degree}&deg;</span>
-          </div>
-          <span className="wind-hero-category">{category.label}</span>
-          {windChill && (
-            <span className="wind-hero-feels">Wind chill — feels like {feelsLike}&deg;</span>
-          )}
-        </div>
-
-        {/* At a glance — plain-language takeaway, right under the hero */}
-        <div className="wind-card">
-          <span className="wind-section-title">At a Glance</span>
-          <p className="wind-summary-text">{summary}</p>
-        </div>
-
-        {/* Hourly wind graph — what's coming next */}
-        <WindHourlyGraph hours={hourlyWind} />
-
-        {/* Gust card */}
-        <div className="wind-card">
-          <div className="wind-card-header">
-            <span className="wind-section-title">Gusts</span>
-            <span className={`wind-gust-badge wind-gust-${gustInfo.severity}`}>{gustInfo.severity}</span>
-          </div>
-          <div className="wind-gust-row">
-            <div className="wind-gust-stat">
-              <span className="wind-stat-value">{animGust} km/h</span>
-              <span className="wind-stat-label">Current Gust</span>
-            </div>
-            <div className="wind-gust-stat">
-              <span className="wind-stat-value">+{gustDelta} km/h</span>
-              <span className="wind-stat-label">Above Sustained</span>
-            </div>
-          </div>
-          <p className="wind-gust-note">{gustInfo.description}</p>
-        </div>
-
-        {/* Daily summary */}
-        <div className="wind-card">
-          <span className="wind-section-title">Today&apos;s Summary</span>
-          <div className="wind-stat-grid">
-            <div className="wind-stat-item">
-              <span className="wind-stat-value">{todayMax != null ? Math.round(todayMax) : '--'}</span>
-              <span className="wind-stat-label">Max Wind (km/h)</span>
-            </div>
-            <div className="wind-stat-item">
-              <span className="wind-stat-value">{peakHour ? formatHour(peakHour.time) : '--'}</span>
-              <span className="wind-stat-label">Peak Hour</span>
-            </div>
-            <div className="wind-stat-item">
-              <span className="wind-stat-value">{prevailingDir}</span>
-              <span className="wind-stat-label">Prevailing Dir</span>
-            </div>
+          <div className="wind-gust-stat">
+            <span className="wind-stat-value">+{gustDelta} km/h</span>
+            <span className="wind-stat-label">Above Sustained</span>
           </div>
         </div>
+        <p className="wind-gust-note">{gustInfo.description}</p>
+      </div>
 
-        {/* Category ladder — reference */}
-        <div className="wind-card">
-          <span className="wind-section-title">Beaufort Scale</span>
-          <div className="wind-ladder">
-            {WIND_CATEGORIES.map((cat) => {
-              const isActive = cat === category;
-              const isAbove = WIND_CATEGORIES.indexOf(cat) > WIND_CATEGORIES.indexOf(category);
-              return (
-                <div
-                  className={`wind-ladder-step${isActive ? ' active' : ''}${isAbove ? ' dimmed' : ''}`}
-                  key={cat.label}
-                >
-                  <span className="wind-ladder-label">{cat.label}</span>
-                  <span className="wind-ladder-range">
-                    {cat.max === Infinity ? `${cat.min}+` : `${cat.min}–${cat.max}`} km/h
-                  </span>
-                </div>
-              );
-            })}
+      {/* Daily summary */}
+      <div className="wind-card">
+        <h3 className="wind-section-title">Today&apos;s Summary</h3>
+        <div className="wind-stat-grid">
+          <div className="wind-stat-item">
+            <span className="wind-stat-value">{todayMax != null ? Math.round(todayMax) : '--'}</span>
+            <span className="wind-stat-label">Max Wind (km/h)</span>
           </div>
-        </div>
-
-        {/* Educational section */}
-        <div className="wind-card">
-          <button className="wind-edu-toggle" onClick={() => setEduOpen((o) => !o)}>
-            Learn about wind
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: eduOpen ? 'rotate(180deg)' : 'none' }}>
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-          {eduOpen && (
-            <div className="wind-edu-content">
-              {EDU_BLOCKS.map((block) => (
-                <div className="wind-edu-block" key={block.title}>
-                  <h5 className="wind-edu-title">{block.title}</h5>
-                  <p className="wind-edu-body">{block.body}</p>
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="wind-stat-item">
+            <span className="wind-stat-value">{peakHour ? formatHour(peakHour.time) : '--'}</span>
+            <span className="wind-stat-label">Peak Hour</span>
+          </div>
+          <div className="wind-stat-item">
+            <span className="wind-stat-value">{prevailingDir}</span>
+            <span className="wind-stat-label">Prevailing Dir</span>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Category ladder — reference */}
+      <div className="wind-card">
+        <h3 className="wind-section-title">Beaufort Scale</h3>
+        <div className="wind-ladder">
+          {WIND_CATEGORIES.map((cat) => {
+            const isActive = cat === category;
+            const isAbove = WIND_CATEGORIES.indexOf(cat) > WIND_CATEGORIES.indexOf(category);
+            return (
+              <div
+                className={`wind-ladder-step${isActive ? ' active' : ''}${isAbove ? ' dimmed' : ''}`}
+                key={cat.label}
+              >
+                <span className="wind-ladder-label">{cat.label}</span>
+                <span className="wind-ladder-range">
+                  {cat.max === Infinity ? `${cat.min}+` : `${cat.min}–${cat.max}`} km/h
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Educational section */}
+      <div className="wind-card weather-detail-wide">
+        <button className="wind-edu-toggle" onClick={() => setEduOpen((o) => !o)}>
+          Learn about wind
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: eduOpen ? 'rotate(180deg)' : 'none' }}>
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        {eduOpen && (
+          <div className="wind-edu-content">
+            {EDU_BLOCKS.map((block) => (
+              <div className="wind-edu-block" key={block.title}>
+                <h5 className="wind-edu-title">{block.title}</h5>
+                <p className="wind-edu-body">{block.body}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
