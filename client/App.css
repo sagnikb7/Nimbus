@@ -1863,25 +1863,10 @@ body::before {
   margin-bottom: 1.125rem;
 }
 
-.sun-headline-art {
-  position: relative;
-  isolation: isolate;
-  flex-shrink: 0;
-}
-
-.sun-headline-art::before {
-  content: '';
-  position: absolute;
-  inset: -0.5rem;
-  z-index: -1;
-  background: radial-gradient(circle, rgb(251 191 36 / 20%), transparent 70%);
-  pointer-events: none;
-}
-
 .sun-headline-icon {
-  display: block;
   width: 24px;
   height: 24px;
+  flex-shrink: 0;
 }
 
 .sun-headline-text {

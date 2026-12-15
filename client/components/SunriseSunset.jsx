@@ -59,9 +59,7 @@ export default function SunriseSunset({ astro, nextAstro, localtime }) {
   return (
     <div className="sun-timeline">
       <div className="sun-headline">
-        <span className="sun-headline-art">
-          <img className="sun-headline-icon" src={headlineIcon} alt="" />
-        </span>
+        <img className="sun-headline-icon" src={headlineIcon} alt="" />
         <span className="sun-headline-text">
           {rightLabel} in <strong>{countdownText}</strong>
         </span>
