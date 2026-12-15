@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import DetailEducation from './DetailEducation';
 import DetailReading from './DetailReading';
 import PrecipHourlyGraph from './PrecipHourlyGraph';
 import { getWeatherIcon } from '../utils/weatherIcon';
@@ -31,7 +31,6 @@ const EDU_BLOCKS = [
 ];
 
 export default function PrecipDetail({ current, forecastDays, localtime }) {
-  const [eduOpen, setEduOpen] = useState(false);
   const nowMm = Number(current.precip_mm) || 0;
   const type = getPrecipType(current.condition?.id);
   const raining = nowMm >= 0.1 || type !== 'none';
@@ -140,7 +139,7 @@ export default function PrecipDetail({ current, forecastDays, localtime }) {
               const date = new Date(d.date + 'T00:00:00');
               const name = i === 0 ? 'Today' : date.toLocaleDateString('en-US', { weekday: 'short' });
               const chance = d.chance_of_rain ?? 0;
-              const icon = d.condition.icon_url || getWeatherIcon(d.condition.id, 1);
+              const icon = getWeatherIcon(d.condition.id, 1);
               return (
                 <div className="precip-day-row" key={d.date}>
                   <span className="precip-day-name">{name}</span>
@@ -163,25 +162,7 @@ export default function PrecipDetail({ current, forecastDays, localtime }) {
         </div>
       )}
 
-      {/* Educational */}
-      <div className="precip-card weather-detail-wide">
-        <button className="precip-edu-toggle" onClick={() => setEduOpen((o) => !o)}>
-          Learn about precipitation
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: eduOpen ? 'rotate(180deg)' : 'none' }}>
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        {eduOpen && (
-          <div className="precip-edu-content">
-            {EDU_BLOCKS.map((block) => (
-              <div className="precip-edu-block" key={block.title}>
-                <h5 className="precip-edu-title">{block.title}</h5>
-                <p className="precip-edu-body">{block.body}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <DetailEducation topic="precipitation" blocks={EDU_BLOCKS} className="precip-card" />
     </>
   );
 }

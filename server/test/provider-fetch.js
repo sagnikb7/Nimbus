@@ -55,14 +55,14 @@ const vendorForecast = {
 
 export const liveProviders = process.env.NIMBUS_LIVE_TESTS === '1';
 
-export function stubProviderFetch({ airUnavailable = false, reverseUnavailable = false } = {}) {
+export function stubProviderFetch({ airUnavailable = false, reverseUnavailable = false, visibility = current.visibility } = {}) {
   const mock = vi.fn(async (input) => {
     const url = new URL(input);
     switch (url.hostname) {
       case 'geocoding-api.open-meteo.com':
         return Response.json({ results: url.searchParams.get('name') === 'London' ? [location] : [] });
       case 'api.open-meteo.com':
-        return Response.json(forecast);
+        return Response.json({ ...forecast, current: { ...current, visibility } });
       case 'air-quality-api.open-meteo.com':
         return airUnavailable
           ? Response.json({ reason: 'Unavailable' }, { status: 503 })

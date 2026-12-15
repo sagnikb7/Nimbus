@@ -1,5 +1,6 @@
 const express = require('express');
-const { getWeatherResponse, listProviders } = require('./weather-response');
+const { getWeatherResponse } = require('./weather-response');
+const { listProviders } = require('../adapters');
 
 const router = express.Router();
 

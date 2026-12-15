@@ -5,12 +5,17 @@
   "main": "server/index.js",
   "scripts": {
     "dev:client": "vite",
-    "dev:server": "nodemon server/index.js",
+    "dev:server": "node --watch server/index.js",
     "dev": "concurrently \"pnpm dev:server\" \"pnpm dev:client\"",
     "build": "vite build",
     "start": "node server/index.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check": "pnpm test && pnpm test:browser",
+    "test:browser": "pnpm build && node --test scripts/browser-smoke.test.js",
+    "browser:install": "playwright install chromium",
+    "review:code": "fallow --format human --summary",
+    "review:diff": "fallow review"
   },
   "keywords": [
     "weather",
@@ -38,6 +43,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.2",
+    "fallow": "3.58.0",
     "playwright": "^1.61.1",
     "supertest": "^7.2.2",
     "vite": "^6.0.7",

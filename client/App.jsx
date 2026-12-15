@@ -163,9 +163,18 @@ export default function App() {
   const resolvedTheme = themePref === 'system' ? systemTheme : themePref;
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', resolvedTheme);
+    const root = document.documentElement;
+    root.dataset.theme = resolvedTheme;
+    const background = getComputedStyle(root).getPropertyValue('--bg').trim();
+    // Both startup tags must follow Nimbus when its appearance overrides the OS.
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = background;
+    });
+  }, [resolvedTheme]);
+
+  useEffect(() => {
     localStorage.setItem('theme', themePref);
-  }, [resolvedTheme, themePref]);
+  }, [themePref]);
 
   useEffect(() => {
     localStorage.setItem('tempUnit', tempUnit);
@@ -260,13 +269,13 @@ export default function App() {
         // Legacy entry (or one whose key drifted): record its resolved identity
         if (c.key !== key) {
           resolved.set(c, {
+            ...c,
             key,
             name: data.location.name,
             region: data.location.region,
             country: data.location.country,
             lat: data.location.lat,
             lon: data.location.lon,
-            query: `${data.location.lat},${data.location.lon}`,
           });
         }
       });
@@ -553,7 +562,6 @@ export default function App() {
     root.style.setProperty('--wind-tilt', `${tilt.toFixed(1)}deg`);
   }, [atmosphere]);
 
-  const activeCity = activeWeather?.location?.name;
   const activeKey = activeWeather ? getLocationKey(activeWeather.location) : null;
   const { scrollerRef, headerRef } = useDashboardHeader(activeKey);
   const providerLabel = providers.find((p) => p.id === weatherProvider)?.label || weatherProvider;
@@ -621,28 +629,29 @@ export default function App() {
           {activeWeather ? (
             <div className="weather-content" key={activeKey}>
               <AlertsBanner alerts={activeWeather.alerts} />
-              <CurrentWeather
-                data={activeWeather}
-                tempUnit={tempUnit}
-                locationAction={savedCitiesButton}
-                freshness={
-                  <FreshnessLabel
-                    cacheKey={activeKey}
-                    providerId={activeWeather.provider}
-                    providerLabel={activeProviderLabel}
+              <div className="weather-summary">
+                <CurrentWeather
+                  data={activeWeather}
+                  tempUnit={tempUnit}
+                  locationAction={savedCitiesButton}
+                  freshness={
+                    <FreshnessLabel
+                      cacheKey={activeKey}
+                      providerId={activeWeather.provider}
+                      providerLabel={activeProviderLabel}
+                    />
+                  }
+                >
+                  <OutdoorWindow weather={activeWeather} now={now} />
+                </CurrentWeather>
+                {astro && (
+                  <SunriseSunset
+                    astro={astro}
+                    nextAstro={activeWeather.daily?.[1]?.astro}
+                    localtime={activeWeather.location.localtime}
                   />
-                }
-              >
-                <OutdoorWindow weather={activeWeather} now={now} />
-              </CurrentWeather>
-              {astro && (
-                <SunriseSunset
-                  astro={astro}
-                  nextAstro={activeWeather.daily?.[1]?.astro}
-                  localtime={activeWeather.location.localtime}
-                  isDay={activeWeather.current.is_day}
-                />
-              )}
+                )}
+              </div>
               <WeatherDetails
                 current={activeWeather.current}
                 pages={detailPages}
@@ -657,18 +666,15 @@ export default function App() {
                 }}
               />
               {activeWeather.daily?.length > 0 && (
-                <HourlyForecast
-                  forecastDays={activeWeather.daily}
-                  localtime={activeWeather.location.localtime}
-                  tempUnit={tempUnit}
-                  provider={activeWeather.provider}
-                />
-              )}
-              {activeWeather.daily?.length > 0 && (
-                <Forecast
-                  days={activeWeather.daily}
-                  tempUnit={tempUnit}
-                />
+                <>
+                  <HourlyForecast
+                    forecastDays={activeWeather.daily}
+                    localtime={activeWeather.location.localtime}
+                    tempUnit={tempUnit}
+                    provider={activeWeather.provider}
+                  />
+                  <Forecast days={activeWeather.daily} tempUnit={tempUnit} />
+                </>
               )}
             </div>
           ) : (

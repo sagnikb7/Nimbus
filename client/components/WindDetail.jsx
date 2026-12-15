@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import DetailEducation from './DetailEducation';
 import DetailReading from './DetailReading';
 import WindHourlyGraph from './WindHourlyGraph';
 import { formatHour } from '../utils/chart';
@@ -41,7 +41,6 @@ const COMPASS_DEGREES = Object.fromEntries(
 );
 
 export default function WindDetail({ current, forecastDays, localtime, tempUnit = 'c' }) {
-  const [eduOpen, setEduOpen] = useState(false);
 
   // Wind chill: only surface when wind makes it feel COLDER (feels_like below
   // actual) — that drop is wind's doing. Warmer "feels like" (heat index) isn't,
@@ -152,25 +151,7 @@ export default function WindDetail({ current, forecastDays, localtime, tempUnit 
         </div>
       </div>
 
-      {/* Educational section */}
-      <div className="wind-card weather-detail-wide">
-        <button className="wind-edu-toggle" onClick={() => setEduOpen((o) => !o)}>
-          Learn about wind
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: eduOpen ? 'rotate(180deg)' : 'none' }}>
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        {eduOpen && (
-          <div className="wind-edu-content">
-            {EDU_BLOCKS.map((block) => (
-              <div className="wind-edu-block" key={block.title}>
-                <h5 className="wind-edu-title">{block.title}</h5>
-                <p className="wind-edu-body">{block.body}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <DetailEducation topic="wind" blocks={EDU_BLOCKS} className="wind-card" />
     </>
   );
 }

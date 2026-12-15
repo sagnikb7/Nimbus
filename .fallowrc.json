@@ -1,9 +1,16 @@
 {
+  "minimumVersion": "3.58.0",
   "entry": [
     "netlify/functions/*.js",
     "scripts/*.js"
   ],
   "ignoreExports": [
-    { "file": "server/adapters/*.js", "exports": ["fetchWeather", "meta"] }
+    {
+      "file": "server/adapters/*.js",
+      "exports": [
+        "fetchWeather",
+        "meta"
+      ]
+    }
   ]
 }

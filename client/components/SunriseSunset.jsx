@@ -9,7 +9,7 @@ function fmtDuration(mins) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-export default function SunriseSunset({ astro, nextAstro, localtime, isDay }) {
+export default function SunriseSunset({ astro, nextAstro, localtime }) {
   const sunriseMin = parseTime(astro.sunrise);
   const sunsetMin = parseTime(astro.sunset);
   if (Number.isNaN(sunriseMin) || Number.isNaN(sunsetMin)) return null;
@@ -18,48 +18,40 @@ export default function SunriseSunset({ astro, nextAstro, localtime, isDay }) {
   const nowMin = now.getHours() * 60 + now.getMinutes();
 
   // Determine which window we're in and the arc's endpoints
-  let mode, startMin, endMin, eventLabel, countdownTo;
+  let mode, startMin, endMin;
+  let nightSunrise = astro.sunrise;
   if (nowMin < sunriseMin) {
     // Pre-dawn: night running from (approx) yesterday's sunset to today's sunrise
     mode = 'night';
     startMin = sunsetMin - 1440;
     endMin = sunriseMin;
-    eventLabel = 'Sunrise';
-    countdownTo = sunriseMin;
   } else if (nowMin <= sunsetMin) {
     // Daytime
     mode = 'day';
     startMin = sunriseMin;
     endMin = sunsetMin;
-    eventLabel = 'Sunset';
-    countdownTo = sunsetMin;
   } else {
     // Evening: night from today's sunset to tomorrow's sunrise
     mode = 'night';
     startMin = sunsetMin;
-    const nextSunrise = (nextAstro ? parseTime(nextAstro.sunrise) : sunriseMin) + 1440;
-    endMin = Number.isNaN(nextSunrise) ? sunriseMin + 1440 : nextSunrise;
-    eventLabel = 'Sunrise';
-    countdownTo = endMin;
+    const nextSunriseMin = parseTime(nextAstro?.sunrise);
+    endMin = sunriseMin + 1440;
+    if (Number.isFinite(nextSunriseMin)) {
+      endMin = nextSunriseMin + 1440;
+      nightSunrise = nextAstro.sunrise;
+    }
   }
 
   const progress = endMin > startMin ? clamp((nowMin - startMin) / (endMin - startMin), 0, 1) : 0;
 
-  let remaining = countdownTo - nowMin;
+  let remaining = endMin - nowMin;
   if (remaining < 0) remaining += 1440;
   const countdownText = fmtDuration(remaining);
 
-  // Endpoint labels — text alone disambiguates; icons added no info.
-  const eveningNight = mode === 'night' && nowMin > sunsetMin;
   const leftLabel = mode === 'day' ? 'Sunrise' : 'Sunset';
   const rightLabel = mode === 'day' ? 'Sunset' : 'Sunrise';
   const leftTime = mode === 'day' ? astro.sunrise : astro.sunset;
-  const rightTime =
-    mode === 'day'
-      ? astro.sunset
-      : eveningNight && nextAstro
-        ? nextAstro.sunrise
-        : astro.sunrise;
+  const rightTime = mode === 'day' ? astro.sunset : nightSunrise;
 
   const headlineIcon = mode === 'day' ? SUN_ICONS.sunset : SUN_ICONS.sunrise;
   const daylight = mode === 'day' ? fmtDuration(sunsetMin - sunriseMin) : null;
@@ -69,7 +61,7 @@ export default function SunriseSunset({ astro, nextAstro, localtime, isDay }) {
       <div className="sun-headline">
         <img className="sun-headline-icon" src={headlineIcon} alt="" />
         <span className="sun-headline-text">
-          {eventLabel} in <strong>{countdownText}</strong>
+          {rightLabel} in <strong>{countdownText}</strong>
         </span>
       </div>
 

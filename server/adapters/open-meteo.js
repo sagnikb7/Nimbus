@@ -162,7 +162,7 @@ async function fetchWeather(city) {
       dewpoint: cur.dew_point_2m != null ? { c: cur.dew_point_2m, f: cToF(cur.dew_point_2m) } : null,
       uv: cur.uv_index,
       precip_mm: cur.precipitation,
-      visibility_km: cur.visibility != null ? Math.round(cur.visibility / 100) / 10 : null,
+      visibility_km: cur.visibility != null ? cur.visibility / 1000 : null,
       pressure_mb: cur.surface_pressure,
       cloud_cover: cur.cloud_cover, // %
       moon_phase: null, // Open-Meteo has no moon data

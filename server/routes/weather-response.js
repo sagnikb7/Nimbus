@@ -1,4 +1,4 @@
-const { getAdapter, resolveKey, listProviders, DEFAULT_PROVIDER } = require('../adapters');
+const { getAdapter, resolveKey, DEFAULT_PROVIDER } = require('../adapters');
 
 const badRequest = (error) => ({ status: 400, body: { error } });
 
@@ -36,4 +36,4 @@ async function getWeatherResponse(query = {}) {
   }
 }
 
-module.exports = { getWeatherResponse, listProviders };
+module.exports = { getWeatherResponse };

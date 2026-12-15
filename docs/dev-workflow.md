@@ -3,6 +3,28 @@
 Use the [README](../README.md#run-locally) for setup and commands. Current
 maintenance work is listed in the [tracker](TRACKER.md).
 
+## Code review
+
+Run these from the repository root after `pnpm install`:
+
+1. Use `pnpm review:diff --base HEAD` for uncommitted changes. Use the target
+   branch as the base for a branch review. The brief prioritizes changed code.
+   Review the findings even when the command exits with a nonzero status.
+   Fallow needs permission to create a temporary Git snapshot for this comparison.
+2. Use `pnpm review:code` for a whole-repository summary of unused code,
+   duplication, and complexity. It can exit with findings for existing
+   complexity hotspots. Use `pnpm exec fallow dead-code`,
+   `pnpm exec fallow dupes`, or `pnpm exec fallow health --targets` for detail.
+3. Confirm callers and entry points before removing flagged code. Use
+   `pnpm exec fallow dead-code --trace path/to/file.js:exportName` for an
+   unclear export. Keep framework entry points in `.fallowrc.json`. Prefer
+   small fixes backed by tests over bulk auto-fixes or a repository-wide rewrite.
+4. Run `pnpm check` for the test suite, production build, and browser smoke.
+   For a specific change, use the relevant checks below. Native install still
+   needs a check on the target device.
+
+See the [Fallow CLI guide](https://fallow.tools/docs/quickstart/).
+
 ## Automated checks
 
 The default Vitest suite covers the adapter
@@ -31,11 +53,17 @@ If a dev port is occupied, inspect the listener before choosing another port.
   Check that the actions close on selection, Escape, and outside taps.
 - Let metric tiles wrap in source order. Keep any necessary horizontal scrolling within
   the hourly charts, with the first and last items reachable.
-- Stack dashboard cards below 960px. From 960px, place metric tiles beside current
-  conditions and a compact daylight strip below the current card. From 1360px,
-  also pair hourly and daily forecasts. Keep grid tracks shrinkable so
-  charts and optional tiles cannot widen the page.
-- Use the shared detail layout for every metric. Each panel scrolls
+- Below 960px, give Current weather and daylight the first viewport below
+  the toolbar, with room for the bottom gutter and device safe area. Start the
+  metric tiles after that overview. On short screens or with longer content,
+  let the cards take their natural height and reach daylight by scrolling.
+  From 960px, place metric tiles beside Current weather and daylight, with
+  any alert above both columns. From 1360px, also pair hourly and daily
+  forecasts. Keep grid tracks shrinkable so charts and optional tiles cannot
+  widen the page.
+- Use the shared detail layout for every metric. Anchor the reading icon to
+  the card’s top-left padding so it stays put as readings wrap or add rows.
+  Each panel scrolls
   independently, with the title and close control in a dedicated header row. At 960px and above,
   pair the reading with its interpretation. Show hourly trends as charts, with
   exact values in a disclosure. Keep the detail header outside the scroll area.
@@ -113,8 +141,13 @@ were covered.
    phase day. Verify today and event dates follow the city's time zone.
 7. Run [PWA verification](pwa.md#verify) for sharing, install, and offline behavior.
 
-For screenshots or repeatable interaction checks, use the `playwright`
-devDependency and install Chromium with `pnpm exec playwright install chromium`.
+Install Chromium once with `pnpm browser:install`, then run `pnpm test:browser`
+for the production-build smoke test. It uses a loopback server and fixture data
+to verify the opening phone layout, desktop columns, detail dismissal and focus,
+and manifest and theme colors. Use the checklist above for changed journeys
+and device-specific behavior.
+
+For additional browser checks, use the `playwright` devDependency.
 Intercept `/api/providers` and `/api/weather` before loading the page when you
 need deterministic conditions. Return the [neutral schema](../server/adapters/README.md),
 including the same provider ID in the roster and weather response. Use

@@ -17,24 +17,23 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
   // Debounced autocomplete fetch with in-memory cache + abort of stale requests
   useEffect(() => {
     const q = query.trim();
-    if (q.length < MIN_QUERY) {
-      setResults([]);
-      setOpen(false);
-      return;
-    }
+    setResults([]);
+    setOpen(false);
+    setActive(-1);
+    if (q.length < MIN_QUERY) return;
 
     const key = q.toLowerCase();
     if (cacheRef.current.has(key)) {
-      setResults(cacheRef.current.get(key));
-      setOpen(true);
-      setActive(-1);
+      const cached = cacheRef.current.get(key);
+      setResults(cached);
+      setOpen(cached.length > 0);
       return;
     }
 
+    const controller = new AbortController();
+    abortRef.current = controller;
     const id = setTimeout(async () => {
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
+      if (controller.signal.aborted) return;
       try {
         // Open-Meteo geocoding API — keyless, CORS-open, GeoNames-backed
         // (CC-BY 4.0). Far richer dataset than WeatherAPI's search.json:
@@ -45,6 +44,7 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
         const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) return;
         const data = await res.json();
+        if (controller.signal.aborted) return;
         // Normalize Open-Meteo fields to the shape downstream code expects
         // ({ name, region, country, lat, lon }) so App.jsx + Cache stay untouched.
         // `district` (admin2) is dropdown-only and surfaces when admin1 alone is
@@ -61,20 +61,24 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
         }));
         cacheRef.current.set(key, sliced);
         setResults(sliced);
-        setOpen(true);
-        setActive(-1);
+        setOpen(sliced.length > 0);
       } catch {
         // aborted or network error — ignore
       }
     }, DEBOUNCE_MS);
 
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      controller.abort();
+      abortRef.current = null;
+    };
   }, [query]);
 
   // Close dropdown on outside click
   useEffect(() => {
     function onClick(e) {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
+        abortRef.current?.abort();
         setOpen(false);
       }
     }
@@ -98,12 +102,19 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
     }
     const trimmed = query.trim();
     if (trimmed) {
+      abortRef.current?.abort();
       setOpen(false);
       onSearch(trimmed);
     }
   }
 
   function handleKeyDown(e) {
+    if (e.key === 'Escape') {
+      abortRef.current?.abort();
+      setOpen(false);
+      setActive(-1);
+      return;
+    }
     if (!open || results.length === 0) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -113,9 +124,6 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
       setActive(next);
       document.getElementById(`search-option-${next}`)
         ?.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Escape') {
-      setOpen(false);
-      setActive(-1);
     }
   }
 
@@ -144,7 +152,7 @@ export default function SearchBar({ onSearch, onSelectPlace, loading, onUseLocat
           aria-label="Search for a city"
           role="combobox"
           aria-expanded={open}
-          aria-controls="search-listbox"
+          aria-controls={open ? 'search-listbox' : undefined}
           aria-autocomplete="list"
           aria-activedescendant={open && active >= 0 ? `search-option-${active}` : undefined}
         />

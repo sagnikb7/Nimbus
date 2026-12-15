@@ -7,6 +7,11 @@ production over HTTPS and use localhost for local testing.
 - **Install:** The app exposes the browser prompt in Settings when available.
   It shows an installed state or browser-specific instructions otherwise.
   Install state is managed by `client/hooks/usePWA.js`.
+- **Installed colors:** Use the dark app background for the manifest’s
+  theme and splash colors. Once Nimbus loads, the page theme color follows
+  the selected appearance. Android and the browser control how the system
+  bars use those colors. An existing install may need a manifest refresh
+  before the new startup color appears.
 - **Offline:** Workbox caches the shell and recent successful weather API
   responses. The app also reads saved-city weather from local storage. Fresh
   searches still require the weather API or a matching cached response.
@@ -38,7 +43,9 @@ Nimbus uses its current HTTPS origin and falls back to
 
 1. In a Chromium browser, inspect the generated manifest and active service
    worker against the production build. Check the icon and Settings install
-   state for that browser.
+   state for that browser. On Brave for Android, cold-launch Nimbus from the
+   home screen and check the gesture bar. Switch between dark and light in
+   Settings with the phone’s theme held fixed to see how the browser responds.
 2. Load a city online, go offline, and reload. Verify that the shell and cached
    weather load. Try an uncached city and check its error state.
 3. Change a visible detail in a fresh build and confirm that the new worker

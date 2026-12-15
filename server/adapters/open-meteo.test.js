@@ -59,6 +59,12 @@ describe('Open-Meteo adapter', () => {
     await expect(fetchWeather('zzzznotacityxyz123')).rejects.toThrow(/not found/i);
   });
 
+  it.skipIf(liveProviders)('preserves metre-scale current visibility', async () => {
+    stubProviderFetch({ visibility: 40 });
+    const weather = await fetchWeather('London');
+    expect(weather.current.visibility_km).toBe(0.04);
+  });
+
   it.skipIf(liveProviders)('keeps the forecast when optional providers are unavailable', async () => {
     stubProviderFetch({ airUnavailable: true, reverseUnavailable: true });
     const weather = await fetchWeather('51.5072,-0.1276');

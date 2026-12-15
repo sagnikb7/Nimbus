@@ -48,6 +48,10 @@ bottom edge, then let it slide away with scrolling. This keeps search available
 through the first card while avoiding a long delayed exit. See the
 [responsive rules](dev-workflow.md#responsive-layout).
 
+On stacked layouts, give the Current weather and daylight cards a viewport-based
+minimum height so metric tiles enter only as the dashboard scrolls. A minimum
+lets readings wrap and alerts add height on short screens.
+
 On desktop, pair the Current weather card with the metric tiles and place
 daylight in a shallow strip below Current weather. The metric grid uses two
 columns to fill the side area without enlarging the daylight card.

@@ -7,8 +7,9 @@ export default function useDashboardHeader(activeKey) {
   useEffect(() => {
     const scroller = scrollerRef.current;
     const header = headerRef.current;
-    const hero = scroller?.querySelector('.current-weather');
-    if (!scroller || !header || !hero) return;
+    const content = scroller?.querySelector('.weather-content');
+    const hero = content?.querySelector('.current-weather');
+    if (!scroller || !header || !content || !hero) return;
 
     let frame = 0;
     let collision = 0;
@@ -27,8 +28,10 @@ export default function useDashboardHeader(activeKey) {
 
     function measure() {
       // Start lifting when the top of the current card reaches the header.
-      collision = Math.max(0, hero.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - header.offsetHeight);
-      travel = Math.max(96, header.offsetHeight);
+      const headerHeight = header.getBoundingClientRect().height;
+      scroller.style.setProperty('--dashboard-header-height', `${headerHeight}px`);
+      collision = Math.max(0, hero.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - headerHeight);
+      travel = Math.max(96, headerHeight);
       schedule();
     }
 
@@ -36,7 +39,7 @@ export default function useDashboardHeader(activeKey) {
     observer.observe(scroller);
     observer.observe(header);
     observer.observe(hero);
-    observer.observe(hero.parentElement);
+    observer.observe(content);
     scroller.addEventListener('scroll', schedule, { passive: true });
     measure();
 
@@ -45,6 +48,7 @@ export default function useDashboardHeader(activeKey) {
       scroller.removeEventListener('scroll', schedule);
       cancelAnimationFrame(frame);
       header.style.removeProperty('--header-offset');
+      scroller.style.removeProperty('--dashboard-header-height');
     };
   }, [activeKey]);
 

@@ -21,6 +21,22 @@ For implementation context, use the [docs index](README.md).
 
 ## Shipped in December 2026
 
+- Added repeatable [Fallow code reviews](dev-workflow.md#code-review), removed
+  dead styles, and consolidated detail disclosures and chart tooltips. Fixed
+  stale autocomplete, legacy city pin migration, and metre-scale Open-Meteo
+  visibility. Added a reusable [production browser smoke test](dev-workflow.md#verify-in-a-browser).
+
+- Matched the installed app’s system-bar and splash color metadata to the
+  Nimbus background. See [PWA verification](pwa.md#verify).
+- Kept the daylight strip compact on desktop and used the same sunrise fallback
+  for the countdown and time label when tomorrow’s sunrise is unavailable.
+- Filled the opening viewport with the stacked weather overview and aligned
+  every metric detail icon to the reading card’s top-left inset. Verified all
+  ten details in Chromium with Open-Meteo and WeatherAPI fixtures at 320×568,
+  360×740, 390×844, 412×840, 667×375, 768×1024, 1024×768, 1440×900,
+  1920×1080, and 2560×1440. Covered touch emulation, keyboard dismissal, alerts,
+  long place names, missing daylight, and reduced motion. See the
+  [responsive rules](dev-workflow.md#responsive-layout).
 - Tightened phone gutters, aligned the location spinner, moved header dismissal to
   the current card's arrival, softened source text, and reconciled low rain chances
   between the hourly overview and precipitation details.

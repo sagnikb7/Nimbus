@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import DetailEducation from './DetailEducation';
 import DetailReading from './DetailReading';
 import {
   AQI_LEVELS,
@@ -35,7 +35,6 @@ const EDU_BLOCKS = [
 ];
 
 export default function AQIDetail({ airQuality }) {
-  const [eduOpen, setEduOpen] = useState(false);
 
   const result = calculateAQI(airQuality);
   const epa = airQuality.epa_index;
@@ -141,25 +140,7 @@ export default function AQIDetail({ airQuality }) {
         </div>
       </div>
 
-      {/* Educational section */}
-      <div className="aqi-card weather-detail-wide">
-        <button className="aqi-edu-toggle" onClick={() => setEduOpen((o) => !o)}>
-          Learn about air quality
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: eduOpen ? 'rotate(180deg)' : 'none' }}>
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        {eduOpen && (
-          <div className="aqi-edu-content">
-            {EDU_BLOCKS.map((block) => (
-              <div className="aqi-edu-block" key={block.title}>
-                <h5 className="aqi-edu-title">{block.title}</h5>
-                <p className="aqi-edu-body">{block.body}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <DetailEducation topic="air quality" blocks={EDU_BLOCKS} className="aqi-card" />
     </>
   );
 }

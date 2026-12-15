@@ -38,8 +38,8 @@ export default defineConfig({
         lang: 'en',
         dir: 'ltr',
         categories: ['weather', 'utilities', 'lifestyle'],
-        theme_color: '#667eea',       // Status bar color (matches --accent)
-        background_color: '#0f0f1a',  // Splash screen bg (matches dark theme body)
+        theme_color: '#050508',       // Installed window and system bar fallback
+        background_color: '#050508',  // Splash screen, matching the dark --bg
         display: 'standalone',        // No browser chrome — full native feel
         display_override: ['standalone', 'minimal-ui'],
         orientation: 'portrait',
@@ -115,19 +115,6 @@ export default defineConfig({
               expiration: {
                 maxEntries: 10,
                 maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          // WeatherAPI condition icons — static images, cache for a month
-          {
-            urlPattern: /^https:\/\/cdn\.weatherapi\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'weather-icons-cache',
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
               },
               cacheableResponse: { statuses: [0, 200] },
             },

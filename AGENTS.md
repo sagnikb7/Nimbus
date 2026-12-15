@@ -11,9 +11,24 @@ same server code.
 - Read the relevant guide in [docs/README.md](docs/README.md) and the current
   [tracker](docs/TRACKER.md). Use the
   [verification checklist](docs/dev-workflow.md#verify-in-a-browser) for UI work.
+- Use `pnpm review:diff --base HEAD` for local change reviews and
+  `pnpm review:code` for a repository-wide scan. See the
+  [code review workflow](docs/dev-workflow.md#code-review).
 - Default tests cover client rules, provider mappings, and HTTP handlers. HTTP
   tests bind loopback and stub upstream responses. Run `NIMBUS_LIVE_TESTS=1 pnpm test`
   when checking vendor behavior. The WeatherAPI key stays in the server environment.
+
+## Make a change
+
+- Start with the diff, the relevant guide, and the nearest test. Expand the
+  review to the full repository when the task calls for it.
+- Reproduce a reported failure when possible. Trace the feature’s real entry
+  point and callers before deleting, moving, or sharing code.
+- Treat static findings as candidates. Confirm dynamic CSS, framework entry
+  points, and provider contracts. Extract shared code when the callers need
+  the same behavior. Avoid abstractions that only shorten the diff.
+- Keep review findings and behavior changes separate in the handoff. Report
+  checks actually run, failures, and device or deployment checks still open.
 
 ## Where changes belong
 
@@ -52,8 +67,12 @@ same server code.
 ## Verify a change
 
 - Run `pnpm exec vitest run <test-path>` for a focused regression, then
-  `pnpm test` and `pnpm build` for integrated changes. Client rule tests sit
-  next to their utilities. API fixtures use `server/test/provider-fetch.js`.
+  `pnpm check` for the full test suite, build, and browser smoke test.
+  Client rule tests sit next to their utilities. API fixtures use
+  `server/test/provider-fetch.js`.
+- Run `pnpm test:browser` for a production-build smoke test of the dashboard,
+  detail navigation, and theme metadata. Install Chromium once with
+  `pnpm browser:install`.
 - For UI work, use the [browser checklist](docs/dev-workflow.md#verify-in-a-browser)
   and record the device sizes, providers, and states exercised. Freeze the
   browser clock when comparing date-dependent output with a fixture.
