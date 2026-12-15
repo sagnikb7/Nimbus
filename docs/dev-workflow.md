@@ -18,8 +18,8 @@ If a dev port is occupied, inspect the listener before choosing another port.
 ## Responsive layout
 
 - Use the shared page gutters in `client/App.css` for the dashboard, toolbar,
-  and weather details. Gutters scale from 14px to 48px and account for device safe areas.
-- Pin the dashboard header until the current weather card is halfway past it,
+  and weather details. Gutters scale from 8px to 48px and account for device safe areas.
+- Pin the dashboard header until the current weather card reaches it,
   then slide it out with the remaining scroll. Keep it visible during search
   and menu use, and keep it pinned for reduced motion. Size the shell to the
   dynamic viewport height and check that the final forecast row clears the safe area.
@@ -31,8 +31,9 @@ If a dev port is occupied, inspect the listener before choosing another port.
   Check that the actions close on selection, Escape, and outside taps.
 - Let metric tiles wrap in source order. Keep any necessary horizontal scrolling within
   the hourly charts, with the first and last items reachable.
-- Stack dashboard cards below 960px. From 960px, pair current conditions with daylight.
-  From 1360px, also pair hourly and daily forecasts. Keep grid tracks shrinkable so
+- Stack dashboard cards below 960px. From 960px, place metric tiles beside current
+  conditions and a compact daylight strip below the current card. From 1360px,
+  also pair hourly and daily forecasts. Keep grid tracks shrinkable so
   charts and optional tiles cannot widen the page.
 - Use the shared detail layout for every metric. Each panel scrolls
   independently, with the title and close control in a dedicated header row. At 960px and above,

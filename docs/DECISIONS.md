@@ -1,5 +1,14 @@
 # Nimbus decisions
 
+## 2026-12-15 — Typography
+
+Use Sora for display text and prominent weather readings, with Manrope for
+body copy and controls. The pairing keeps large numbers expressive while
+small forecast labels remain readable. Both load through Google Fonts with
+system sans-serif fallbacks; `--font-display` and `--font` in `client/App.css`
+are the source of truth. The previous pairing was Space Grotesk and Hanken
+Grotesk.
+
 ## 2026-12-15 — Shared detail reading and scroll behavior
 
 Each metric opens a native dialog with a shared reading card and a title row
@@ -34,9 +43,14 @@ including body parsing.
 ## 2026-12-15 — Dashboards own their scroll area
 
 The dashboard uses the full dynamic viewport height and scrolls through the
-final forecast row. Pin the header until the current weather card passes its
-midpoint, then let it slide away with scrolling. See the
+final forecast row. Pin the header until the current weather card reaches its
+bottom edge, then let it slide away with scrolling. This keeps search available
+through the first card while avoiding a long delayed exit. See the
 [responsive rules](dev-workflow.md#responsive-layout).
+
+On desktop, pair the Current weather card with the metric tiles and place
+daylight in a shallow strip below Current weather. The metric grid uses two
+columns to fill the side area without enlarging the daylight card.
 
 ## 2026-07 — Provider-independent UI
 

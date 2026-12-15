@@ -23,6 +23,9 @@ snow chance. Open-Meteo attaches the probability to the end of the hour and
 WeatherAPI attaches it to the start. When there is no positive probability
 reading, show the available temperature range in the selected unit. The
 summary describes a forecast window without predicting a rain start time.
+The precipitation detail treats probabilities below 20% with no forecast amount
+as a low chance of measurable rain and states the peak chance, rather than
+claiming there is no chance of precipitation.
 
 ## Dew point
 

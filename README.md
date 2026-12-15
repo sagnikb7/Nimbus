@@ -8,6 +8,20 @@ with links that open the city's forecast.
 
 [Open Nimbus](https://nimbus-weather-2026.netlify.app/)
 
+## Stack and design
+
+React 19 and Vite build the PWA. Express serves local and self-hosted builds;
+Netlify serves the same build with serverless API wrappers. Both hosts use the
+shared weather handler and provider adapters. Vitest covers client rules,
+provider mappings, and HTTP behavior. The interface uses **Sora** for headings
+and weather readings and **Manrope** for body text and controls, loaded from
+Google Fonts with system font fallbacks.
+
+Forecast calculations and provider differences are documented in the
+[provider guide](docs/weatherapi.md), including the three-hour rain summary.
+The [outdoor recommendation guide](docs/outdoor-window.md) explains its ranking.
+Layout and motion rules are in the [development workflow](docs/dev-workflow.md).
+
 ## Run locally
 
 Use Node.js 22 or later and pnpm.

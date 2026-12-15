@@ -11,12 +11,12 @@ export default function useDashboardHeader(activeKey) {
     if (!scroller || !header || !hero) return;
 
     let frame = 0;
-    let midpoint = 0;
+    let collision = 0;
     let travel = 1;
 
     function update() {
       frame = 0;
-      const progress = Math.min(1, Math.max(0, (scroller.scrollTop - midpoint) / travel));
+      const progress = Math.min(1, Math.max(0, (scroller.scrollTop - collision) / travel));
       const eased = progress * progress * (3 - 2 * progress);
       header.style.setProperty('--header-offset', `${-100 * eased}%`);
     }
@@ -26,8 +26,8 @@ export default function useDashboardHeader(activeKey) {
     }
 
     function measure() {
-      // The card's midpoint crosses the bottom edge of the pinned header.
-      midpoint = hero.offsetTop + hero.offsetHeight / 2 - header.offsetHeight;
+      // Start lifting when the top of the current card reaches the header.
+      collision = Math.max(0, hero.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - header.offsetHeight);
       travel = Math.max(96, header.offsetHeight);
       schedule();
     }

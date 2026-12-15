@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700&display=swap');
 
 /* ===========================
    Design Tokens — Radiant
@@ -54,7 +54,7 @@
   --error:           #f87171;
   --error-glow:      rgba(248, 113, 113, 0.12);
 
-  --page-gutter:     clamp(0.875rem, 2.5vw, 3rem);
+  --page-gutter:     clamp(0.5rem, 2.5vw, 3rem);
   --page-left:       max(var(--page-gutter), env(safe-area-inset-left, 0px));
   --page-right:      max(var(--page-gutter), env(safe-area-inset-right, 0px));
   --layout-gap:      clamp(0.75rem, 1.5vw, 1.5rem);
@@ -65,8 +65,8 @@
      24px still reads as "glass" with ~40% less GPU work per frame. */
   --blur:            24px;
 
-  --font:            'Hanken Grotesk', system-ui, -apple-system, sans-serif;
-  --font-display:    'Space Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+  --font:            'Manrope', system-ui, -apple-system, sans-serif;
+  --font-display:    'Sora', 'Manrope', system-ui, sans-serif;
 
   --ambient-1:       rgba(34, 211, 238, 0.08);
   --ambient-2:       rgba(20, 130, 200, 0.05);
@@ -375,7 +375,6 @@ body::before {
   background: color-mix(in srgb, var(--bg) 85%, var(--card-primary));
   backdrop-filter: blur(var(--blur));
   -webkit-backdrop-filter: blur(var(--blur));
-  border-bottom: 1px solid var(--glass-border);
   transition: background 0.5s ease;
   /* Lift above .main so the search autocomplete dropdown overlays content */
   position: sticky;
@@ -998,9 +997,13 @@ body::before {
 
 .location-spinner {
   position: static;
-  transform: none;
   width: 14px;
   height: 14px;
+  animation: location-spin 0.7s linear infinite;
+}
+
+@keyframes location-spin {
+  to { transform: rotate(360deg); }
 }
 
 /* ===========================
@@ -1476,13 +1479,40 @@ body::before {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 
-  .weather-content > :not(.current-weather, .sun-timeline),
-  .current-weather:not(:has(+ .sun-timeline)) {
+  .weather-content > :not(.current-weather, .sun-timeline, .weather-metrics) {
     grid-column: 1 / -1;
   }
 
+  .weather-content > .current-weather {
+    grid-column: 1;
+  }
+
+  .weather-content > .weather-metrics {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .weather-content > .weather-metrics .detail-pill {
+    justify-content: center;
+  }
+
   .weather-content > .sun-timeline {
-    align-content: center;
+    grid-column: 1;
+    align-self: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+
+  .sun-timeline .sun-headline {
+    justify-content: flex-start;
+    margin-bottom: 0;
+  }
+
+  .sun-timeline .sun-labels {
+    grid-column: 2;
   }
 }
 
@@ -1740,7 +1770,7 @@ body::before {
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--text-2);
+  color: var(--text-3);
   margin: 0;
 }
 
@@ -2827,7 +2857,6 @@ body::before {
   justify-content: space-between;
   gap: 1rem;
   padding: calc(0.75rem + env(safe-area-inset-top, 0px)) var(--page-right) 0.75rem var(--page-left);
-  border-bottom: 1px solid var(--glass-border);
   background: var(--bg);
 }
 

@@ -58,7 +58,11 @@ export default function PrecipHourlyGraph({ forecastDays, localtime }) {
     return (
       <div className="precip-card weather-detail-wide">
         <h3 className="precip-section-title">Next 24 hours</h3>
-        <p className="precip-empty">No precipitation expected in the next 24 hours. ☀️</p>
+        <p className="precip-empty">
+          {maxChance > 0
+            ? `No measurable precipitation forecast in the next 24 hours; chance peaks at ${maxChance}%.`
+            : 'No precipitation expected in the next 24 hours. ☀️'}
+        </p>
       </div>
     );
   }
