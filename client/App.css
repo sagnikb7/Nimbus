@@ -4627,14 +4627,6 @@ button.detail-pill {
   color: var(--text-2);
 }
 
-.outdoor-window-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.375rem 0.75rem;
-}
-
 .outdoor-window-recommendation {
   display: flex;
   align-items: baseline;
@@ -4674,26 +4666,6 @@ button.detail-pill {
 .outdoor-window-conditions svg {
   flex: none;
   color: var(--text-2);
-}
-
-.outdoor-window-aqi {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.125rem 0.5rem;
-}
-
-.outdoor-window-aqi strong {
-  color: var(--text-1);
-  font-variant-numeric: tabular-nums;
-}
-
-.outdoor-window-aqi[data-level="3"] .outdoor-window-aqi-level {
-  color: var(--tile-caution);
-}
-
-.outdoor-window-aqi:is([data-level="4"], [data-level="5"], [data-level="6"]) .outdoor-window-aqi-level {
-  color: var(--tile-severe);
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {

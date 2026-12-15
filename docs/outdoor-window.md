@@ -10,10 +10,9 @@ windows in the next 12 hours. Walk uses two hours, while Run and Commute use
 one hour. Make the city-local time range the largest text in the section and
 keep the selected activity next to it. Pair conditions with simple icons and
 let the cues wrap on narrow screens. Show UV from 3 upwards and flag windows
-that extend into the dark. Put the recommendation and current AQI on the first
-line and weather cues on the second. Allow wrapping at narrow widths and
-larger text sizes. Use one font family and a shared size for supporting text.
-Keep the AQI category in text, with color to reinforce elevated readings.
+that extend into the dark. Put the time and activity on the first line and
+weather cues on the second. Allow wrapping at narrow widths and larger text
+sizes. Use one font family and a shared size for supporting text.
 
 ## Data and ranking
 
@@ -48,10 +47,9 @@ Keep the AQI category in text, with color to reinforce elevated readings.
   positive claims about optional data when readings are missing. Explain when
   a window cannot be recommended, distinguishing missing data from poor
   conditions.
-- Current AQI belongs to the current reading. It is displayed beside the
-  recommendation without ranking future windows. The forecast comparison is
-  about weather at the city, with no route-specific travel or air-quality
-  forecast. [AirNow AQI categories](https://document.airnow.gov/air-quality-index-aqi-basics.pdf)
+- Use the AQI tile for the city's current air quality. The recommendation
+  ranks future windows using the city weather forecast.
+  [AirNow AQI categories](https://document.airnow.gov/air-quality-index-aqi-basics.pdf)
 
 ## Verification
 

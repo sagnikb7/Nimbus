@@ -633,7 +633,7 @@ export default function App() {
                   />
                 }
               >
-                <OutdoorWindow weather={activeWeather} now={now} aqi={aqi} />
+                <OutdoorWindow weather={activeWeather} now={now} />
               </CurrentWeather>
               {astro && (
                 <SunriseSunset

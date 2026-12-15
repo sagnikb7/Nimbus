@@ -7,7 +7,7 @@ import {
 const activityIcons = { walk: Footprints, run: PersonRunning, commute: Route };
 const conditionIcons = { dry: DropletOff, precip: CloudRain, snow: Snowflake, wind: Wind, uv: Sun, dark: Moon };
 
-export default function OutdoorWindow({ weather, now, aqi }) {
+export default function OutdoorWindow({ weather, now }) {
   const [selected, setSelected] = useState('walk');
   const result = getOutdoorWindow(weather, selected, now);
   const label = OUTDOOR_ACTIVITIES[selected].label;
@@ -36,26 +36,16 @@ export default function OutdoorWindow({ weather, now, aqi }) {
       </header>
 
       <div className="outdoor-window-result" aria-live="polite" aria-atomic="true">
-        <div className="outdoor-window-summary">
-          {result.kind === 'window' ? (
-            <p className="outdoor-window-recommendation">
-              <strong className="outdoor-window-time">{formatOutdoorWindow(result)}</strong>
-              <span>{label}</span>
-            </p>
-          ) : (
-            <p className="outdoor-window-message">
-              {label} · {result.kind === 'rough' ? 'No recommended window' : 'Not enough forecast data'}
-            </p>
-          )}
-
-          {aqi.level && (
-            <p className="outdoor-window-aqi" data-level={aqi.level.index}>
-              <span>Current AQI</span>
-              {aqi.numeric != null && <strong>{aqi.numeric}</strong>}
-              <span className="outdoor-window-aqi-level">{aqi.level.label}</span>
-            </p>
-          )}
-        </div>
+        {result.kind === 'window' ? (
+          <p className="outdoor-window-recommendation">
+            <strong className="outdoor-window-time">{formatOutdoorWindow(result)}</strong>
+            <span>{label}</span>
+          </p>
+        ) : (
+          <p className="outdoor-window-message">
+            {label} · {result.kind === 'rough' ? 'No recommended window' : 'Not enough forecast data'}
+          </p>
+        )}
 
         {result.kind === 'window' && (
           <ul className="outdoor-window-conditions" role="list">
