@@ -24,6 +24,8 @@ For implementation context, use the [docs index](README.md).
 - Moved desktop metric tiles beside Current weather and compacted daylight beneath it.
 - Adopted Sora and Manrope for display and body text; documented the stack and
   forecast rule entry points in the README.
+- Reorganized the README around features, local setup, architecture, and docs,
+  with stack and license badges.
 - Added the [three-hour hourly summary](weatherapi.md#hourly-dashboard-summary)
   and the walk, run, and commute [outlook](outdoor-window.md).
 - Released Nimbus 1.7.0 with a Settings refresh, portrait weather exports,

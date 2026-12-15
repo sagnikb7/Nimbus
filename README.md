@@ -1,67 +1,77 @@
 # Nimbus
 
-Nimbus is an installable weather app with current conditions, a three-hour
-outlook, daily forecasts, and recommended times to walk, run, or commute.
-Explore up to ten detail views, including precipitation, air quality, and a Moon
-phase calendar. Switch between saved cities and share portrait weather cards
-with links that open the city's forecast.
+**Weather, beautifully.** Nimbus is an installable weather app for checking
+conditions, planning time outdoors, and exploring the forecast for any city.
 
-[Open Nimbus](https://nimbus-weather-2026.netlify.app/)
+[![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev/)
+[![Vite 6](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)](https://vite.dev/)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue)](https://opensource.org/license/isc-license-txt)
 
-## Stack and design
+**[Open the app](https://nimbus-weather-2026.netlify.app/)**
 
-React 19 and Vite build the PWA. Express serves local and self-hosted builds;
-Netlify serves the same build with serverless API wrappers. Both hosts use the
-shared weather handler and provider adapters. Vitest covers client rules,
-provider mappings, and HTTP behavior. The interface uses **Sora** for headings
-and weather readings and **Manrope** for body text and controls, loaded from
-Google Fonts with system font fallbacks.
+## What it does
 
-Forecast calculations and provider differences are documented in the
-[provider guide](docs/weatherapi.md), including the three-hour rain summary.
-The [outdoor recommendation guide](docs/outdoor-window.md) explains its ranking.
-Layout and motion rules are in the [development workflow](docs/dev-workflow.md).
+- Shows current conditions, a three-hour outlook, hourly trends, and daily forecasts.
+- Recommends times to walk, run, or commute based on forecast conditions.
+- Opens detail views for rain, wind, air quality, Moon phases, and other readings.
+- Saves up to five cities and shares portrait weather cards with links to their forecasts.
+- Works as a PWA with install and offline support.
 
 ## Run locally
 
-Use Node.js 22 or later and pnpm.
+Requires **Node.js 22 or later** and **pnpm**.
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-Open [localhost:5173](http://localhost:5173/). Vite proxies `/api` to Express
-on port 3033. Open-Meteo works without a key. To enable WeatherAPI.com, add a
-`WEATHERAPI_KEY` to a local `.env` using [`.env.example`](.env.example) as a reference.
-The server also accepts the legacy `WEATHER_API_KEY`.
+Open [localhost:5173](http://localhost:5173/). Vite proxies `/api` requests
+to Express on port 3033. Open-Meteo works without a key. To enable
+WeatherAPI.com, copy [`.env.example`](.env.example) to `.env` and set
+`WEATHERAPI_KEY` there. The key stays on the server.
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev:client` | Run Vite only |
-| `pnpm dev:server` | Run Express with restart on changes |
-| `pnpm build` | Build the web app and service worker to `dist/` |
-| `pnpm start` | Serve the built app with Express, on `PORT` or 3033 |
-| `pnpm test` | Run client unit tests and API tests with stubbed providers |
-| `NIMBUS_LIVE_TESTS=1 pnpm test` | Check live providers. WeatherAPI requires a key. |
+| `pnpm dev` | Run the client and API server |
+| `pnpm test` | Run client and stubbed API tests |
+| `pnpm build` | Build the app and service worker into `dist/` |
+| `pnpm start` | Serve the built app with Express |
+| `NIMBUS_LIVE_TESTS=1 pnpm test` | Check live provider behavior; WeatherAPI needs a key |
 
-Netlify builds the same `dist/` output and routes API requests to serverless
-functions. See [deployment and PWA details](docs/pwa.md).
-For WhatsApp Status or a custom share domain, see [Share weather](docs/pwa.md#share-weather).
+## How it works
 
-## Contributing
+React 19 and Vite power the client. Express serves local and self-hosted
+deployments; Netlify serves the same build through serverless API wrappers.
+Both hosts use the shared weather handler and provider adapters, so the UI
+receives one neutral response shape. Vitest covers client rules, provider
+mappings, and HTTP behavior.
 
-Start with [AGENTS.md](AGENTS.md) for the component map and behavioral
-contracts. Use the [development workflow](docs/dev-workflow.md) for fixture
-setup and browser verification. The [docs index](docs/README.md) links to
-provider, UI, and PWA references.
+The interface uses **Sora** for display text and **Manrope** for body text.
+See the [typography decision](docs/DECISIONS.md#2026-12-15--typography).
+
+| Topic | Guide |
+| --- | --- |
+| Provider fields and three-hour summary | [Weather providers](docs/weatherapi.md) |
+| Walk, run, and commute ranking | [Outdoor recommendations](docs/outdoor-window.md) |
+| Layout, motion, and browser checks | [Development workflow](docs/dev-workflow.md) |
+| Install, offline, deployment, and sharing | [PWA guide](docs/pwa.md) |
+| API response contract | [Neutral schema](server/adapters/README.md) |
 
 ## API
 
-- `GET /api/weather?city=London&provider=open-meteo` accepts a city name or
-  `lat,lon`. The provider defaults to `open-meteo`.
-- `GET /api/providers` lists supported providers, availability, and public capabilities.
-- Weather responses use the [neutral adapter schema](server/adapters/README.md).
-  Errors return JSON with an `error` field.
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/weather?city=London&provider=open-meteo` | Weather by city or `lat,lon`; defaults to Open-Meteo |
+| `GET /api/providers` | Available providers and public capabilities |
 
-License ISC.
+Errors return JSON with an `error` field. Provider credentials and raw vendor
+responses stay behind the adapters.
+
+## Contributing
+
+Start with [AGENTS.md](AGENTS.md) for the component map and project contracts.
+The [docs index](docs/README.md) links to the rest of the guides.
+
+Licensed under ISC.
