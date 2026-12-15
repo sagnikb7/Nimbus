@@ -1347,23 +1347,55 @@ body::before {
    =========================== */
 
 .empty-state {
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vh, 3rem) 0 3rem;
+  animation: surface-enter var(--motion-panel) var(--motion-out);
+}
+
+.empty-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 30rem;
-  margin: 0 auto;
-  padding: 4.5rem 1rem 3rem;
-  animation: surface-enter var(--motion-panel) var(--motion-out);
+  padding: clamp(2rem, 5vw, 3.5rem) 1.5rem 2.25rem;
+  border: 1px solid var(--card-edge-strong);
+  border-radius: var(--card-hero-radius);
+  background: var(--card-primary);
+  box-shadow: var(--card-shadow);
+}
+
+.empty-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: min(34rem, 120%);
+  height: 17rem;
+  top: -10rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(123, 108, 240, 0.18), transparent 70%);
+  pointer-events: none;
+}
+
+.empty-eyebrow {
+  margin-bottom: 1.75rem;
+  color: var(--text-2);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 /* Empty-state brand mark, shared with Settings. */
 .empty-app-icon {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 1.125rem;
-  border-radius: 22px;
-  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45);
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 1.25rem;
+  border-radius: 19px;
+  box-shadow: 0 12px 26px -10px rgba(36, 27, 105, 0.45);
 }
 
 /* Brand wordmark — the identity moment now that the header is logo-less.
@@ -1371,25 +1403,25 @@ body::before {
    icon + Settings → About. NOTE: don't set `background` here — the shorthand
    resets background-clip and the text-clip breaks (renders a solid box). */
 .empty-wordmark {
-  font-size: 2.5rem;
+  font-size: clamp(2.375rem, 8vw, 3.25rem);
   line-height: 1;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.625rem;
 }
 
 .empty-tagline {
   font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 500;
+  font-size: clamp(1.0625rem, 3vw, 1.25rem);
+  font-weight: 600;
   color: var(--text-1);
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .empty-subtitle {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 400;
-  line-height: 1.6;
-  color: var(--text-3);
-  max-width: 26rem;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 22rem;
 }
 
 /* Primary get-started CTA — filled accent so it's the clear next step. */
@@ -1397,8 +1429,10 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  justify-content: center;
+  min-height: 48px;
   margin-top: 1.75rem;
-  padding: 0.75rem 1.375rem;
+  padding: 0.75rem 1.5rem;
   border: none;
   border-radius: var(--radius-pill);
   background: var(--ui-accent);
@@ -1412,38 +1446,46 @@ body::before {
 }
 
 .empty-hint {
-  margin-top: 0.75rem;
+  margin-top: 0.875rem;
   font-size: 0.75rem;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
-/* Educational feature chips — what the app does, at a glance. */
+/* A short capability summary below the first action. */
 .empty-features {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .empty-feature {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  font-size: 0.75rem;
-  font-weight: 500;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  padding: 0.75rem;
+  border-radius: var(--card-radius);
+  background: var(--card-fill);
+  border: 1px solid var(--card-edge);
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--text-2);
 }
 
 .empty-feature svg {
-  width: 15px;
-  height: 15px;
-  color: var(--accent);
+  width: 18px;
+  height: 18px;
+  color: var(--ui-accent);
   flex-shrink: 0;
+}
+
+@media (max-width: 36rem) {
+  .empty-state { padding-top: 1rem; }
+  .empty-hero { padding: 1.75rem 1.25rem 1.875rem; }
+  .empty-eyebrow { margin-bottom: 1.5rem; }
+  .empty-features { grid-template-columns: 1fr; gap: 0.5rem; }
+  .empty-feature { min-height: 3rem; }
 }
 
 .empty-locate svg { width: 16px; height: 16px; }

@@ -674,31 +674,34 @@ export default function App() {
           ) : (
             loading && sharedQuery ? <p className="shared-city-loading" role="status">Loading shared city…</p> : !error && (
               <div className="empty-state">
-                <img className="empty-app-icon" src="/pwa-192x192.png" alt="Nimbus app icon" width="88" height="88" />
-                <h1 className="brand-word empty-wordmark">Nimbus</h1>
-                <p className="empty-tagline">Weather, beautifully.</p>
-                <p className="empty-subtitle">
-                  Live conditions, hourly trends, and deep dives on air quality, wind, and rain — for any city on Earth.
-                </p>
+                <section className="empty-hero" aria-labelledby="empty-title">
+                  <span className="empty-eyebrow">A clearer view of your day</span>
+                  <img className="empty-app-icon" src="/pwa-192x192.png" alt="" width="88" height="88" />
+                  <h1 className="brand-word empty-wordmark" id="empty-title">Nimbus</h1>
+                  <p className="empty-tagline">Weather, beautifully.</p>
+                  <p className="empty-subtitle">
+                    See what it feels like outside, what’s coming next, and when to head out.
+                  </p>
 
-                <button
-                  className="empty-locate"
-                  onClick={handleGeolocation}
-                  disabled={geoLoading}
-                >
-                  {geoLoading ? (
-                    <>Locating…</>
-                  ) : (
-                    <>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="10" r="3" />
-                        <path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z" />
-                      </svg>
-                      Use my location
-                    </>
-                  )}
-                </button>
-                <p className="empty-hint">or search for any city above</p>
+                  <button
+                    className="empty-locate"
+                    onClick={handleGeolocation}
+                    disabled={geoLoading}
+                  >
+                    {geoLoading ? (
+                      <>Locating…</>
+                    ) : (
+                      <>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="10" r="3" />
+                          <path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z" />
+                        </svg>
+                        Use my location
+                      </>
+                    )}
+                  </button>
+                  <p className="empty-hint">Or search for a city above</p>
+                </section>
 
                 <div className="empty-features">
                   <div className="empty-feature">
@@ -706,19 +709,19 @@ export default function App() {
                       <polyline points="3 16 8 11 12 14 21 5" />
                       <polyline points="15 5 21 5 21 11" />
                     </svg>
-                    <span>Hourly &amp; multi-day forecast</span>
+                    <span>Hourly &amp; daily forecasts</span>
                   </div>
                   <div className="empty-feature">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M12 2.2s6.5 7.2 6.5 11.6A6.5 6.5 0 0 1 12 20.3a6.5 6.5 0 0 1-6.5-6.5C5.5 9.4 12 2.2 12 2.2z" />
                     </svg>
-                    <span>Air quality, UV, wind &amp; rain</span>
+                    <span>Air, wind &amp; rain details</span>
                   </div>
                   <div className="empty-feature">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                     </svg>
-                    <span>Save your favourite cities</span>
+                    <span>Favourite cities, close by</span>
                   </div>
                 </div>
               </div>
