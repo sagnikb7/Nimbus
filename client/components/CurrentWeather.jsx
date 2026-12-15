@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ArrowDown, ArrowUp, Thermometer } from 'lucide-react';
 import { getWeatherIcon } from '../utils/weatherIcon';
 
 // Live clock in the city's own timezone, so users can relate the sunrise/sunset
@@ -46,7 +47,7 @@ export default function CurrentWeather({ data, tempUnit, freshness, locationActi
 
   const localTime = useCityClock(location.timezone, location.localtime);
 
-  const temperature = Math.round(current.temp[tempUnit]);
+  const temperature = String(Math.round(current.temp[tempUnit]));
   const feelsLike = Math.round(current.feels_like[tempUnit]);
 
   return (
@@ -74,65 +75,46 @@ export default function CurrentWeather({ data, tempUnit, freshness, locationActi
       </div>
 
       <div className="current-main">
-        <div className="current-temp">
-          <span className="current-temp-value">{temperature}</span>
-          <span className="current-temp-deg">&deg;</span>
+        <div className="current-reading">
+          <div
+            className="current-temp"
+            data-wide={temperature.length > 2 || undefined}
+            data-leading-digit={temperature[0]}
+          >
+            <span className="current-temp-value">{temperature}</span>
+            <span className="current-temp-deg">&deg;</span>
+          </div>
+          <p className="current-condition">{current.condition.text}</p>
         </div>
 
-        <div className="current-condition">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcSet={getWeatherIcon(current.condition.id, current.is_day)} />
-            <img src={iconUrl} alt="" width="160" height="160" />
-          </picture>
-          <span>{current.condition.text}</span>
-        </div>
+        <picture className="current-visual">
+          <source media="(prefers-reduced-motion: reduce)" srcSet={getWeatherIcon(current.condition.id, current.is_day)} />
+          <img src={iconUrl} alt="" width="160" height="160" />
+        </picture>
+      </div>
 
-        <div className="current-stats">
+      <div>
+        <dl className="current-stats" aria-label="Temperature comparisons">
           {hi !== null && (
-            <span className="current-stat" title="High">
-              <svg className="current-stat-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-label="High">
-                <path d="M8 13V3" />
-                <path d="M4 7l4-4 4 4" />
-              </svg>
-              <span className="current-stat-val">{hi}&deg;</span>
-            </span>
+            <div className="current-stat-high">
+              <dt><ArrowUp aria-hidden="true" />High</dt>
+              <dd>{hi}&deg;</dd>
+            </div>
           )}
-          <span className="current-stat current-stat--accent" title="Feels like">
-            <span className="current-stat-key">Feels</span>
-            <span className="current-stat-val">{feelsLike}&deg;</span>
-          </span>
           {lo !== null && (
-            <span className="current-stat" title="Low">
-              <svg className="current-stat-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-label="Low">
-                <path d="M8 3v10" />
-                <path d="M4 9l4 4 4-4" />
-              </svg>
-              <span className="current-stat-val">{lo}&deg;</span>
-            </span>
+            <div className="current-stat-low">
+              <dt><ArrowDown aria-hidden="true" />Low</dt>
+              <dd>{lo}&deg;</dd>
+            </div>
           )}
-        </div>
+          <div>
+            <dt><Thermometer aria-hidden="true" />Feels like</dt>
+            <dd>{feelsLike}&deg;</dd>
+          </div>
+        </dl>
+        {children}
       </div>
 
-      <div className="current-params">
-        <span className="current-param" title="Humidity">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 2.7s6 6.6 6 10.8a6 6 0 0 1-12 0C6 9.3 12 2.7 12 2.7z" />
-          </svg>
-          <span className="current-param-val">{current.humidity}%</span>
-          <span className="current-param-key">Humidity</span>
-        </span>
-        <span className="current-param" title="Wind">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 8h10a2.5 2.5 0 1 0-2.5-2.5" />
-            <path d="M3 12h15a2.5 2.5 0 1 1-2.5 2.5" />
-            <path d="M3 16h7a2 2 0 1 1-2 2" />
-          </svg>
-          <span className="current-param-val">{Math.round(current.wind.speed_kph)}</span>
-          <span className="current-param-key">km/h {current.wind.dir}</span>
-        </span>
-      </div>
-
-      {children}
       {freshness && <div className="current-freshness">{freshness}</div>}
     </div>
   );

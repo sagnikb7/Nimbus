@@ -18,8 +18,14 @@
   --card-inset:      #0c1017;
   --card-radius:     14px;
   --card-hero-radius:20px;
-  --card-tile-radius:10px;
+  --card-tile-radius:16px;
   --card-hero-shadow:0 5px 18px rgba(0, 0, 0, 0.24);
+  --status-good: #6ee7b7;
+  --status-moderate: #fbbf24;
+  --status-poor: #fdba74;
+  --status-bad: #fda4af;
+  --status-very-unhealthy: #d8b4fe;
+  --status-hazardous: #f9a8d4;
   --tile-caution: #fbbf24;
   --tile-severe: #fb7185;
   --tile-alert-edge-strength: 45%;
@@ -35,8 +41,8 @@
   --surface-hover:   rgba(255, 255, 255, 0.10);
 
   --text-1:          #f0f0f5;
-  --text-2:          #8888a0;
-  --text-3:          #4a4a60;
+  --text-2:          #a0a7ba;
+  --text-3:          #888fa6;
 
   --accent:          #22d3ee;
   --accent-glow:     rgba(34, 211, 238, 0.15);
@@ -51,6 +57,8 @@
      are bright, so this is near-black (white-on-accent was a contrast fail).
      Light theme overrides it to white (its accents are darkened for this). */
   --on-accent:       #0a0e14;
+  --temp-gradient: linear-gradient(180deg, var(--text-1) 15%,
+    color-mix(in srgb, var(--accent) 60%, var(--text-1)) 100%);
   --error:           #f87171;
   --error-glow:      rgba(248, 113, 113, 0.12);
 
@@ -76,7 +84,6 @@
      Fixed violet (brand-ish), not mood-driven, so dark mode stays dark-dark. */
   --backdrop-glow:   rgba(124, 92, 246, 0.16);
 
-  --temp-gradient:   linear-gradient(180deg, #f0f0f5 15%, rgba(34, 211, 238, 0.4) 100%);
   --card-shadow:     0 8px 32px rgba(0, 0, 0, 0.25), var(--glass-highlight);
 
   /* Meteocon <img> treatment. Dark theme: none (icons already contrast). Light
@@ -94,7 +101,7 @@
    SVG glyph) are intentionally excluded. */
 .hourly-icon,
 .forecast-icon,
-.current-condition img,
+.current-visual img,
 .sun-headline-icon {
   filter: var(--wx-icon-filter);
   transition: filter 0.3s ease;
@@ -112,7 +119,6 @@
   --accent: #f59e0b;
   --accent-glow: rgba(245, 158, 11, 0.15);
   --accent-soft: rgba(245, 158, 11, 0.08);
-  --temp-gradient: linear-gradient(180deg, #f0f0f5 15%, rgba(245, 158, 11, 0.4) 100%);
 }
 
 /* Night is no longer a mood — it's data-period="night" layered over the real
@@ -130,7 +136,6 @@
   --ui-accent: #b4c0d4;
   --ui-accent-glow: rgba(180, 192, 212, 0.18);
   --ui-accent-soft: rgba(180, 192, 212, 0.10);
-  --temp-gradient: linear-gradient(180deg, #f0f0f5 15%, rgba(148, 163, 184, 0.4) 100%);
 }
 
 [data-mood="rainy"] {
@@ -140,7 +145,6 @@
   --accent: #38bdf8;
   --accent-glow: rgba(56, 189, 248, 0.15);
   --accent-soft: rgba(56, 189, 248, 0.08);
-  --temp-gradient: linear-gradient(180deg, #f0f0f5 15%, rgba(56, 189, 248, 0.4) 100%);
 }
 
 [data-mood="snowy"] {
@@ -150,7 +154,6 @@
   --accent: #bae6fd;
   --accent-glow: rgba(186, 230, 253, 0.15);
   --accent-soft: rgba(186, 230, 253, 0.08);
-  --temp-gradient: linear-gradient(180deg, #f0f0f5 15%, rgba(186, 230, 253, 0.4) 100%);
 }
 
 [data-mood="stormy"] {
@@ -160,7 +163,6 @@
   --accent: #c084fc;
   --accent-glow: rgba(192, 132, 252, 0.15);
   --accent-soft: rgba(192, 132, 252, 0.08);
-  --temp-gradient: linear-gradient(180deg, #f0f0f5 15%, rgba(192, 132, 252, 0.4) 100%);
 }
 
 
@@ -177,6 +179,12 @@
   --tile-hover:      #edf2fb;
   --card-inset:      #eef2f9;
   --card-hero-shadow:0 3px 12px rgba(36, 54, 86, 0.07);
+  --status-good: #065f46;
+  --status-moderate: #854d0e;
+  --status-poor: #9a3412;
+  --status-bad: #b91c1c;
+  --status-very-unhealthy: #6b21a8;
+  --status-hazardous: #831843;
   --tile-caution: #a34a0a;
   --tile-severe: #b91c32;
   --tile-alert-edge-strength: 100%;
@@ -192,8 +200,8 @@
   --surface-hover:   rgba(255, 255, 255, 0.85);
 
   --text-1:          #111120;
-  --text-2:          #555570;
-  --text-3:          #9090a8;
+  --text-2:          #4e5870;
+  --text-3:          #626b82;
 
   --accent:          #0891b2;
   --accent-glow:     rgba(8, 145, 178, 0.12);
@@ -212,7 +220,6 @@
   /* Same idea in light theme: one gentle accent glow in the corner. */
   --backdrop-glow:   rgba(99, 102, 241, 0.12);
 
-  --temp-gradient:   linear-gradient(180deg, #111120 15%, rgba(8, 145, 178, 0.4) 100%);
   --card-shadow:     0 4px 24px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
 
   /* Lift pale Meteocons off the near-white cards: a tight edge shadow + soft
@@ -224,7 +231,7 @@
     drop-shadow(0 2px 6px rgba(30, 27, 75, 0.14));
 
   /* Darker indigo→violet for contrast on the light surface. */
-  --brand-wordmark: linear-gradient(120deg, #6366f1 0%, #a855f7 100%);
+  --brand-wordmark: linear-gradient(120deg, #4f46b5 0%, #7e22ce 100%);
 }
 
 /* Light mood overrides */
@@ -236,8 +243,7 @@
   --accent-glow: rgba(217, 119, 6, 0.12);
   --accent-soft: rgba(217, 119, 6, 0.06);
   /* Amber is too light for white control text — darken the fill. */
-  --ui-accent: #b45309;
-  --temp-gradient: linear-gradient(180deg, #111120 15%, rgba(217, 119, 6, 0.35) 100%);
+  --ui-accent: #9a4607;
 }
 
 [data-theme="light"][data-mood="cloudy"] {
@@ -251,7 +257,6 @@
   --ui-accent: #475569;
   --ui-accent-glow: rgba(71, 85, 105, 0.14);
   --ui-accent-soft: rgba(71, 85, 105, 0.07);
-  --temp-gradient: linear-gradient(180deg, #111120 15%, rgba(100, 116, 139, 0.35) 100%);
 }
 
 [data-theme="light"][data-mood="rainy"] {
@@ -263,7 +268,6 @@
   --accent-soft: rgba(2, 132, 199, 0.06);
   /* Slightly darker fill so white control text passes contrast. */
   --ui-accent: #0369a1;
-  --temp-gradient: linear-gradient(180deg, #111120 15%, rgba(2, 132, 199, 0.35) 100%);
 }
 
 [data-theme="light"][data-mood="snowy"] {
@@ -273,7 +277,7 @@
   --accent: #0369a1;
   --accent-glow: rgba(3, 105, 161, 0.12);
   --accent-soft: rgba(3, 105, 161, 0.06);
-  --temp-gradient: linear-gradient(180deg, #111120 15%, rgba(3, 105, 161, 0.35) 100%);
+  --ui-accent: #155e75;
 }
 
 [data-theme="light"][data-mood="stormy"] {
@@ -283,7 +287,7 @@
   --accent: #9333ea;
   --accent-glow: rgba(147, 51, 234, 0.12);
   --accent-soft: rgba(147, 51, 234, 0.06);
-  --temp-gradient: linear-gradient(180deg, #111120 15%, rgba(147, 51, 234, 0.35) 100%);
+  --ui-accent: #7e22ce;
 }
 
 
@@ -449,8 +453,8 @@ body::before {
 .settings-btn:hover,
 .refresh-btn:hover,
 .share-btn:hover:not(:disabled) {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--ui-accent);
+  border-color: var(--ui-accent);
   box-shadow: 0 0 16px var(--accent-glow);
 }
 
@@ -682,7 +686,7 @@ body::before {
 .settings-refreshing {
   margin-top: 0.75rem;
   font-size: 0.75rem;
-  color: var(--accent);
+  color: var(--ui-accent);
 }
 
 /* Install (Settings → Install) */
@@ -734,7 +738,7 @@ body::before {
   height: 28px;
   border-radius: 50%;
   background: var(--accent-soft, var(--glass));
-  color: var(--accent);
+  color: var(--ui-accent);
   font-weight: 700;
 }
 
@@ -884,8 +888,8 @@ body::before {
 .settings-about-link svg { width: 16px; height: 16px; }
 
 .settings-about-link:hover {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--ui-accent);
+  border-color: var(--ui-accent);
   box-shadow: 0 0 16px var(--accent-glow);
 }
 
@@ -985,7 +989,7 @@ body::before {
 }
 
 .location-btn:hover:not(:disabled) {
-  color: var(--accent);
+  color: var(--ui-accent);
   background: var(--glass-strong);
 }
 
@@ -1087,7 +1091,7 @@ body::before {
 }
 
 .search-suggestion.active .suggestion-pin {
-  color: var(--accent);
+  color: var(--ui-accent);
 }
 
 .suggestion-text {
@@ -1138,7 +1142,7 @@ body::before {
 }
 
 .search-attribution a:hover {
-  color: var(--accent);
+  color: var(--ui-accent);
   text-decoration: underline;
 }
 
@@ -1167,8 +1171,8 @@ body::before {
 /* Semantic tones are mood-independent — a warning must read as a warning
    regardless of the chromatic mood palette. */
 .alerts-banner {
-  --alert-color: #f59e0b;
-  --alert-tint: rgba(245, 158, 11, 0.10);
+  --alert-color: var(--status-moderate);
+  --alert-tint: color-mix(in srgb, var(--alert-color) 10%, transparent);
   background: var(--card-fill);
   border: 1px solid color-mix(in srgb, var(--alert-color) 45%, var(--card-edge));
   border-left: 3px solid var(--alert-color);
@@ -1177,22 +1181,8 @@ body::before {
   overflow: hidden;
 }
 
-.alerts-banner.tone-severe {
-  --alert-color: #f87171;
-  --alert-tint: rgba(248, 113, 113, 0.12);
-}
-.alerts-banner.tone-moderate {
-  --alert-color: #fb923c;
-  --alert-tint: rgba(251, 146, 60, 0.10);
-}
-.alerts-banner.tone-advisory {
-  --alert-color: #fbbf24;
-  --alert-tint: rgba(251, 191, 36, 0.10);
-}
-
-[data-theme="light"] .alerts-banner.tone-severe { --alert-color: #dc2626; }
-[data-theme="light"] .alerts-banner.tone-moderate { --alert-color: #ea580c; }
-[data-theme="light"] .alerts-banner.tone-advisory { --alert-color: #d97706; }
+.alerts-banner.tone-severe { --alert-color: var(--status-bad); }
+.alerts-banner.tone-moderate { --alert-color: var(--status-poor); }
 
 .alerts-banner-head {
   display: flex;
@@ -1346,6 +1336,17 @@ body::before {
    Empty State
    =========================== */
 
+/* The first-run controls follow the brand before a forecast supplies a mood. */
+.shell:has(.empty-state) {
+  --ui-accent: #a5b4fc;
+  --ui-accent-glow: color-mix(in srgb, var(--ui-accent) 18%, transparent);
+  --ui-accent-soft: color-mix(in srgb, var(--ui-accent) 8%, transparent);
+}
+
+[data-theme="light"] .shell:has(.empty-state) {
+  --ui-accent: #4f46b5;
+}
+
 .empty-state {
   width: min(100%, 52rem);
   margin: 0 auto;
@@ -1376,7 +1377,7 @@ body::before {
   height: 17rem;
   top: -10rem;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(123, 108, 240, 0.18), transparent 70%);
+  background: radial-gradient(ellipse, var(--ui-accent-glow), transparent 70%);
   pointer-events: none;
 }
 
@@ -1495,6 +1496,11 @@ body::before {
   transform: translateY(-1px);
 }
 
+.empty-locate:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+
 .empty-locate:disabled { opacity: 0.9; cursor: default; box-shadow: none; }
 
 
@@ -1600,19 +1606,37 @@ body::before {
    Current Weather (Hero)
    =========================== */
 
-/* The hero is the primary card — set apart with a subtle mood-accent tint
-   bleeding in from the top-left corner only (no full rim, no halo, no wash). */
 .current-weather {
+  --hero-wash: color-mix(in srgb, var(--accent) 13%, transparent);
+  --hero-halo: color-mix(in srgb, var(--accent-glow) 55%, transparent);
   position: relative;
   background:
-    radial-gradient(80% 65% at 0% 0%, var(--accent-soft), transparent 55%),
+    radial-gradient(80% 65% at 0% 0%, var(--hero-wash), transparent 55%),
     var(--card-primary);
   border: 1px solid var(--card-edge);
-  border-radius: var(--card-hero-radius) var(--card-hero-radius) var(--card-radius) var(--card-radius);
+  border-radius: clamp(1.75rem, 4vw, 2.125rem);
   padding: 1.75rem 1.75rem 1.5rem;
-  box-shadow: var(--card-hero-shadow);
+  box-shadow: var(--card-hero-shadow), 0 0 20px var(--hero-halo);
   text-align: left;
   transition: background 0.5s ease, box-shadow 0.5s ease;
+}
+
+@supports (corner-shape: squircle) {
+  .current-weather {
+    border-radius: clamp(2.5rem, 5vw, 2.875rem);
+    corner-shape: squircle;
+  }
+}
+
+[data-theme="light"] .current-weather {
+  --hero-wash: color-mix(in srgb, var(--accent) 9%, transparent);
+  --hero-halo: color-mix(in srgb, var(--accent-glow) 30%, transparent);
+}
+
+@media (forced-colors: active) {
+  .current-weather {
+    border-color: CanvasText;
+  }
 }
 
 .current-city {
@@ -1658,7 +1682,7 @@ body::before {
   font-family: var(--font-display);
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--ui-accent);
   letter-spacing: 0.02em;
 }
 
@@ -1678,33 +1702,47 @@ body::before {
   opacity: 0.85;
 }
 
-/* The temperature and condition share the main row; secondary readings sit below the temperature. */
+/* Keep the reading together and give the artwork its own column. */
 .current-main {
   margin-top: 0.875rem;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-areas:
-    "temperature condition"
-    "readings condition";
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "reading artwork";
   column-gap: clamp(0.5rem, 2vw, 1.5rem);
-  row-gap: 0.625rem;
   align-items: center;
 }
 
+.current-reading {
+  grid-area: reading;
+  container-type: inline-size;
+}
+
 .current-temp {
-  grid-area: temperature;
-  display: inline-flex;
+  /* Align the visible Sora glyph edge with the condition below. */
+  --temp-optical-inset: 0.043em;
+  display: flex;
   align-items: flex-start;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(4.25rem, 20vw, 7.5rem);
+  font-size: clamp(3.5rem, 18vw, 7.5rem);
+  font-size: min(clamp(4rem, 17vw, 7rem), 44cqi);
   letter-spacing: -0.04em;
   line-height: 0.9;
 }
 
+.current-temp[data-wide] {
+  font-size: clamp(2.75rem, 15vw, 7.5rem);
+  font-size: min(7.5rem, 35cqi);
+}
+
+.current-temp:is([data-leading-digit="0"], [data-leading-digit="2"], [data-leading-digit="6"], [data-leading-digit="-"]) {
+  --temp-optical-inset: 0.066em;
+}
+
 /* The number carries the gradient text-fill */
 .current-temp-value {
-  line-height: 1;
+  margin-inline-start: calc(-1 * var(--temp-optical-inset));
+  line-height: 0.9;
   padding-top: 0.05em;
   background: var(--temp-gradient);
   -webkit-background-clip: text;
@@ -1719,113 +1757,75 @@ body::before {
   margin-left: 0.05em;
   font-size: 0.36em;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--ui-accent);
 }
 
 .current-condition {
-  grid-area: condition;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  justify-self: center;
-  min-width: 0;
-  width: 100%;
-  max-width: 14rem;
-  text-align: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.125rem;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3.65vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
 }
 
-.current-condition picture {
-  display: block;
-  width: min(100%, clamp(6rem, 32vw, 10rem));
+.current-visual {
+  grid-area: artwork;
+  place-self: center;
+  width: min(100%, clamp(6rem, 27vw, 10rem));
   aspect-ratio: 1;
   background: radial-gradient(circle, var(--accent-soft), transparent 69%);
 }
 
-.current-condition img {
+.current-visual img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.current-condition span {
-  margin-top: -0.375rem;
-  font-family: var(--font-display);
-  font-size: clamp(0.875rem, 2.5vw, 1.0625rem);
-  font-weight: 500;
-  color: var(--text-1);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
 .current-stats {
-  grid-area: readings;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem clamp(0.875rem, 4vw, 1.5rem);
+  border-radius: var(--radius-pill);
+  background: var(--card-inset);
+}
+
+.current-stats dt {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.375rem clamp(0.625rem, 2vw, 1rem);
-}
-
-.current-stat {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.3125rem;
-  white-space: nowrap;
-}
-
-.current-stat-key {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-.current-stat-arrow {
-  width: 11px;
-  height: 11px;
-  color: var(--text-3);
-  flex-shrink: 0;
-  transform: translateY(1px);
-}
-
-.current-stat-val {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--text-1);
-}
-
-.current-stat--accent .current-stat-val {
-  color: var(--accent);
-}
-
-/* Two current readings beneath the temperature. */
-.current-params {
-  display: flex;
-  gap: 1.75rem;
-  margin-top: 1.25rem;
-}
-
-.current-param {
-  display: inline-flex;
   align-items: center;
-  gap: 0.4375rem;
-  font-size: 0.8125rem;
+  gap: 0.375rem;
   color: var(--text-3);
-}
-
-.current-param svg {
-  width: 15px;
-  height: 15px;
-  color: var(--text-3);
-  flex-shrink: 0;
-}
-
-.current-param-val {
-  font-family: var(--font-display);
+  font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1.25;
+}
+
+.current-stats dt svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--text-2);
+}
+
+.current-stat-high dt svg { color: var(--detail-sun); }
+.current-stat-low dt svg { color: var(--detail-water); }
+
+.current-stats dd {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 1.25rem;
   color: var(--text-1);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 4vw, 1.1875rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.25;
 }
 
 .current-freshness {
@@ -1863,10 +1863,25 @@ body::before {
   margin-bottom: 1.125rem;
 }
 
+.sun-headline-art {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+
+.sun-headline-art::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+  z-index: -1;
+  background: radial-gradient(circle, rgb(251 191 36 / 20%), transparent 70%);
+  pointer-events: none;
+}
+
 .sun-headline-icon {
+  display: block;
   width: 24px;
   height: 24px;
-  flex-shrink: 0;
 }
 
 .sun-headline-text {
@@ -1879,7 +1894,7 @@ body::before {
 
 .sun-headline-text strong {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--ui-accent);
 }
 
 .sun-labels {
@@ -1931,15 +1946,8 @@ body::before {
   position: relative;
   height: 3px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--text-3) 30%, transparent);
   overflow: visible;
-}
-
-.sun-arc {
-  position: absolute;
-  inset: 0;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.04);
 }
 
 .sun-fill {
@@ -1948,7 +1956,7 @@ body::before {
   left: 0;
   bottom: 0;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--ui-accent);
   box-shadow: 0 0 12px var(--accent-glow);
   transition: width 1s cubic-bezier(0.33, 1, 0.68, 1);
 }
@@ -1960,7 +1968,7 @@ body::before {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--ui-accent);
   border: 2px solid var(--bg);
   z-index: 2;
   box-shadow: 0 0 16px var(--accent-glow);
@@ -2008,6 +2016,13 @@ body::before {
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
+@supports (corner-shape: squircle) {
+  .detail-pill {
+    border-radius: calc(var(--card-tile-radius) * 1.5);
+    corner-shape: squircle;
+  }
+}
+
 .detail-pill:hover {
   background: var(--tile-hover);
   border-color: var(--card-edge-strong);
@@ -2036,7 +2051,7 @@ body::before {
 .detail-pill-icon {
   width: 18px;
   height: 18px;
-  color: var(--accent);
+  color: var(--ui-accent);
   flex-shrink: 0;
 }
 
@@ -2073,37 +2088,6 @@ body::before {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-
-.aqi-badge.good {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-}
-
-.aqi-badge.moderate {
-  background: rgba(251, 191, 36, 0.12);
-  color: #fbbf24;
-}
-
-.aqi-badge.unhealthy-sensitive {
-  background: rgba(251, 146, 60, 0.12);
-  color: #fb923c;
-}
-
-.aqi-badge.unhealthy {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-}
-
-.aqi-badge.very-unhealthy {
-  background: rgba(168, 85, 247, 0.12);
-  color: #a855f7;
-}
-
-.aqi-badge.hazardous {
-  background: rgba(136, 19, 55, 0.12);
-  color: #881337;
-}
-
 
 /* ===========================
    Hourly Forecast
@@ -2164,21 +2148,21 @@ body::before {
 }
 
 .hourly-line {
-  stroke: var(--accent);
+  stroke: var(--ui-accent);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .hourly-now-line {
-  stroke: var(--accent);
+  stroke: var(--ui-accent);
   stroke-width: 1;
   stroke-dasharray: 2 3;
   opacity: 0.45;
 }
 
 .hourly-now-dot {
-  fill: var(--accent);
+  fill: var(--ui-accent);
   stroke: var(--glass-strong);
   stroke-width: 2;
 }
@@ -2219,7 +2203,7 @@ body::before {
   letter-spacing: 0.06em;
 }
 
-.hourly-col.is-now .hourly-time { color: var(--accent); }
+.hourly-col.is-now .hourly-time { color: var(--ui-accent); }
 
 .hourly-icon-wrap {
   display: flex;
@@ -2261,7 +2245,7 @@ body::before {
 .hourly-rain-pct {
   font-size: 0.5rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--ui-accent);
   letter-spacing: 0.02em;
 }
 
@@ -2273,7 +2257,7 @@ body::before {
 }
 
 .hourly-rain-bar.has-rain {
-  background: var(--accent);
+  background: var(--ui-accent);
   opacity: 0.85;
 }
 
@@ -2426,7 +2410,7 @@ body::before {
 .forecast-chip svg {
   width: 11px;
   height: 11px;
-  color: var(--accent);
+  color: var(--ui-accent);
   flex-shrink: 0;
 }
 
@@ -2453,7 +2437,7 @@ body::before {
   top: 0;
   bottom: 0;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--ui-accent);
   box-shadow: 0 0 8px var(--accent-glow);
   transition: left 0.4s ease, width 0.4s ease;
 }
@@ -2645,7 +2629,7 @@ body::before {
 
 .saved-city-select svg {
   flex: none;
-  color: var(--accent);
+  color: var(--ui-accent);
 }
 
 .saved-city-actions {
@@ -2796,15 +2780,6 @@ body::before {
     font-size: 1.5rem;
   }
 
-  .current-params {
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-  }
-
-  .current-stat-val {
-    font-size: 1rem;
-  }
-
   .sun-timeline {
     padding: 1.25rem 1.125rem;
   }
@@ -2854,17 +2829,34 @@ body::before {
 }
 
 
+@media (max-width: 30rem) {
+  .current-main {
+    inline-size: 88%;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    margin-top: 0.25rem;
+  }
+
+  .current-visual {
+    width: min(100%, clamp(6rem, 29vw, 8rem));
+  }
+}
+
+@media (max-width: 30rem) and (min-height: 48rem) {
+  .current-weather {
+    padding-block: 1.875rem;
+  }
+}
+
 @media (max-width: 30rem) and (max-height: 47.5rem) {
   .current-weather,
   .sun-timeline {
     padding-block: 1rem;
   }
 
-  .current-condition picture {
+  .current-visual {
     width: min(100%, 6rem);
   }
 
-  .current-params,
   .current-freshness {
     margin-top: 0.75rem;
   }
@@ -2875,15 +2867,6 @@ body::before {
 
   .sun-labels {
     margin-top: 0.625rem;
-  }
-}
-
-@media (max-width: 26rem) {
-  .current-main {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "temperature condition"
-      "readings readings";
   }
 }
 
@@ -3089,10 +3072,6 @@ body::before {
   letter-spacing: 0.1em;
 }
 
-.wind-gust-minimal  { background: rgba(16, 185, 129, 0.12); color: #10b981; }
-.wind-gust-moderate { background: rgba(251, 191, 36, 0.12);  color: #fbbf24; }
-.wind-gust-strong   { background: rgba(251, 146, 60, 0.12);  color: #fb923c; }
-.wind-gust-severe   { background: rgba(239, 68, 68, 0.12);   color: #ef4444; }
 
 .wind-gust-row {
   display: grid;
@@ -3142,11 +3121,11 @@ body::before {
   justify-content: space-between;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
-  transition: background 0.2s, opacity 0.2s;
+  transition: background 0.2s;
 }
 
-.wind-ladder-step.dimmed {
-  opacity: 0.3;
+.wind-ladder-step.dimmed .wind-ladder-label {
+  color: var(--text-3);
 }
 
 .wind-ladder-step.active {
@@ -3160,7 +3139,7 @@ body::before {
 }
 
 .wind-ladder-step.active .wind-ladder-label {
-  color: var(--accent);
+  color: var(--ui-accent);
 }
 
 .wind-ladder-range {
@@ -3175,7 +3154,7 @@ body::before {
 .wind-graph-trend {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--ui-accent);
   font-family: var(--font-display);
 }
 
@@ -3198,14 +3177,14 @@ body::before {
 .wind-graph-area { stroke: none; }
 
 .wind-graph-line {
-  stroke: var(--accent);
+  stroke: var(--ui-accent);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .wind-graph-gust {
-  stroke: var(--accent);
+  stroke: var(--ui-accent);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -3214,14 +3193,14 @@ body::before {
 }
 
 .wind-graph-now-line {
-  stroke: var(--accent);
+  stroke: var(--ui-accent);
   stroke-width: 1;
   stroke-dasharray: 2 3;
   opacity: 0.45;
 }
 
 .wind-graph-now-dot {
-  fill: var(--accent);
+  fill: var(--ui-accent);
   stroke: var(--glass-strong);
   stroke-width: 2;
 }
@@ -3256,7 +3235,7 @@ body::before {
   letter-spacing: 0.06em;
 }
 
-.wind-graph-col.is-now .wind-graph-time { color: var(--accent); }
+.wind-graph-col.is-now .wind-graph-time { color: var(--ui-accent); }
 
 .wind-graph-cell {
   position: relative;
@@ -3282,7 +3261,7 @@ body::before {
 .wind-graph-arrow {
   width: 16px;
   height: 16px;
-  color: var(--accent);
+  color: var(--ui-accent);
 }
 
 .wind-graph-legend {
@@ -3306,11 +3285,11 @@ body::before {
 .wind-graph-swatch {
   width: 14px;
   height: 0;
-  border-top: 2.5px solid var(--accent);
+  border-top: 2.5px solid var(--ui-accent);
 }
 
 .wind-graph-swatch.gust {
-  border-top: 1.5px dashed var(--accent);
+  border-top: 1.5px dashed var(--ui-accent);
   opacity: 0.6;
 }
 
@@ -3401,7 +3380,7 @@ body::before {
   display: block;
   height: 100%;
   border-radius: 100px;
-  background: #38bdf8;
+  background: var(--detail-water);
 }
 
 .precip-day-chance {
@@ -3494,7 +3473,7 @@ body::before {
   width: 100%;
   background: none;
   border: none;
-  color: var(--accent);
+  color: var(--ui-accent);
   font-size: 0.6875rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -3549,7 +3528,7 @@ body::before {
 .precip-graph-peak {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--ui-accent);
   font-family: var(--font-display);
 }
 
@@ -3568,21 +3547,21 @@ body::before {
 .precip-graph-area { stroke: none; }
 
 .precip-graph-line {
-  stroke: var(--accent);
+  stroke: var(--ui-accent);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .precip-graph-now-line {
-  stroke: var(--accent);
+  stroke: var(--ui-accent);
   stroke-width: 1;
   stroke-dasharray: 2 3;
   opacity: 0.45;
 }
 
 .precip-graph-now-dot {
-  fill: var(--accent);
+  fill: var(--ui-accent);
   stroke: var(--glass-strong);
   stroke-width: 2;
 }
@@ -3613,7 +3592,7 @@ body::before {
   letter-spacing: 0.06em;
 }
 
-.precip-graph-col.is-now .precip-graph-time { color: var(--accent); }
+.precip-graph-col.is-now .precip-graph-time { color: var(--ui-accent); }
 
 .precip-graph-cell { position: relative; width: 100%; }
 
@@ -3638,7 +3617,7 @@ body::before {
 .precip-graph-bar {
   width: 8px;
   border-radius: 100px 100px 0 0;
-  background: #38bdf8;
+  background: var(--detail-water);
 }
 
 .precip-graph-bar.snow { background: #bae6fd; }
@@ -3657,8 +3636,8 @@ body::before {
 
 .precip-graph-legend-item { display: inline-flex; align-items: center; gap: 0.375rem; }
 
-.precip-graph-swatch.line { width: 14px; height: 0; border-top: 2.5px solid var(--accent); }
-.precip-graph-swatch.bar { width: 8px; height: 10px; border-radius: 3px 3px 0 0; background: #38bdf8; }
+.precip-graph-swatch.line { width: 14px; height: 0; border-top: 2.5px solid var(--ui-accent); }
+.precip-graph-swatch.bar { width: 8px; height: 10px; border-radius: 3px 3px 0 0; background: var(--detail-water); }
 
 @media (max-width: 480px) {
   .precip-stat-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem 0.5rem; }
@@ -3799,11 +3778,32 @@ body::before {
   letter-spacing: 0.1em;
 }
 
-.aqi-status-good     { background: rgba(16, 185, 129, 0.12); color: #10b981; }
-.aqi-status-moderate { background: rgba(251, 191, 36, 0.12);  color: #fbbf24; }
-.aqi-status-poor     { background: rgba(251, 146, 60, 0.12);  color: #fb923c; }
-.aqi-status-bad      { background: rgba(239, 68, 68, 0.12);   color: #ef4444; }
-.aqi-status-unknown  { background: rgba(100, 100, 120, 0.12); color: #8888a0; }
+
+.aqi-badge,
+.aqi-pollutant-badge,
+.wind-gust-badge {
+  color: var(--status-color, var(--text-2));
+  background: color-mix(in srgb, var(--status-color, var(--text-2)) 12%, transparent);
+}
+
+.aqi-badge.good,
+.aqi-status-good,
+.wind-gust-minimal { --status-color: var(--status-good); }
+
+.aqi-badge.moderate,
+.aqi-status-moderate,
+.wind-gust-moderate { --status-color: var(--status-moderate); }
+
+.aqi-badge.unhealthy-sensitive,
+.aqi-status-poor,
+.wind-gust-strong { --status-color: var(--status-poor); }
+
+.aqi-badge.unhealthy,
+.aqi-status-bad,
+.wind-gust-severe { --status-color: var(--status-bad); }
+
+.aqi-badge.very-unhealthy { --status-color: var(--status-very-unhealthy); }
+.aqi-badge.hazardous { --status-color: var(--status-hazardous); }
 
 /* Pollutant breakdown grid */
 .aqi-pollutant-grid {
@@ -3842,11 +3842,11 @@ body::before {
   border-radius: 50%;
 }
 
-.aqi-dot-good     { background: #10b981; }
-.aqi-dot-moderate { background: #fbbf24; }
-.aqi-dot-poor     { background: #fb923c; }
-.aqi-dot-bad      { background: #ef4444; }
-.aqi-dot-unknown  { background: #8888a0; }
+.aqi-dot-good     { background: var(--status-good); }
+.aqi-dot-moderate { background: var(--status-moderate); }
+.aqi-dot-poor     { background: var(--status-poor); }
+.aqi-dot-bad      { background: var(--status-bad); }
+.aqi-dot-unknown  { background: var(--text-2); }
 
 .aqi-pollutant-value {
   font-family: var(--font-display);
@@ -3882,15 +3882,15 @@ body::before {
   justify-content: space-between;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
-  transition: background 0.2s, opacity 0.2s;
+  transition: background 0.2s;
 }
 
-.aqi-ladder-step.dimmed {
-  opacity: 0.3;
+.aqi-ladder-step.dimmed :is(.aqi-ladder-label, .aqi-ladder-index) {
+  color: var(--text-3);
 }
 
 .aqi-ladder-step.active {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--status-color) 10%, transparent);
 }
 
 .aqi-ladder-left {
@@ -3913,8 +3913,8 @@ body::before {
   color: var(--text-1);
 }
 
-.aqi-ladder-step.active .aqi-ladder-label {
-  color: var(--accent);
+.aqi-ladder-step.active :is(.aqi-ladder-label, .aqi-ladder-index) {
+  color: var(--status-color);
 }
 
 .aqi-ladder-range {

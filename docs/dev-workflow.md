@@ -79,8 +79,9 @@ If a dev port is occupied, inspect the listener before choosing another port.
 - Use the card edge and fill tokens for weather cards and Settings groups.
   Card edges are separate from control outlines and chart or table dividers.
 - Use a uniform neutral border for current weather and detail reading cards.
-  Use the tighter tile radius for dashboard metrics and keep hover and
-  keyboard focus visually distinct.
+  Give dashboard metrics softer corners at a smaller radius than the hero.
+  Use squircle corners where supported and keep hover and keyboard focus
+  visually distinct.
 - Align the Current weather update time and provider with the other readings.
   Preserve normal casing and use secondary text contrast so the source can be read.
 - In dark mode, let the surface fill define the card shape and keep the
@@ -117,6 +118,11 @@ If a dev port is occupied, inspect the listener before choosing another port.
   with that preference. Forecast icons stay static at every setting.
 
 ## Verify in a browser
+
+For visual changes, start with the affected state at the reported viewport
+and theme. Inspect the whole card or panel in the live browser for shared
+alignment, spacing between related readings, and the dominance of accents
+and borders. Follow up with the responsive and interaction checks below.
 
 Use the production build for release checks and a fresh browser profile or
 isolated context. Record which providers, browser, viewport, and input modes

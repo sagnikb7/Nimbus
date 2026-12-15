@@ -121,16 +121,16 @@ export default function AQIDetail({ airQuality }) {
         <h3 className="aqi-section-title">AQI Scale</h3>
         <div className="aqi-ladder">
           {AQI_LEVELS.map((lvl) => {
-            const activeAqi = numericAqi ?? ((epa || 1) - 1) * 50 + 25;
-            const isActive = activeAqi >= lvl.rangeMin && activeAqi <= lvl.rangeMax;
-            const isAbove = lvl.rangeMin > activeAqi;
+            const isActive = lvl.index === level.index;
+            const isAbove = lvl.index > level.index;
             return (
               <div
                 className={`aqi-ladder-step${isActive ? ' active' : ''}${isAbove ? ' dimmed' : ''}`}
                 key={lvl.label}
+                style={isActive ? { '--status-color': level.color } : undefined}
               >
                 <div className="aqi-ladder-left">
-                  <span className="aqi-ladder-index" style={isActive ? { color: lvl.color } : undefined}>{lvl.index}</span>
+                  <span className="aqi-ladder-index">{lvl.index}</span>
                   <span className="aqi-ladder-label">{lvl.label}</span>
                 </div>
                 <span className="aqi-ladder-range">{lvl.range}</span>

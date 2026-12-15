@@ -54,6 +54,32 @@ test('production dashboard, detail dialog, and installed theme metadata', { time
   assert(daylight.y + daylight.height <= 844, 'Daylight fits on the opening screen');
   assert((await metrics.boundingBox()).y >= 843.5, 'Metrics begin below the opening screen');
 
+  const readingStack = currentCard.locator('.current-reading');
+  const temperature = await readingStack.locator('.current-temp').boundingBox();
+  const condition = await readingStack.getByText('Clear', { exact: true }).boundingBox();
+  const artwork = await currentCard.locator('.current-visual').boundingBox();
+  assert(condition.y >= temperature.y + temperature.height, 'Condition sits under the temperature');
+  assert(condition.x + condition.width <= artwork.x, 'Artwork has a separate column');
+  const cells = await currentCard.locator('.current-stats > div').evaluateAll((elements) =>
+    elements.map((element) => ({
+      y: element.getBoundingClientRect().y,
+      label: element.querySelector('dt').textContent,
+    }))
+  );
+  assert.deepEqual(cells.map(({ label }) => label), ['High', 'Low', 'Feels like']);
+  assert.equal(new Set(cells.map(({ y }) => y)).size, 1, 'Temperature comparisons stay together on a narrow phone');
+  const comparisons = await currentCard.locator('.current-stats').boundingBox();
+  const outdoor = await currentCard.locator('.outdoor-window').boundingBox();
+  assert.equal(comparisons.x, condition.x, 'The temperature group shares the main reading’s left edge');
+  const dividerGap = outdoor.y - (comparisons.y + comparisons.height);
+  assert(dividerGap >= 12 && dividerGap <= 20, 'The temperature group stays close to the outdoor divider');
+
+  for (const title of ['Humidity', 'Wind']) {
+    await metrics.getByRole('button', { name: new RegExp(title, 'i') }).click();
+    await page.getByRole('dialog', { name: title, exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+  }
+
   const dewPoint = metrics.getByRole('button', { name: /dew point/i });
   await dewPoint.click();
   const reading = page.locator('.detail-reading');
@@ -68,7 +94,6 @@ test('production dashboard, detail dialog, and installed theme metadata', { time
 
   await page.setViewportSize({ width: 1440, height: 900 });
   assert((await metrics.boundingBox()).x > (await currentCard.boundingBox()).x, 'Metrics sit beside Current weather');
-
   const response = await page.request.get(`${origin}/manifest.webmanifest`);
   assert.equal((await response.json()).theme_color, '#050508');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();

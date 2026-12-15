@@ -27,6 +27,18 @@ Captured at 390 × 844 in dark mode using Open-Meteo. View the
 - Saves up to five cities and shares portrait weather cards with links to their forecasts.
 - Works as a PWA with install and offline support.
 
+## Ambient weather effects
+
+Nimbus uses the selected city’s weather and local day/night state to change
+its accents, current-weather icon, and background effects. Clear nights show
+twinkling stars. Clear days and cloudy skies use a still backdrop. Rain brings
+falling streaks, snow adds drifting flakes, and thunderstorms add a soft
+lightning glow. Wind and precipitation intensity shape how the particles move.
+
+With **Reduce Motion** enabled, Nimbus hides background particles and uses a
+static current-weather icon. See [Dynamic weather](docs/dynamic-weather.md) and
+[Weather particles](docs/particles.md) for the full rules.
+
 ## Run locally
 
 Requires **Node.js 22 or later** and **pnpm**.

@@ -59,14 +59,15 @@ export default function SunriseSunset({ astro, nextAstro, localtime }) {
   return (
     <div className="sun-timeline">
       <div className="sun-headline">
-        <img className="sun-headline-icon" src={headlineIcon} alt="" />
+        <span className="sun-headline-art">
+          <img className="sun-headline-icon" src={headlineIcon} alt="" />
+        </span>
         <span className="sun-headline-text">
           {rightLabel} in <strong>{countdownText}</strong>
         </span>
       </div>
 
       <div className="sun-track">
-        <div className="sun-arc" />
         <div className="sun-fill" style={{ width: `${progress * 100}%` }} />
         <div className={`sun-dot${mode === 'night' ? ' night' : ''}`} style={{ left: `${progress * 100}%` }} />
       </div>

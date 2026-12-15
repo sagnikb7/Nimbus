@@ -21,6 +21,20 @@ For implementation context, use the [docs index](README.md).
 
 ## Shipped in December 2026
 
+- Grouped temperature and condition text in Current weather and gave the card
+  softer corners, a neutral border, and a faint weather-tinted halo.
+  Grouped High, Low, and Feels like in one strip with distinct icons.
+  Humidity and Wind use their own dashboard tiles, which now share softer
+  corners scaled to the grid.
+  Checked Light and Dark modes at
+  phone, iPad, and desktop sizes, including a long condition and a signed
+  three-digit temperature at 320 px. See [visual behavior](dynamic-weather.md).
+
+- Matched first-run controls to the Nimbus brand. Improved secondary text,
+  chart marks, and status colors across both themes and all five weather moods.
+  Checked 119 rendered color pairs at 390×844 and 1440×900. See the
+  [accent rules](dynamic-weather.md).
+
 - Added repeatable [Fallow code reviews](dev-workflow.md#code-review), removed
   dead styles, and consolidated detail disclosures and chart tooltips. Fixed
   stale autocomplete, legacy city pin migration, and metre-scale Open-Meteo
