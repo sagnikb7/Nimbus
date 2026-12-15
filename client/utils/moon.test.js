@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMoonMonth, getMoonState, getUpcomingMoonEvents, moonDateKey, resolveMoonTimeZone } from './moon';
+import { getMoonMonth, getMoonState, getUpcomingMoonEvents, getUpcomingMoonRiseSet, moonDateKey, resolveMoonTimeZone } from './moon';
 
 describe('lunar calendar', () => {
   const now = new Date('2026-12-15T12:00:00Z');
@@ -34,5 +34,14 @@ describe('lunar calendar', () => {
     expect(moonDateKey(instant, 'Asia/Kolkata')).toBe('2027-01-01');
     expect(moonDateKey(instant, 'America/Los_Angeles')).toBe('2026-12-31');
     expect(resolveMoonTimeZone('invalid-zone')).toBe('UTC');
+  });
+
+  it('orders the next moonrise and moonset from the current instant', () => {
+    const horizon = getUpcomingMoonRiseSet(now, 22.57, 88.36);
+    expect(horizon.rise.getTime()).toBeGreaterThan(now.getTime());
+    expect(horizon.set.getTime()).toBeGreaterThan(now.getTime());
+    expect(horizon.next).toBe(horizon.rise < horizon.set ? 'rise' : 'set');
+    expect(horizon.aboveHorizon).toBe(horizon.next === 'set');
+    expect(getUpcomingMoonRiseSet(now, NaN, 88.36)).toBeNull();
   });
 });

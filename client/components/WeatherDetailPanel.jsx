@@ -40,6 +40,8 @@ export default function WeatherDetailPanel({ id, pages, weather, moon, now, temp
         forecastDays={daily ?? []}
         localtime={location.localtime}
         city={location.name}
+        latitude={location.lat}
+        longitude={location.lon}
         timeZone={location.timezone}
         moon={moon}
         now={now}

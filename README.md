@@ -57,6 +57,8 @@ Both hosts use the shared weather handler and provider adapters, so the UI
 receives one neutral response shape. Vitest covers client rules, provider
 mappings, and HTTP behavior.
 
+Moon phase, rise, and set calculations use **Astronomy Engine** so Moon details
+work with either weather provider; see the [Moon data notes](docs/weatherapi.md#moonrise-and-moonset).
 The interface uses **Sora** for display text and **Manrope** for body text.
 See the [typography decision](docs/DECISIONS.md#2026-12-15--typography).
 

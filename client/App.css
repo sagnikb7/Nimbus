@@ -4074,17 +4074,20 @@ button.detail-pill {
   font-size: 1rem;
 }
 
-.moon-upcoming {
+.moon-upcoming,
+.moon-horizon {
   container-type: inline-size;
 }
 
-.moon-upcoming dl {
+.moon-upcoming dl,
+.moon-horizon dl {
   display: grid;
   gap: 0.25rem;
   margin: 0.75rem 0 0;
 }
 
-.moon-upcoming dl > div {
+.moon-upcoming dl > div,
+.moon-horizon dl > div {
   display: grid;
   align-items: baseline;
   gap: 0.25rem 1rem;
@@ -4092,20 +4095,24 @@ button.detail-pill {
 }
 
 @container (min-width: 30rem) {
-  .moon-upcoming dl > div {
+  .moon-upcoming dl > div,
+  .moon-horizon dl > div {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .moon-upcoming dd {
+  .moon-upcoming dd,
+  .moon-horizon dd {
     text-align: end;
   }
 }
 
-.moon-upcoming dt {
+.moon-upcoming dt,
+.moon-horizon dt {
   font-weight: 600;
 }
 
 .moon-upcoming dd,
+.moon-horizon dd,
 .moon-selected time {
   margin: 0;
   color: var(--text-2);
@@ -4119,6 +4126,17 @@ button.detail-pill {
 
 .moon-next-full dt {
   color: var(--ui-accent);
+}
+
+.moon-horizon-status {
+  color: var(--text-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.moon-horizon-note {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
 }
 
 .moon-month-nav {

@@ -1,8 +1,22 @@
-import { Body, Illumination, MoonPhase, NextMoonQuarter, SearchMoonQuarter } from 'astronomy-engine';
+import { Body, Illumination, MoonPhase, NextMoonQuarter, Observer, SearchMoonQuarter, SearchRiseSet } from 'astronomy-engine';
 
 const QUARTERS = ['New Moon', 'First Quarter', 'Full Moon', 'Last Quarter'];
 const INTERMEDIATE = ['Waxing Crescent', 'Waxing Gibbous', 'Waning Gibbous', 'Waning Crescent'];
 const DAY = 86_400_000;
+
+// Search from the current instant so the labels always describe the next
+// events, even when a rise or set crosses midnight in the city's time zone.
+export function getUpcomingMoonRiseSet(now, latitude, longitude) {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
+    || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+
+  const observer = new Observer(latitude, longitude, 0);
+  const rise = SearchRiseSet(Body.Moon, observer, 1, now, 7)?.date ?? null;
+  const set = SearchRiseSet(Body.Moon, observer, -1, now, 7)?.date ?? null;
+  const next = rise && set ? (rise < set ? 'rise' : 'set') : rise ? 'rise' : set ? 'set' : null;
+
+  return { rise, set, next, aboveHorizon: next === 'set' ? true : next === 'rise' ? false : null };
+}
 
 export function getMoonState(date, event) {
   const angle = MoonPhase(date);

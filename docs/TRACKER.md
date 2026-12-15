@@ -12,6 +12,9 @@ For implementation context, use the [docs index](README.md).
   results. Current cache reads already check the provider stamp.
 - Weather ideas include daily forecast drill-down, natural-language
   summaries, day-over-day history, and marine conditions.
+- Moon follow-ups: let a selected calendar day show its local rise/set times;
+  explore a stargazing window that combines Moon altitude, phase, cloud cover,
+  and provider forecast length. Label it as an estimate, not guaranteed visibility.
 - Other ideas include city comparison, optional location on first visit,
   daily notifications, and radar. Verify vendor coverage before committing
   to paid or quota-dependent features.
@@ -36,6 +39,8 @@ For implementation context, use the [docs index](README.md).
   consolidated metric navigation and selective attention cues.
 - Dew point detail with a comfort scale, humidity context, and hourly values from both providers.
 - Moon phases for both providers, with upcoming major events and a forward calendar in the city time zone.
+- Moon detail now includes the next local rise/set and above-horizon state for
+  both providers via Astronomy Engine. See [the Moon data notes](weatherapi.md#moonrise-and-moonset).
 - Added a saved-city drawer beside the city name, a larger Current weather
   icon, and shared panel and motion patterns. Phone search and More actions
   share one row.

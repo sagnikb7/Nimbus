@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import DetailReading from './DetailReading';
 import MoonPhaseIcon from './MoonPhaseIcon';
-import { getMoonMonth, getUpcomingMoonEvents, moonDateKey, resolveMoonTimeZone } from '../utils/moon';
+import { getMoonMonth, getUpcomingMoonEvents, getUpcomingMoonRiseSet, moonDateKey, resolveMoonTimeZone } from '../utils/moon';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const monthFormat = new Intl.DateTimeFormat('en', { timeZone: 'UTC', month: 'long', year: 'numeric' });
@@ -11,7 +11,7 @@ function EventTime({ event, formatter }) {
   return <time dateTime={event.date.toISOString()}>{formatter.format(event.date)}</time>;
 }
 
-export default function MoonDetail({ city, timeZone, now, moon }) {
+export default function MoonDetail({ city, latitude, longitude, timeZone, now, moon }) {
   const zone = resolveMoonTimeZone(timeZone);
   const today = moonDateKey(now, zone);
   const currentMonth = today.slice(0, 7);
@@ -24,6 +24,7 @@ export default function MoonDetail({ city, timeZone, now, moon }) {
     hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
   }), [zone]);
   const upcoming = useMemo(() => getUpcomingMoonEvents(now), [now]);
+  const horizon = useMemo(() => getUpcomingMoonRiseSet(now, latitude, longitude), [now, latitude, longitude]);
   const selected = month.days.find(({ key }) => key === (selectedKey ?? today)) ?? month.days[0];
 
   function navigateMonth(amount) {
@@ -42,6 +43,27 @@ export default function MoonDetail({ city, timeZone, now, moon }) {
         status={`${Math.round(moon.illumination)}% illuminated · ${moon.trend}`}
         graphic={<MoonPhaseIcon {...moon} className="moon-hero-icon" />}
       />
+
+      {horizon && (
+        <section className="detail-card moon-card moon-horizon" aria-labelledby="moon-horizon-title">
+          <h3 id="moon-horizon-title">Moonrise &amp; moonset</h3>
+          <p className="moon-horizon-status">
+            {horizon.aboveHorizon === null ? 'Horizon status unavailable'
+              : `Moon ${horizon.aboveHorizon ? 'above' : 'below'} the horizon now`}
+          </p>
+          <dl>
+            <div className={horizon.next === 'rise' ? 'moon-next-full' : undefined}>
+              <dt>Next moonrise</dt>
+              <dd>{horizon.rise ? <time dateTime={horizon.rise.toISOString()}>{eventFormatter.format(horizon.rise)}</time> : 'No rise in the next 7 days'}</dd>
+            </div>
+            <div className={horizon.next === 'set' ? 'moon-next-full' : undefined}>
+              <dt>Next moonset</dt>
+              <dd>{horizon.set ? <time dateTime={horizon.set.toISOString()}>{eventFormatter.format(horizon.set)}</time> : 'No set in the next 7 days'}</dd>
+            </div>
+          </dl>
+          <p className="moon-caption moon-horizon-note">Astronomical horizon times; clouds can hide the Moon.</p>
+        </section>
+      )}
 
       <section className="detail-card moon-card moon-upcoming" aria-labelledby="moon-upcoming-title">
         <h3 id="moon-upcoming-title">Coming up</h3>

@@ -9,7 +9,7 @@ server normalizes the response using the [adapter contract](../server/adapters/R
 | Current and hourly data | Forecast endpoint | `forecast.json` |
 | Air quality | Separate request, optional when unavailable | `aqi=yes` |
 | Alerts | Empty list | `alerts=yes`, when supplied |
-| Vendor Moon fields | Unavailable | Forecast astronomy |
+| Vendor Moon fields | Unavailable | Daily forecast astronomy includes rise, set, phase, illumination, and up status |
 | Credentials | Keyless in this repo | Server-side `WEATHERAPI_KEY` |
 
 Open-Meteo uses BigDataCloud for best-effort reverse geocoding of coordinates.
@@ -68,6 +68,25 @@ new moon, first quarter, full moon, or last quarter. The Moon tile and hero
 show the current phase, with a schematic waxing or waning illustration.
 
 Provider-supplied Moon fields remain in the API for compatibility.
+
+### Moonrise and moonset
+
+[WeatherAPI's daily `astro` object](https://www.weatherapi.com/docs/) includes
+`moonrise`, `moonset`, `moon_phase`, `moon_illumination`, and `is_moon_up` in
+addition to sunrise and sunset. The Nimbus adapter currently passes through
+sunrise and sunset plus the first day's phase and illumination; it does not
+expose vendor moonrise, moonset, or up status in the neutral schema.
+Open-Meteo supplies sunrise and sunset but no Moon fields in the forecast
+response. Neither provider requires a new request for the Moon detail page.
+
+To keep both providers consistent, Moon detail uses Astronomy Engine's
+`SearchRiseSet` from the city's coordinates and the current instant. It shows
+the next rise and set in the city's time zone, highlights whichever happens
+first, and derives whether the Moon is above the astronomical horizon now.
+The search is capped at seven days; at high latitudes an event may be absent,
+so the UI states that explicitly. This is a geometric horizon calculation,
+not a visibility forecast: cloud, terrain, and buildings can obscure the Moon.
+The sunrise dashboard strip remains based on the providers' sunrise and sunset.
 
 ## Search and icons
 
