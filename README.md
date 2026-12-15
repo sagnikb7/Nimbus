@@ -6,9 +6,18 @@ conditions, planning time outdoors, and exploring the forecast for any city.
 [![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev/)
 [![Vite 6](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)](https://vite.dev/)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue)](https://opensource.org/license/isc-license-txt)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue)](LICENSE)
 
 **[Open the app](https://nimbus-weather-2026.netlify.app/)**
+
+## Preview
+
+![Nimbus dashboard, precipitation details, and settings shown in mobile frames](docs/screenshots/mobile-preview.png)
+
+Captured at 390 × 844 in dark mode using Open-Meteo. View the
+[dashboard](docs/screenshots/mobile-dashboard.png),
+[precipitation details](docs/screenshots/mobile-precipitation.png), or
+[settings](docs/screenshots/mobile-settings.png) at full size.
 
 ## What it does
 
@@ -74,4 +83,4 @@ responses stay behind the adapters.
 Start with [AGENTS.md](AGENTS.md) for the component map and project contracts.
 The [docs index](docs/README.md) links to the rest of the guides.
 
-Licensed under ISC.
+Licensed under the [ISC License](LICENSE). Copyright © 2026 Sagnik Betal.

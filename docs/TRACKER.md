@@ -26,6 +26,8 @@ For implementation context, use the [docs index](README.md).
   forecast rule entry points in the README.
 - Reorganized the README around features, local setup, architecture, and docs,
   with stack and license badges.
+- Added framed mobile previews of dashboard, precipitation details, and Settings
+  from Chromium at 390×844 with Open-Meteo in dark mode, plus a root ISC license.
 - Added the [three-hour hourly summary](weatherapi.md#hourly-dashboard-summary)
   and the walk, run, and commute [outlook](outdoor-window.md).
 - Released Nimbus 1.7.0 with a Settings refresh, portrait weather exports,
