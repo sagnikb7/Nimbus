@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function HeaderActions({ hasWeather, refreshing, sharing, onRefresh, onShare, onSettings }) {
+export default function HeaderActions({ hasWeather, refreshing, onRefresh, onShare, onSettings }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
   const toggleRef = useRef(null);
@@ -74,8 +74,11 @@ export default function HeaderActions({ hasWeather, refreshing, sharing, onRefre
             </button>
             <button
               className="share-btn"
-              onClick={() => runAction(onShare)}
-              disabled={sharing}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                runAction(onShare);
+              }}
+              aria-haspopup="dialog"
               title="Share weather"
               aria-label="Share weather"
             >

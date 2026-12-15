@@ -12,7 +12,7 @@ import WeatherDetails from './components/WeatherDetails';
 import Forecast from './components/Forecast';
 import HourlyForecast from './components/HourlyForecast';
 import WeatherParticles from './components/WeatherParticles';
-import ShareCard from './components/ShareCard';
+import SharePanel from './components/SharePanel';
 import WeatherDetailPanel from './components/WeatherDetailPanel';
 import { getWeatherDetailPages } from './utils/weatherDetailPages';
 import SettingsPanel from './components/SettingsPanel';
@@ -22,7 +22,7 @@ import useDashboardHeader from './hooks/useDashboardHeader';
 import { getMoonState } from './utils/moon';
 import { getWeatherMood } from './utils/weatherMood';
 import { getPeriod, getPrecipIntensity } from './utils/atmosphere';
-import { captureShareCard, shareOrDownload } from './utils/shareUtils';
+import { getSharedCityQuery } from './utils/shareUtils';
 import { getCached, getCachedByQuery, setCache, removeCache, partitionCities, getLocationKey } from './utils/weatherCache';
 import './App.css';
 
@@ -119,16 +119,16 @@ export default function App() {
   });
   const [savedWeather, setSavedWeather] = useState({});
   const [activeWeather, setActiveWeather] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [sharedQuery] = useState(() => getSharedCityQuery(window.location.search));
+  const [loading, setLoading] = useState(Boolean(sharedQuery));
   const [error, setError] = useState('');
   const [geoLoading, setGeoLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [sharing, setSharing] = useState(false);
+  const [sharePreview, setSharePreview] = useState(null);
   const [weatherDetail, setWeatherDetail] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [savedCitiesOpen, setSavedCitiesOpen] = useState(false);
   const savedCitiesButtonRef = useRef(null);
-  const shareCardRef = useRef(null);
 
   // PWA install state (drives the Settings → About install control).
   const pwa = usePWA();
@@ -179,15 +179,21 @@ export default function App() {
   // stored provider isn't available (e.g. its key was removed), fall back to the
   // keyless default so requests don't 400.
   useEffect(() => {
-    fetch('/api/providers')
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch('/api/providers', { signal })
       .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
       .then((list) => {
-        if (!list) return;
-        setProviders(list);
-        const ok = list.some((p) => p.id === weatherProvider && p.available);
-        if (!ok) setWeatherProvider('open-meteo');
-      })
-      .catch(() => {});
+        if (signal.aborted) return;
+        const usable = list?.some((p) => p.id === weatherProvider && p.available);
+        if (list) {
+          setProviders(list);
+          if (!usable) setWeatherProvider('open-meteo');
+        }
+        if (sharedQuery) handleSearch(sharedQuery, { save: false, provider: usable ? weatherProvider : 'open-meteo', signal });
+      });
+    return () => controller.abort();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Manifest app-shortcuts (long-press / right-click the installed icon) launch
@@ -196,9 +202,9 @@ export default function App() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const action = params.get('action');
-    if (action === 'locate') {
+    if (!sharedQuery && action === 'locate') {
       handleGeolocation();
-    } else if (action === 'search') {
+    } else if (!sharedQuery && action === 'search') {
       document.querySelector('.search-bar input')?.focus();
     }
     if (action || params.has('source')) {
@@ -210,8 +216,8 @@ export default function App() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Build a /api/weather URL carrying the active provider.
-  const weatherUrl = (query) =>
-    `/api/weather?city=${encodeURIComponent(query)}&provider=${encodeURIComponent(weatherProvider)}`;
+  const weatherUrl = (query, provider = weatherProvider) =>
+    `/api/weather?city=${encodeURIComponent(query)}&provider=${encodeURIComponent(provider)}`;
 
   // Persist to localStorage
   useEffect(() => {
@@ -228,7 +234,7 @@ export default function App() {
     if (Object.keys(cached).length > 0) {
       setSavedWeather(cached);
       const first = savedCities[0];
-      if (first.key && cached[first.key]) setActiveWeather(cached[first.key]);
+      if (!sharedQuery && first.key && cached[first.key]) setActiveWeather(cached[first.key]);
     }
 
     // Everything is fresh — no API calls needed
@@ -276,6 +282,7 @@ export default function App() {
 
       // SWR: silently refresh active weather if it was stale
       setActiveWeather((prev) => {
+        if (sharedQuery) return prev;
         if (!prev) {
           const first = savedCities[0];
           const firstKey = first.key || resolved.get(first)?.key;
@@ -287,12 +294,13 @@ export default function App() {
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function handleSearch(query) {
+  async function handleSearch(query, { save = true, provider = weatherProvider, signal } = {}) {
     setError('');
 
     // Always update the weather cache and add the city to the saved list.
     // (FIFO-evicts oldest unpinned when at cap 5; silently skips if all pinned).
     const upsertCity = (key, data) => {
+      if (!save) return;
       setSavedWeather((prev) => ({ ...prev, [key]: data }));
       setSavedCities((prev) => {
         if (prev.some((c) => c.key === key)) return prev;
@@ -317,10 +325,11 @@ export default function App() {
       });
     };
 
-    const hit = getCachedByQuery(query, weatherProvider);
+    const hit = getCachedByQuery(query, provider);
 
     // --- Cache-hit path: fresh data → no API call ---
     if (hit?.fresh) {
+      setLoading(false);
       setActiveWeather(hit.data);
       upsertCity(getLocationKey(hit.data.location), hit.data);
       return;
@@ -328,13 +337,14 @@ export default function App() {
 
     // --- SWR path: stale data → show immediately, refresh in background ---
     if (hit) {
+      setLoading(false);
       setActiveWeather(hit.data);
       upsertCity(getLocationKey(hit.data.location), hit.data);
       // Silent background refresh (no loading spinner)
-      fetch(weatherUrl(query))
+      fetch(weatherUrl(query, provider), { signal })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          if (!data) return;
+          if (!data || signal?.aborted) return;
           const key = setCache(data, query);
           setActiveWeather((prev) =>
             prev && getLocationKey(prev.location) === key ? data : prev
@@ -348,17 +358,19 @@ export default function App() {
     // --- Miss path: no cache → fetch with loading spinner ---
     setLoading(true);
     try {
-      const res = await fetch(weatherUrl(query));
+      const res = await fetch(weatherUrl(query, provider), { signal });
       const data = await res.json();
+      if (signal?.aborted) return;
       if (!res.ok) throw new Error(data.error || 'City not found');
 
       setActiveWeather(data);
       upsertCity(setCache(data, query), data);
     } catch (err) {
+      if (signal?.aborted) return;
       setError(err.message);
       setActiveWeather(null);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }
 
@@ -451,10 +463,13 @@ export default function App() {
   async function handleProviderChange(next) {
     if (next === weatherProvider || providerSwitching) return;
     setWeatherProvider(next);
-    const cities = savedCities;
-    if (cities.length === 0) return;
-
     const prevActiveKey = activeWeather ? getLocationKey(activeWeather.location) : null;
+    const unsaved = activeWeather && !savedCities.some((city) => city.key === prevActiveKey);
+    const cities = unsaved ? [...savedCities, {
+      key: prevActiveKey,
+      query: `${activeWeather.location.lat},${activeWeather.location.lon}`,
+    }] : savedCities;
+    if (cities.length === 0) return;
     setProviderSwitching(true);
     try {
       const results = await Promise.all(
@@ -489,24 +504,9 @@ export default function App() {
       setSavedWeather(newWeather);
 
       const activeRemap = prevActiveKey && remap.get(prevActiveKey);
-      setActiveWeather(activeRemap ? activeRemap.data : null);
+      setActiveWeather((prev) => prev && getLocationKey(prev.location) === prevActiveKey && activeRemap ? activeRemap.data : prev);
     } finally {
       setProviderSwitching(false);
-    }
-  }
-
-  async function handleShare() {
-    if (!activeWeather || sharing) return;
-    setSharing(true);
-    try {
-      const el = shareCardRef.current;
-      if (!el) throw new Error('Share card not ready');
-      const canvas = await captureShareCard(el);
-      await shareOrDownload(canvas, activeWeather.location.name);
-    } catch {
-      setError('Failed to share weather card');
-    } finally {
-      setSharing(false);
     }
   }
 
@@ -608,9 +608,8 @@ export default function App() {
           <HeaderActions
             hasWeather={Boolean(activeWeather)}
             refreshing={refreshing}
-            sharing={sharing}
             onRefresh={handleRefresh}
-            onShare={handleShare}
+            onShare={() => setSharePreview({ data: activeWeather, tempUnit, mood })}
             onSettings={() => setSettingsOpen(true)}
           />
         </header>
@@ -672,7 +671,7 @@ export default function App() {
               )}
             </div>
           ) : (
-            !error && (
+            loading && sharedQuery ? <p className="shared-city-loading" role="status">Loading shared city…</p> : !error && (
               <div className="empty-state">
                 <img className="empty-app-icon" src="/pwa-192x192.png" alt="Nimbus app icon" width="88" height="88" />
                 <h1 className="brand-word empty-wordmark">Nimbus</h1>
@@ -748,8 +747,8 @@ export default function App() {
         />
       )}
 
-      {activeWeather && (
-        <ShareCard ref={shareCardRef} data={activeWeather} tempUnit={tempUnit} mood={mood} />
+      {sharePreview && (
+        <SharePanel {...sharePreview} onClose={() => setSharePreview(null)} />
       )}
 
       {activeWeather && weatherDetail && (

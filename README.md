@@ -4,7 +4,8 @@ Nimbus is a weather PWA with current conditions, hourly and daily forecasts,
 and a recommended time to walk, run, or commute. Explore air quality,
 precipitation, wind, humidity, dew point, UV, clouds, visibility, pressure,
 and a Moon phase calendar. Switch cities from a drawer beside the current
-location. Nimbus supports shareable weather cards and light, dark, and system themes.
+location. Nimbus supports portrait weather cards with direct city links and
+light, dark, and system themes.
 
 ## Run locally
 
@@ -31,6 +32,7 @@ The server also accepts the legacy `WEATHER_API_KEY`.
 
 Netlify builds the same `dist/` output and routes API requests to serverless
 functions. See [deployment and PWA details](docs/pwa.md).
+For WhatsApp Status or a custom share domain, see [Share weather](docs/pwa.md#share-weather).
 
 ## Contributing
 

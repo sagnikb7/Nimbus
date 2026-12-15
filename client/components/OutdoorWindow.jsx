@@ -36,36 +36,37 @@ export default function OutdoorWindow({ weather, now, aqi }) {
       </header>
 
       <div className="outdoor-window-result" aria-live="polite" aria-atomic="true">
-        {result.kind === 'window' ? (
-          <>
+        <div className="outdoor-window-summary">
+          {result.kind === 'window' ? (
             <p className="outdoor-window-recommendation">
               <strong className="outdoor-window-time">{formatOutdoorWindow(result)}</strong>
               <span>{label}</span>
             </p>
-            <ul className="outdoor-window-conditions" role="list">
-              {getOutdoorConditions(result.slots).map(({ kind, text }) => {
-                const Icon = conditionIcons[kind];
-                return <li key={kind}><Icon aria-hidden="true" size={15} />{text}</li>;
-              })}
-            </ul>
-          </>
-        ) : result.kind === 'rough' ? (
-          <>
-            <p className="outdoor-window-message">{label} · No recommended window</p>
-            <p>Check the next 12 hours and any weather alerts.</p>
-          </>
-        ) : (
-          <p className="outdoor-window-message">{label} · Not enough forecast data</p>
-        )}
-      </div>
+          ) : (
+            <p className="outdoor-window-message">
+              {label} · {result.kind === 'rough' ? 'No recommended window' : 'Not enough forecast data'}
+            </p>
+          )}
 
-      {aqi.level && (
-        <p className="outdoor-window-aqi" data-level={aqi.level.index}>
-          <span>Current AQI</span>
-          {aqi.numeric != null && <strong>{aqi.numeric}</strong>}
-          <span className="outdoor-window-aqi-level">{aqi.level.label}</span>
-        </p>
-      )}
+          {aqi.level && (
+            <p className="outdoor-window-aqi" data-level={aqi.level.index}>
+              <span>Current AQI</span>
+              {aqi.numeric != null && <strong>{aqi.numeric}</strong>}
+              <span className="outdoor-window-aqi-level">{aqi.level.label}</span>
+            </p>
+          )}
+        </div>
+
+        {result.kind === 'window' && (
+          <ul className="outdoor-window-conditions" role="list">
+            {getOutdoorConditions(result.slots).map(({ kind, text }) => {
+              const Icon = conditionIcons[kind];
+              return <li key={kind}><Icon aria-hidden="true" size={15} />{text}</li>;
+            })}
+          </ul>
+        )}
+        {result.kind === 'rough' && <p>Check the next 12 hours and any weather alerts.</p>}
+      </div>
     </section>
   );
 }

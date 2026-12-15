@@ -25,6 +25,7 @@ same server code.
 | Metric details and navigation | `client/components/DetailDialog.jsx`, `client/components/WeatherDetailPanel.jsx`, `client/utils/weatherDetailPages.js` | [Responsive rules](docs/dev-workflow.md#responsive-layout) |
 | HTTP handlers and vendor mapping | `server/routes/weather-response.js`, `server/adapters/`, `netlify/functions/` | [Neutral schema](server/adapters/README.md) |
 | Browser install and offline behavior | `vite.config.js`, `client/hooks/usePWA.js` | [PWA guide](docs/pwa.md) |
+| Weather image and city links | `client/components/SharePanel.jsx`, `client/utils/shareUtils.js`, `client/App.jsx` | [Sharing and public domain](docs/pwa.md#share-weather) |
 | Mood, particles, and animation | `client/utils/atmosphere.js`, `client/components/WeatherParticles.jsx` | [Visual behavior](docs/dynamic-weather.md) |
 
 ## Preserve these contracts

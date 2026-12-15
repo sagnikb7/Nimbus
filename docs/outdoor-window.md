@@ -10,9 +10,10 @@ windows in the next 12 hours. Walk uses two hours, while Run and Commute use
 one hour. Make the city-local time range the largest text in the section and
 keep the selected activity next to it. Pair conditions with simple icons and
 let the cues wrap on narrow screens. Show UV from 3 upwards and flag windows
-that extend into the dark. Put current AQI on a separate line with its category
-in text, using color to reinforce elevated readings. Keep the section on the
-Current weather surface.
+that extend into the dark. Put the recommendation and current AQI on the first
+line and weather cues on the second. Allow wrapping at narrow widths and
+larger text sizes. Use one font family and a shared size for supporting text.
+Keep the AQI category in text, with color to reinforce elevated readings.
 
 ## Data and ranking
 

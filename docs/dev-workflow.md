@@ -60,6 +60,8 @@ If a dev port is occupied, inspect the listener before choosing another port.
 - Use a uniform neutral border for current weather and detail reading cards.
   Use the tighter tile radius for dashboard metrics and keep hover and
   keyboard focus visually distinct.
+- Align the Current weather update time and provider with the other readings.
+  Preserve normal casing and use secondary text contrast so the source can be read.
 - In dark mode, let the surface fill define the card shape and keep the
   border low contrast. Keep warning text and tint legible with a muted edge.
 - Keep subcards and calendar cells quiet. Use an inset fill for grouping and
