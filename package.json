@@ -1,6 +1,6 @@
 {
   "name": "node-weather",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "A weather app powered by WeatherAPI",
   "main": "server/index.js",
   "scripts": {

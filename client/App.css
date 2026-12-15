@@ -9,8 +9,8 @@
   --motion-panel: 220ms;
   --motion-out: cubic-bezier(0.2, 0.75, 0.25, 1);
   /* Card edges are separate from control outlines and internal dividers. */
-  --card-edge:       rgba(183, 200, 223, 0.07);
-  --card-edge-strong:rgba(183, 200, 223, 0.14);
+  --card-edge:       rgba(183, 200, 223, 0.025);
+  --card-edge-strong:rgba(183, 200, 223, 0.055);
   --card-fill:       #10141c;
   --card-primary:    #141923;
   --tile-fill:       #11151e;
@@ -30,7 +30,7 @@
   --bg:              #050508;
   --glass:           rgba(255, 255, 255, 0.04);
   --glass-strong:    rgba(255, 255, 255, 0.07);
-  --glass-border:    rgba(255, 255, 255, 0.08);
+  --glass-border:    rgba(255, 255, 255, 0.05);
   --glass-highlight:  inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --surface-hover:   rgba(255, 255, 255, 0.10);
 
