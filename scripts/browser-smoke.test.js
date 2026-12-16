@@ -439,7 +439,7 @@ test('production dashboard, detail dialog, and installed theme metadata', { time
 
 });
 
-test('saved city label stays stable and long dashboard labels fit on phones', { timeout: 15000 }, async (t) => {
+test('saved city selection and labels survive reloads on phones', { timeout: 15000 }, async (t) => {
   const app = express();
   app.get('/api/providers', (req, res) => res.json([
     { id: provider, label: 'Open-Meteo', available: true },
@@ -447,13 +447,14 @@ test('saved city label stays stable and long dashboard labels fit on phones', { 
   ]));
   app.get('/api/weather', (req, res) => {
     const switched = req.query.provider === 'weatherapi';
-    const place = req.query.city === 'London'
-      ? { ...location, name: 'London', region: 'England', country: 'United Kingdom of Great Britain and Northern Ireland' }
+    const london = req.query.city === 'London' || req.query.city === '51.51,-0.13';
+    const place = london
+      ? { ...location, name: 'London', region: 'England', country: 'United Kingdom of Great Britain and Northern Ireland', lat: 51.51, lon: -0.13 }
       : { ...location, name: switched ? 'Khidirpur' : location.name };
     res.json({
       provider: switched ? 'weatherapi' : provider,
       location: place,
-      current: req.query.city === 'London'
+      current: london
         ? { ...current, condition: { id: 1009, text: 'Overcast' } }
         : current,
       daily, alerts: [],
@@ -523,4 +524,25 @@ test('saved city label stays stable and long dashboard labels fit on phones', { 
     });
     assert.deepEqual(layout, { fits: true, sameRow: true, overflow: 0 }, `London at ${width}px`);
   }
+
+  const openSavedCities = () => page.getByRole('button', { name: 'Saved cities', exact: true }).click();
+  const cityHeading = name => currentCard.getByRole('heading', { name, exact: true });
+  await openSavedCities();
+  await page.getByRole('button', { name: /^Kolkata\b/ }).click();
+  await cityHeading('Kolkata').waitFor();
+  await openSavedCities();
+  await page.getByRole('button', { name: /^London\b/ }).click();
+  await cityHeading('London').waitFor();
+
+  // Browser pull to refresh reloads the document. Check both startup paths.
+  await page.reload();
+  await cityHeading('London').waitFor();
+  await page.evaluate(() => localStorage.removeItem('weatherCache'));
+  await page.reload();
+  await cityHeading('London').waitFor();
+
+  await page.goto(`${origin}/?lat=22.57&lon=88.36`);
+  await cityHeading('Kolkata').waitFor();
+  await page.goto(origin);
+  await cityHeading('London').waitFor();
 });

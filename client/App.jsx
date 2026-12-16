@@ -243,13 +243,16 @@ export default function App() {
   useEffect(() => {
     if (savedCities.length === 0) return;
 
+    const lastQuery = localStorage.getItem('lastActiveCityQuery');
+    const startupCity = savedCities.find((city) => city.query === lastQuery) ?? savedCities[0];
     const { cached, toFetch } = partitionCities(savedCities, weatherProvider);
 
     // Show all cached data immediately (fresh stays as-is, stale gets SWR below)
     if (Object.keys(cached).length > 0) {
       setSavedWeather(cached);
-      const first = savedCities[0];
-      if (!sharedQuery && first.key && cached[first.key]) setActiveWeather(cached[first.key]);
+      if (!sharedQuery && startupCity.key && cached[startupCity.key]) {
+        setActiveWeather(cached[startupCity.key]);
+      }
     }
 
     // Everything is fresh — no API calls needed
@@ -298,13 +301,11 @@ export default function App() {
       // SWR: silently refresh active weather if it was stale
       setActiveWeather((prev) => {
         if (sharedQuery) return prev;
-        if (!prev) {
-          const first = savedCities[0];
-          const firstKey = resolved.get(first)?.key || first.key;
-          return (firstKey && newWeather[firstKey]) || null;
-        }
-        const k = getLocationKey(prev.location);
-        return newWeather[k] || prev;
+        const previousKey = getLocationKey(prev?.location);
+        const key = !prev || previousKey === startupCity.key
+          ? resolved.get(startupCity)?.key ?? startupCity.key
+          : previousKey;
+        return newWeather[key] ?? prev;
       });
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -603,6 +604,10 @@ export default function App() {
   const displayTemperature = useAnimatedTemperature(activeWeather?.current.temp[tempUnit], tempUnit);
   const activeKey = activeWeather ? getLocationKey(activeWeather.location) : null;
   const activeSavedCity = activeKey ? savedCities.find((city) => city.key === activeKey) : null;
+  const activeCityQuery = activeSavedCity?.query;
+  useEffect(() => {
+    if (!sharedQuery && activeCityQuery) localStorage.setItem('lastActiveCityQuery', activeCityQuery);
+  }, [activeCityQuery, sharedQuery]);
   useEffect(() => {
     const request = refreshRequestRef.current;
     if (request && (request.key !== activeKey || request.provider !== weatherProvider)) request.controller.abort();

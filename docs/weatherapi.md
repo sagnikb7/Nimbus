@@ -144,6 +144,8 @@ native pull-to-refresh behavior where available. Larger viewports show a 44px
 icon-only refresh control immediately before Saved cities in the city-heading
 row. Manual refresh
 can bypass cache freshness; repeated clicks cannot create concurrent updates.
+Reloading restores the last active saved city. If it is no longer saved, Nimbus
+opens the first saved city. Shared city links still take precedence.
 
 Policy and scheduling live in `client/utils/refreshPolicy.js` and
 `client/hooks/useAutoRefresh.js`; `client/App.jsx` owns requests and state updates.

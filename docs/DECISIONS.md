@@ -120,6 +120,8 @@ places. Keep the original provider query for reloads. Auto-add successful
 searches and keep up to five cities, evicting the oldest unpinned entry first.
 Keep the saved label in the drawer and dashboard when a provider returns a
 different place name for the same lookup. Update the response key separately.
+Remember the last active saved city by its lookup query, which survives a
+provider change. Shared links open their own city without replacing that choice.
 Open the saved-city drawer beside the city name. Tap or click a city to switch
 to it. Press and hold on touch, or use the row's options button with any input,
 to pin or remove a city. If no weather is loaded, keep Saved cities available
