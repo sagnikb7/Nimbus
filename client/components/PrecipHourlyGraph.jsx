@@ -103,7 +103,7 @@ export default function PrecipHourlyGraph({ forecastDays, localtime }) {
             <circle className="precip-graph-now-dot" cx={cols[0].x} cy={cols[0].y} r="3.5" />
           </svg>
 
-          <div className="precip-graph-cols">
+          <div className="precip-graph-cols" role="list">
             {cols.map((c) => (
               <div
                 key={c.key}
@@ -127,15 +127,28 @@ export default function PrecipHourlyGraph({ forecastDays, localtime }) {
                   )}
                 </span>
 
-                <span className="precip-graph-tip" role="tooltip">
-                  <strong>{c.chance}%</strong> chance · {fmtMm(c.mm)} mm
-                  {c.snow_cm > 0 && <> · {fmtMm(c.snow_cm)} cm snow</>}
-                </span>
+
               </div>
             ))}
           </div>
         </div>
       </div>
+
+      <details className="detail-chart-values">
+        <summary>Hourly readings</summary>
+        <table className="detail-table">
+          <thead><tr><th scope="col">Time</th><th scope="col">Chance</th><th scope="col">Amount</th></tr></thead>
+          <tbody>
+            {cols.map((c) => (
+              <tr key={c.key}>
+                <th scope="row">{c.label}</th>
+                <td>{c.chance}%</td>
+                <td>{fmtMm(c.mm)} mm{c.snow_cm > 0 && <> · {fmtMm(c.snow_cm)} cm snow</>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
 
       <div className="precip-graph-legend">
         <span className="precip-graph-legend-item"><span className="precip-graph-swatch line" /> Chance (%)</span>

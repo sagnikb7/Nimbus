@@ -83,7 +83,7 @@ export default function HourlyForecast({ forecastDays, localtime, tempUnit, prov
         {summary && <p className="hourly-summary"><strong>{summary}</strong> · Next 3 h</p>}
       </div>
 
-      <div className="hourly-scroll">
+      <div className="hourly-scroll" tabIndex={0} role="region" aria-label="Hourly forecast">
         <div className="hourly-track" style={{ width, height: graphTop + H_GRAPH + (hasRain ? H_RAIN : 0) }}>
           {/* Temperature curve — decorative; values are conveyed by the labels below */}
           <svg
@@ -113,15 +113,14 @@ export default function HourlyForecast({ forecastDays, localtime, tempUnit, prov
             <circle className="hourly-now-dot" cx={cols[0].x} cy={cols[0].y} r="3.5" />
           </svg>
 
-          <div className="hourly-cols">
+          <div className="hourly-cols" role="list">
             {cols.map((c) => (
               <div
                 key={c.key}
                 className={`hourly-col${c.isNow ? ' is-now' : ''}`}
                 style={{ width: COL }}
-                tabIndex={0}
                 role="listitem"
-                aria-label={`${c.label}, ${c.temp}°, ${c.conditionText}${c.chance > 0 ? `, ${c.chance}% rain` : ''}`}
+                aria-label={`${c.label}, ${c.temp}°, ${c.conditionText}${c.chance > 0 ? `, ${c.chance}% rain` : ''}, wind ${Math.round(c.wind.speed_kph)} km/h ${c.wind.dir}`}
               >
                 <span className="hourly-time" style={{ height: H_TIME }}>{c.label}</span>
                 <span className="hourly-icon-wrap" style={{ height: H_ICON }}>
@@ -140,13 +139,7 @@ export default function HourlyForecast({ forecastDays, localtime, tempUnit, prov
                   </span>
                 )}
 
-                {/* Hover/focus detail */}
-                <span className="hourly-tip" role="tooltip">
-                  <strong>{c.temp}°</strong> · {c.conditionText}
-                  {c.chance > 0 && <> · {c.chance}% rain</>}
-                  <br />
-                  {Math.round(c.wind.speed_kph)} km/h {c.wind.dir}
-                </span>
+
               </div>
             ))}
           </div>

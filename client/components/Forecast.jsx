@@ -1,3 +1,4 @@
+import { Umbrella } from 'lucide-react';
 import { getWeatherIcon } from '../utils/weatherIcon';
 
 export default function Forecast({ days, tempUnit }) {
@@ -54,9 +55,7 @@ export default function Forecast({ days, tempUnit }) {
                 <span className="forecast-condition">{day.condition.text}</span>
                 <div className="forecast-chips">
                   <span className="forecast-chip" title="Chance of rain">
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M8 2.5s4 4.5 4 7.5a4 4 0 1 1-8 0c0-3 4-7.5 4-7.5z" />
-                    </svg>
+                    <Umbrella aria-hidden="true" strokeWidth={1.7} />
                     {rain}%
                   </span>
                   <span className="forecast-chip" title="Max wind">

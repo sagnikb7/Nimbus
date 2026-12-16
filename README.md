@@ -14,10 +14,19 @@ conditions, planning time outdoors, and exploring the forecast for any city.
 
 ![Nimbus dashboard, precipitation details, and settings shown in mobile frames](docs/screenshots/mobile-preview.png)
 
-Captured at 390 × 844 in dark mode using Open-Meteo. View the
+Captured for v1.8.0 at 390 × 844 in dark mode using Open-Meteo. View the
 [dashboard](docs/screenshots/mobile-dashboard.png),
 [precipitation details](docs/screenshots/mobile-precipitation.png), or
 [settings](docs/screenshots/mobile-settings.png) at full size.
+
+<details>
+<summary>Desktop dashboard and Moon details (1440 × 900)</summary>
+
+![Nimbus desktop dashboard](docs/screenshots/desktop-dashboard.png)
+
+![Moon details with a compact overview and continuous content column](docs/screenshots/desktop-moon.png)
+
+</details>
 
 ## What it does
 

@@ -115,3 +115,28 @@ assets. Forecasts, detail outlooks, and daylight use stills in
 `public/wx/static/`. Run `node scripts/generate-static-weather-icons.js`
 after changing the source icons. The [share portrait](pwa.md#share-weather)
 draws the bundled static icon into the PNG.
+
+## Freshness and refresh
+
+The client reuses the provider-stamped 15-minute cache. Automatic refresh checks
+only the active city while its tab is visible, focused, and online. A timer waits
+until that cache expires, with up to 30 seconds of jitter; focus, visibility,
+and reconnection events recheck freshness without forcing a request. Hidden,
+unfocused, offline, loading, provider-switching, and image-sharing states pause
+scheduling. Returning to fresh data does not call the API.
+
+City/provider changes get a 60-second grace period for the existing startup and
+stale-cache revalidation paths. Automatic and manual refresh share cooldown/failure tracking and an in-flight
+request; a 15-second timeout prevents a hung update. A response cannot replace
+a different city or provider selected while it was loading. Failures retain the
+previous reading and retry after 1, 2, 4, 8, then 15 minutes, respecting a longer
+`Retry-After` response. Background failures do not repeatedly show error banners.
+
+Phones up to 36rem hide the manual refresh control and retain the browser’s
+native pull-to-refresh behavior where available. Larger viewports show a 44px
+icon-only refresh control immediately before Saved cities in the city-heading
+row. Manual refresh
+can bypass cache freshness; repeated clicks cannot create concurrent updates.
+
+Policy and scheduling live in `client/utils/refreshPolicy.js` and
+`client/hooks/useAutoRefresh.js`; `client/App.jsx` owns requests and state updates.

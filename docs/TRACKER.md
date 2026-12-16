@@ -21,11 +21,94 @@ For implementation context, use the [docs index](README.md).
 
 ## Shipped in December 2026
 
+- Refreshed the v1.8.0 README mobile gallery and desktop dashboard/Moon captures,
+  with a repeatable `pnpm screenshots:readme` workflow using actual app rendering.
+
+- Promoted the plain condition row to 18px with a 32px icon and 20px separation
+  from comparisons after frontend review, with wrapping for long conditions.
+
+- Replaced desktop detail row-pairing with a compact overview and continuous
+  content column, eliminating gaps from unequal card heights. Bounded the Moon
+  diagram and phase typography. Removed the decorative condition pill fill.
+
+- v1.8.0 includes the shared frontend system, detail hero headings,
+  foreground refresh policy, and umbrella rain-probability chips. Validation:
+  101 unit/API tests, production build, and browser smoke passed. Browser
+  coverage includes all ten details, Settings/Share, 320–1440px widths,
+  Light/Dark, reduced motion, long condition text, EPA-only data, refresh
+  cooldown/recovery, and the scrolled desktop Moon layout. Native install
+  and Safari behavior still need device-specific verification.
+
+- Moved all metric page titles into the first row of their reading cards beside
+  the icon, with readings below. Kept the navigation/close toolbar and accessible
+  dialog names; Settings and Share keep their toolbar titles.
+
+- Standardized metric tiles to two text rows and a separate chevron after a
+  UI/UX review. Kept severity in accessible names/details and changed EPA-only
+  AQI to an explicitly labeled category number. Long readings use the compact
+  type token so rows and chevrons remain aligned.
+
+- Added foreground-only automatic refresh around the existing 15-minute cache,
+  with cooldown, retry backoff, Retry-After, in-flight deduplication, and stale
+  response guards. Phones hide manual refresh; larger screens keep a right-aligned
+  44px icon before Saved cities in the city-heading row. See [refresh policy](weatherapi.md#freshness-and-refresh).
+- Simplified Settings headings and moved Data provider inside its card. Matched
+  the Saved cities close button to the circular dialog controls.
+
+- Removed passive hourly hover highlights and hover-only forecast tooltips.
+  Kept Now/Today markers and keyboard-scrollable chart regions; precipitation
+  exact values use an explicit Hourly readings disclosure. Recorded the rule
+  that action-like hover feedback belongs to actionable controls.
+
+- Applied the shared soft-card curves and spacing to Settings groups and Share
+  controls/preview, aligned their type roles, and retained 44px actions. Kept
+  the exported weather poster’s fixed geometry.
+
+- Recorded the current [frontend design rules](frontend-design.md) and linked
+  them from AGENTS.md and the docs index so future work reuses the agreed system.
+
+- Matched detail pages to the dashboard type roles and soft-card corners,
+  enlarged the primary metric, and standardized card padding, body leading,
+  supporting labels, education sections, and wide-screen content measure.
+
+- Removed stacked search/header blur and the mobile dashboard entrance fade
+  to avoid scroll ghosting where the hero extends beneath the moving toolbar.
+
+- Broadened the hero’s static weather-color wash and added a faint cool
+  counter-tint, with lighter strengths in Light mode. Other panels keep their
+  existing surfaces.
+
+- Added a 650 ms hero temperature S-curve transition between readings, with immediate
+  first load, unit conversions, and reduced-motion updates. Accessible text
+  always exposes the actual temperature. Moved freshness above the activity
+  divider. Compacted Saved cities horizontally
+  while retaining its 44 px touch height.
+
+- Made Current weather an edge-to-edge opening section on phones, with no
+  border or top corners and a background extending beneath the toolbar.
+  Tablet and desktop retain the hero card. Shortened the dashboard Moon label;
+  the phase name remains in Moon details. The mobile forecast spans the page
+  width and finishes with flat bottom corners and no outer bottom gap.
+
+- Arranged the hero reading in two columns: temperature and a condition
+  capsule with a weather icon above compact arrow-led High/Low and labeled Feels like.
+  Gave the reading row more room, tightened the surrounding vertical gaps,
+  and added breathing room before the right-aligned supporting readings.
+
+- Compacted the activity picker into a capsule with a sliding selection that
+  respects reduced motion, blended the toolbar, and tightened its hero gap.
+
+- Consolidated UI typography into eight sizes, reduced secondary text variation,
+  and aligned place and abbreviated date/time in the hero. See
+  [Typography](dev-workflow.md#typography).
+
 - Grouped temperature and condition text in Current weather and gave the card
-  softer corners, a neutral border, and a faint weather-tinted halo.
+  softer corners, a subtle uniform weather-tinted border, and a faint halo.
   Grouped High, Low, and Feels like in one strip with distinct icons.
   Humidity and Wind use their own dashboard tiles, which now share softer
-  corners scaled to the grid.
+  corners scaled to the grid. Increased the resting metric squircle curve so
+  the soft silhouette is visible before hover or focus. Daylight, Hourly, and
+  the daily forecast now share the same soft-card corner treatment.
   Checked Light and Dark modes at
   phone, iPad, and desktop sizes, including a long condition and a signed
   three-digit temperature at 320 px. See [visual behavior](dynamic-weather.md).

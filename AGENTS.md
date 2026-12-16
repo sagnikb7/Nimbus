@@ -11,6 +11,10 @@ same server code.
 - Read the relevant guide in [docs/README.md](docs/README.md) and the current
   [tracker](docs/TRACKER.md). Use the
   [verification checklist](docs/dev-workflow.md#verify-in-a-browser) for UI work.
+- For UI work, read [Frontend design rules](docs/frontend-design.md) before
+  editing. Reserve hover feedback for actionable controls; passive readings
+  should not imply clicks. Reuse the type/shape tokens and verify the live
+  result at the reported viewport. The guide records mobile layout exceptions and motion rules.
 - Use `pnpm review:diff --base HEAD` for local change reviews and
   `pnpm review:code` for a repository-wide scan. See the
   [code review workflow](docs/dev-workflow.md#code-review).
@@ -36,6 +40,7 @@ same server code.
 | --- | --- | --- |
 | Weather, saved cities, provider changes | `client/App.jsx`, `client/utils/weatherCache.js` | [Provider behavior](docs/weatherapi.md) |
 | Current weather and saved cities | `client/components/CurrentWeather.jsx`, `client/components/SavedCities.jsx`, `client/App.css` | [Panels and responsive rules](docs/dev-workflow.md#menus-drawers-and-panels) |
+| Automatic refresh and freshness | `client/hooks/useAutoRefresh.js`, `client/utils/refreshPolicy.js`, `client/App.jsx` | [Refresh policy](docs/weatherapi.md#freshness-and-refresh) |
 | Outdoor recommendation | `client/components/OutdoorWindow.jsx`, `client/utils/outdoorWindow.js` | [Ranking and fixture cases](docs/outdoor-window.md) |
 | Hourly dashboard outlook | `client/components/HourlyForecast.jsx`, `client/utils/hourlySummary.js` | [Three-hour summary](docs/weatherapi.md#hourly-dashboard-summary) |
 | Metric details and navigation | `client/components/DetailDialog.jsx`, `client/components/WeatherDetailPanel.jsx`, `client/utils/weatherDetailPages.js` | [Responsive rules](docs/dev-workflow.md#responsive-layout) |

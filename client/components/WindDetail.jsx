@@ -1,3 +1,4 @@
+import MetricDetailLayout from './MetricDetailLayout';
 import DetailEducation from './DetailEducation';
 import DetailReading from './DetailReading';
 import WindHourlyGraph from './WindHourlyGraph';
@@ -40,7 +41,7 @@ const COMPASS_DEGREES = Object.fromEntries(
     .map((direction, index) => [direction, index * 22.5]),
 );
 
-export default function WindDetail({ current, forecastDays, localtime, tempUnit = 'c' }) {
+export default function WindDetail({ heading, headingId, current, forecastDays, localtime, tempUnit = 'c' }) {
 
   // Wind chill: only surface when wind makes it feel COLDER (feels_like below
   // actual) — that drop is wind's doing. Warmer "feels like" (heat index) isn't,
@@ -62,12 +63,14 @@ export default function WindDetail({ current, forecastDays, localtime, tempUnit 
   const gust = Math.round(current.wind.gust_kph || 0);
 
   return (
-    <>
-      <DetailReading kind="wind" label="Current wind" value={speed} unit="km/h" status={category.label}>
-        {speed > 0 && <p className="detail-reading-meta">From {current.wind.dir} · {current.wind.degree}°</p>}
-        {windChill && <p className="detail-reading-meta">Wind chill · feels like {feelsLike}°</p>}
-      </DetailReading>
-
+    <MetricDetailLayout
+      overview={
+        <DetailReading heading={heading} headingId={headingId} kind="wind" label="Current wind" value={speed} unit="km/h" status={category.label}>
+          {speed > 0 && <p className="detail-reading-meta">From {current.wind.dir} · {current.wind.degree}°</p>}
+          {windChill && <p className="detail-reading-meta">Wind chill · feels like {feelsLike}°</p>}
+        </DetailReading>
+      }
+    >
       {/* At a glance — plain-language takeaway, right under the hero */}
       <div className="wind-card">
         <h3 className="wind-section-title">At a glance</h3>
@@ -152,6 +155,6 @@ export default function WindDetail({ current, forecastDays, localtime, tempUnit 
       </div>
 
       <DetailEducation topic="wind" blocks={EDU_BLOCKS} className="wind-card" />
-    </>
+    </MetricDetailLayout>
   );
 }

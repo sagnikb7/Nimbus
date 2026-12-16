@@ -1,3 +1,4 @@
+import MetricDetailLayout from './MetricDetailLayout';
 import DetailEducation from './DetailEducation';
 import DetailReading from './DetailReading';
 import {
@@ -34,7 +35,7 @@ const EDU_BLOCKS = [
   },
 ];
 
-export default function AQIDetail({ airQuality }) {
+export default function AQIDetail({ heading, headingId, airQuality }) {
 
   const result = calculateAQI(airQuality);
   const epa = airQuality.epa_index;
@@ -46,14 +47,18 @@ export default function AQIDetail({ airQuality }) {
 
 
   return (
-    <>
-      <DetailReading
-        kind="aqi"
-        label={numericAqi != null ? 'Current US AQI' : 'Current EPA category'}
-        value={numericAqi ?? epa}
-        status={<span className={`aqi-badge ${level.className}`}>{level.label}</span>}
-      />
-
+    <MetricDetailLayout
+      overview={
+        <DetailReading
+          heading={heading}
+          headingId={headingId}
+          kind="aqi"
+          label={numericAqi != null ? 'Current US AQI' : 'Current EPA category'}
+          value={numericAqi ?? epa}
+          status={<span className={`aqi-badge ${level.className}`}>{level.label}</span>}
+        />
+      }
+    >
       {/* At a glance — plain-language takeaway, right under the hero */}
       <div className="aqi-card">
         <h3 className="aqi-section-title">At a glance</h3>
@@ -141,6 +146,6 @@ export default function AQIDetail({ airQuality }) {
       </div>
 
       <DetailEducation topic="air quality" blocks={EDU_BLOCKS} className="aqi-card" />
-    </>
+    </MetricDetailLayout>
   );
 }

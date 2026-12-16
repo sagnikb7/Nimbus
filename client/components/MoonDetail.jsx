@@ -1,3 +1,4 @@
+import MetricDetailLayout from './MetricDetailLayout';
 import { useMemo, useState } from 'react';
 import DetailReading from './DetailReading';
 import MoonPhaseIcon from './MoonPhaseIcon';
@@ -11,7 +12,7 @@ function EventTime({ event, formatter }) {
   return <time dateTime={event.date.toISOString()}>{formatter.format(event.date)}</time>;
 }
 
-export default function MoonDetail({ city, latitude, longitude, timeZone, now, moon }) {
+export default function MoonDetail({ heading, headingId, city, latitude, longitude, timeZone, now, moon }) {
   const zone = resolveMoonTimeZone(timeZone);
   const today = moonDateKey(now, zone);
   const currentMonth = today.slice(0, 7);
@@ -44,15 +45,19 @@ export default function MoonDetail({ city, latitude, longitude, timeZone, now, m
   }
 
   return (
-    <>
-      <DetailReading
-        kind="moon"
-        label={`Now in ${city}`}
-        value={moon.phase}
-        status={`${Math.round(moon.illumination)}% illuminated · ${moon.trend}`}
-        graphic={<MoonPhaseIcon {...moon} className="moon-hero-icon" />}
-      />
-
+    <MetricDetailLayout
+      overview={
+        <DetailReading
+          heading={heading}
+          headingId={headingId}
+          kind="moon"
+          label={`Now in ${city}`}
+          value={moon.phase}
+          status={`${Math.round(moon.illumination)}% illuminated · ${moon.trend}`}
+          graphic={<MoonPhaseIcon {...moon} className="moon-hero-icon" />}
+        />
+      }
+    >
       {horizon && (
         <section className="detail-card moon-card moon-horizon" aria-labelledby="moon-horizon-title">
           <h3 id="moon-horizon-title">Moonrise &amp; moonset</h3>
@@ -139,6 +144,6 @@ export default function MoonDetail({ city, latitude, longitude, timeZone, now, m
           </div>
         </div>
       </section>
-    </>
+    </MetricDetailLayout>
   );
 }

@@ -18,6 +18,9 @@ import { getWeatherDetailPages } from './utils/weatherDetailPages';
 import SettingsPanel from './components/SettingsPanel';
 import usePWA from './hooks/usePWA';
 import useMinuteClock from './hooks/useMinuteClock';
+import useAnimatedTemperature from './hooks/useAnimatedTemperature';
+import useAutoRefresh from './hooks/useAutoRefresh';
+import { getRetryAfterMs } from './utils/refreshPolicy';
 import useDashboardHeader from './hooks/useDashboardHeader';
 import { getMoonState } from './utils/moon';
 import { getWeatherMood } from './utils/weatherMood';
@@ -124,6 +127,8 @@ export default function App() {
   const [error, setError] = useState('');
   const [geoLoading, setGeoLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const refreshRequestRef = useRef(null);
+  const refreshSelectionRef = useRef(null);
   const [sharePreview, setSharePreview] = useState(null);
   const [weatherDetail, setWeatherDetail] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -143,6 +148,8 @@ export default function App() {
   const [weatherProvider, setWeatherProvider] = useState(() => {
     return localStorage.getItem('weatherProvider') || 'open-meteo';
   });
+  refreshSelectionRef.current = { key: getLocationKey(activeWeather?.location), provider: weatherProvider };
+
   const [providers, setProviders] = useState([]);
   const [providerSwitching, setProviderSwitching] = useState(false);
 
@@ -445,24 +452,53 @@ export default function App() {
     );
   }
 
-  async function handleRefresh() {
-    if (!activeWeather || refreshing) return;
+  function handleRefresh({ automatic = false } = {}) {
+    if (refreshRequestRef.current) return refreshRequestRef.current.promise;
+    if (!activeWeather || loading || providerSwitching) return Promise.resolve({ cancelled: true });
+    const key = getLocationKey(activeWeather.location);
+    const provider = weatherProvider;
+    const { lat, lon } = activeWeather.location;
+    const query = `${lat},${lon}`;
+    const controller = new AbortController();
+    const request = { controller, key, provider, startedAt: Date.now(), promise: null };
+    refreshRequestRef.current = request;
     setRefreshing(true);
-    const loc = activeWeather.location;
-    const query = `${loc.lat},${loc.lon}`;
-    try {
-      const res = await fetch(weatherUrl(query));
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setActiveWeather(data);
-      const key = setCache(data, query);
-      setSavedWeather((prev) => (key in prev ? { ...prev, [key]: data } : prev));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setRefreshing(false);
-    }
+    let timedOut = false;
+    const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 15_000);
+    request.promise = (async () => {
+      let retryAfterMs = 0;
+      let outcome = { cancelled: true };
+      try {
+        const res = await fetch(weatherUrl(query, provider), { signal: controller.signal });
+        retryAfterMs = getRetryAfterMs(res.headers.get('Retry-After'));
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Couldn’t update weather.');
+        const selected = refreshSelectionRef.current;
+        if (selected.key !== key || selected.provider !== provider) return outcome;
+        setCache(data, query);
+        setActiveWeather(prev => getLocationKey(prev?.location) === key && prev?.provider === provider ? data : prev);
+        setSavedWeather(prev => key in prev ? { ...prev, [key]: data } : prev);
+        setError('');
+        outcome = { ok: true };
+        return outcome;
+      } catch (err) {
+        const selected = refreshSelectionRef.current;
+        const cancelled = (controller.signal.aborted && !timedOut)
+          || selected.key !== key || selected.provider !== provider;
+        if (!automatic && !cancelled) setError(timedOut ? 'Weather update timed out.' : err.message);
+        outcome = { ok: false, cancelled, retryAfterMs };
+        return outcome;
+      } finally {
+        clearTimeout(timeout);
+        refreshRequestRef.current = null;
+        recordRefreshResult({ key, provider, startedAt: request.startedAt, ...outcome });
+        setRefreshing(false);
+      }
+    })();
+    return request.promise;
   }
+
+  useEffect(() => () => refreshRequestRef.current?.controller.abort(), []);
 
   // Switch the data provider and re-pull every saved city from the new source in
   // the background. A location's identity (name|region|country) can differ
@@ -562,8 +598,18 @@ export default function App() {
     root.style.setProperty('--wind-tilt', `${tilt.toFixed(1)}deg`);
   }, [atmosphere]);
 
+  const displayTemperature = useAnimatedTemperature(activeWeather?.current.temp[tempUnit], tempUnit);
   const activeKey = activeWeather ? getLocationKey(activeWeather.location) : null;
+  useEffect(() => {
+    const request = refreshRequestRef.current;
+    if (request && (request.key !== activeKey || request.provider !== weatherProvider)) request.controller.abort();
+  }, [activeKey, weatherProvider]);
   const { scrollerRef, headerRef } = useDashboardHeader(activeKey);
+  const recordRefreshResult = useAutoRefresh({
+    data: activeWeather, provider: weatherProvider,
+    busy: loading || geoLoading || refreshing || providerSwitching || Boolean(sharePreview),
+    onRefresh: handleRefresh,
+  });
   const providerLabel = providers.find((p) => p.id === weatherProvider)?.label || weatherProvider;
   // Label the freshness line by the DATA's actual source (stamped server-side),
   // not the selected setting — so it never mislabels during a switch.
@@ -615,8 +661,6 @@ export default function App() {
 
           <HeaderActions
             hasWeather={Boolean(activeWeather)}
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
             onShare={() => setSharePreview({ data: activeWeather, tempUnit, mood })}
             onSettings={() => setSettingsOpen(true)}
           />
@@ -631,9 +675,12 @@ export default function App() {
               <AlertsBanner alerts={activeWeather.alerts} />
               <div className="weather-summary">
                 <CurrentWeather
+                  displayTemperature={displayTemperature}
                   data={activeWeather}
                   tempUnit={tempUnit}
                   locationAction={savedCitiesButton}
+                  refreshing={refreshing || loading || providerSwitching}
+                  onRefresh={handleRefresh}
                   freshness={
                     <FreshnessLabel
                       cacheKey={activeKey}

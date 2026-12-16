@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import CloseButton from './CloseButton';
 
-export default function DetailDialog({ title, closeLabel, contentLabel = `${title} readings and forecast`, previous, next, onNavigate, onClose, children }) {
+export default function DetailDialog({ title, contentTitleId, closeLabel, contentLabel = `${title} readings and forecast`, previous, next, onNavigate, onClose, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -21,7 +21,7 @@ export default function DetailDialog({ title, closeLabel, contentLabel = `${titl
     <dialog
       className="weather-detail detail-dialog"
       ref={dialogRef}
-      aria-labelledby={titleId}
+      aria-labelledby={contentTitleId ?? titleId}
       onCancel={(event) => { event.preventDefault(); close(); }}
     >
       <header>
@@ -36,7 +36,7 @@ export default function DetailDialog({ title, closeLabel, contentLabel = `${titl
               </button>
             </nav>
           )}
-          <h2 id={titleId} aria-live="polite">{title}</h2>
+          {!contentTitleId && <h2 id={titleId} aria-live="polite">{title}</h2>}
         </div>
         <CloseButton className="detail-dialog-close" onClick={close} label={closeLabel} />
       </header>

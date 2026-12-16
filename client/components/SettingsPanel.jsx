@@ -58,8 +58,7 @@ export default function SettingsPanel({
   return (
     <DetailDialog title="Settings" closeLabel="Close settings" contentLabel="Weather preferences" onClose={onClose}>
       <div className="settings-content">
-        <section className="settings-section">
-          <h3 className="settings-label">Display</h3>
+        <section className="settings-section" aria-label="Display">
           <div className="settings-card">
             <Segmented
               label="Theme"
@@ -79,9 +78,9 @@ export default function SettingsPanel({
         </section>
 
         {available.length > 0 && (
-          <section className="settings-section">
-            <h3 className="settings-label">Data provider</h3>
+          <section className="settings-section" aria-labelledby="settings-provider-title">
             <div className="settings-card">
+              <h3 id="settings-provider-title" className="settings-label">Data provider</h3>
               <div className="settings-sources" role="group" aria-label="Data provider">
                 {available.map((provider) => {
                   const active = weatherProvider === provider.id;
@@ -109,8 +108,7 @@ export default function SettingsPanel({
           </section>
         )}
 
-        <section className="settings-section">
-          <h3 className="settings-label">Install</h3>
+        <section className="settings-section" aria-label="Install">
           <div className="settings-card">
             {isInstalled ? (
               <div className="settings-install settings-install-done">
@@ -155,8 +153,7 @@ export default function SettingsPanel({
           </div>
         </section>
 
-        <section className="settings-section">
-          <h3 className="settings-label">About</h3>
+        <section className="settings-section" aria-label="About">
           <div className="settings-card settings-about">
             <div className="settings-about-head">
               <img className="settings-about-mark" src="/pwa-192x192.png" alt="Nimbus app icon" />

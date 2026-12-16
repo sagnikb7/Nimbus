@@ -1,3 +1,4 @@
+import MetricDetailLayout from './MetricDetailLayout';
 import DetailReading from './DetailReading';
 import DetailHourlyChart from './DetailHourlyChart';
 import {
@@ -5,7 +6,7 @@ import {
   getUVBand, getVisibilityBand, UV_BANDS, VISIBILITY_BANDS,
 } from '../utils/atmosphereMetrics';
 
-export default function AtmosphereMetricDetail({ metric, current, forecastDays, localtime }) {
+export default function AtmosphereMetricDetail({ heading, headingId, metric, current, forecastDays, localtime }) {
   const config = ATMOSPHERE_METRICS[metric];
   const reading = current[metric];
   const hours = getUpcomingMetricHours(forecastDays, localtime, metric);
@@ -20,17 +21,21 @@ export default function AtmosphereMetricDetail({ metric, current, forecastDays, 
   const pressureChange = pressures.length > 1 ? pressures.at(-1) - pressures[0] : null;
 
   return (
-    <>
-      <DetailReading
-        kind={metric}
-        label={`Current ${metric === 'uv' ? config.title : config.title.toLowerCase()}`}
-        value={visibilityReading?.value ?? formatMetricNumber(reading)}
-        unit={visibilityReading?.unit ?? config.unit}
-        status={uvBand?.label ?? visibilityBand?.label}
-      >
-        {Number.isFinite(dailyUV) && <p className="detail-reading-meta">Today’s forecast peak · {formatMetricNumber(dailyUV)}</p>}
-      </DetailReading>
-
+    <MetricDetailLayout
+      overview={
+        <DetailReading
+          heading={heading}
+          headingId={headingId}
+          kind={metric}
+          label={`Current ${metric === 'uv' ? config.title : config.title.toLowerCase()}`}
+          value={visibilityReading?.value ?? formatMetricNumber(reading)}
+          unit={visibilityReading?.unit ?? config.unit}
+          status={uvBand?.label ?? visibilityBand?.label}
+        >
+          {Number.isFinite(dailyUV) && <p className="detail-reading-meta">Today’s forecast peak · {formatMetricNumber(dailyUV)}</p>}
+        </DetailReading>
+      }
+    >
       <section className="detail-card detail-prose">
         <h3>At a glance</h3>
         <p>{config.summary}</p>
@@ -84,6 +89,6 @@ export default function AtmosphereMetricDetail({ metric, current, forecastDays, 
         </section>
       )}
 
-    </>
+    </MetricDetailLayout>
   );
 }

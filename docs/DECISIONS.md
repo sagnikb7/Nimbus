@@ -1,5 +1,46 @@
 # Nimbus decisions
 
+## 2026-12-16 — Desktop detail overview and content columns
+
+A shared two-column row grid left holes beneath short cards, especially on Moon
+and dry precipitation pages. Use a compact overview beside a continuous content
+stack instead, keeping the overview sticky when height permits. Mobile keeps
+its reading-first order. Treat Moon phase names as headings rather than large
+numeric readings. See [frontend rules](frontend-design.md).
+
+## 2026-12-16 — Foreground cache-aware refresh
+
+Reuse the provider-stamped 15-minute cache and refresh only the active city in a
+visible, focused, online tab. Share request/cooldown tracking between automatic
+and manual refresh, back off failures, and honor Retry-After. Hide the manual
+control on phones and retain an icon-only control on larger screens. This keeps
+weather current during use without polling hidden tabs or refetching on every
+focus event. See [refresh policy](weatherapi.md#freshness-and-refresh).
+
+## 2026-12-16 — Metric title inside the reading card
+
+Pair the icon and metric title in the reading card’s first row and place the
+reading below, so the page identity belongs to its primary content. Keep
+previous/next and close in the fixed toolbar. The dialog retains its accessible
+name through the in-card heading. Settings and Share keep toolbar titles.
+See the [frontend design rules](frontend-design.md).
+
+## 2026-12-16 — Continuous mobile overview and shared detail hierarchy
+
+Make the phone overview feel like the opening section of the app: extend its
+background beneath the header and remove the hero’s top corners and border.
+End the final forecast flush with the page. Keep framed cards on larger screens.
+Use the same type roles and soft-card family in details, with room for reading
+and explanation rather than scaling every label upward. Keep the current
+[frontend design rules](frontend-design.md) as the source for these decisions.
+
+## 2026-12-16 — Shared type scale
+
+Use eight shared UI sizes from 11px metadata to 30px city titles. Keep fluid
+sizing for prominent display readings and use fixed geometry for exported
+posters and SVG artwork. Keep Sora for readings and headings and Manrope for
+labels and explanations. See [Typography](dev-workflow.md#typography).
+
 ## 2026-12-15 — Typography
 
 Use Sora for display text and prominent weather readings, with Manrope for

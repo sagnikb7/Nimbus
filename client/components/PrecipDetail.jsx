@@ -1,3 +1,4 @@
+import MetricDetailLayout from './MetricDetailLayout';
 import DetailEducation from './DetailEducation';
 import DetailReading from './DetailReading';
 import PrecipHourlyGraph from './PrecipHourlyGraph';
@@ -30,7 +31,7 @@ const EDU_BLOCKS = [
   },
 ];
 
-export default function PrecipDetail({ current, forecastDays, localtime }) {
+export default function PrecipDetail({ heading, headingId, current, forecastDays, localtime }) {
   const nowMm = Number(current.precip_mm) || 0;
   const type = getPrecipType(current.condition?.id);
   const raining = nowMm >= 0.1 || type !== 'none';
@@ -47,17 +48,21 @@ export default function PrecipDetail({ current, forecastDays, localtime }) {
   const maxDayChance = Math.max(1, ...days.map((d) => d.chance_of_rain ?? 0));
 
   return (
-    <>
-      <DetailReading
-        kind="precip"
-        label="Current precipitation"
-        value={raining ? fmtMm(nowMm) : 'Dry'}
-        unit={raining ? 'mm' : undefined}
-        status={raining ? precipTypeLabel(type) : undefined}
-      >
-        <p className="detail-reading-meta">{nowChance}% chance this hour</p>
-      </DetailReading>
-
+    <MetricDetailLayout
+      overview={
+        <DetailReading
+          heading={heading}
+          headingId={headingId}
+          kind="precip"
+          label="Current precipitation"
+          value={raining ? fmtMm(nowMm) : 'Dry'}
+          unit={raining ? 'mm' : undefined}
+          status={raining ? precipTypeLabel(type) : undefined}
+        >
+          <p className="detail-reading-meta">{nowChance}% chance this hour</p>
+        </DetailReading>
+      }
+    >
       {/* At a glance */}
       <div className="precip-card">
         <h3 className="precip-section-title">At a glance</h3>
@@ -163,6 +168,6 @@ export default function PrecipDetail({ current, forecastDays, localtime }) {
       )}
 
       <DetailEducation topic="precipitation" blocks={EDU_BLOCKS} className="precip-card" />
-    </>
+    </MetricDetailLayout>
   );
 }

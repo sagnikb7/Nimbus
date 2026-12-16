@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import AQIDetail from './AQIDetail';
 import AtmosphereMetricDetail from './AtmosphereMetricDetail';
 import DetailDialog from './DetailDialog';
@@ -16,6 +17,7 @@ const DETAIL_COMPONENTS = {
 };
 
 export default function WeatherDetailPanel({ id, pages, weather, moon, now, tempUnit, onNavigate, onClose }) {
+  const headingId = useId();
   const active = pages.find((page) => page.id === id);
   if (!active) return null;
 
@@ -26,6 +28,7 @@ export default function WeatherDetailPanel({ id, pages, weather, moon, now, temp
   return (
     <DetailDialog
       title={active.title}
+      contentTitleId={headingId}
       closeLabel={`Close ${active.title.toLowerCase()} details`}
       previous={previous}
       next={next}
@@ -35,6 +38,8 @@ export default function WeatherDetailPanel({ id, pages, weather, moon, now, temp
       <Detail
         key={id}
         metric={id}
+        heading={active.title}
+        headingId={headingId}
         current={current}
         airQuality={current.air_quality}
         forecastDays={daily ?? []}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowDown, ArrowUp, Thermometer } from 'lucide-react';
+import { ArrowDown, ArrowUp, RefreshCw } from 'lucide-react';
 import { getWeatherIcon } from '../utils/weatherIcon';
 
 // Live clock in the city's own timezone, so users can relate the sunrise/sunset
@@ -30,12 +30,12 @@ function useCityClock(tzId, fallbackLocaltime) {
   return time;
 }
 
-export default function CurrentWeather({ data, tempUnit, freshness, locationAction, children }) {
+export default function CurrentWeather({ data, tempUnit, displayTemperature, freshness, locationAction, refreshing, onRefresh, children }) {
   const { location, current } = data;
 
   const date = new Date(location.localtime);
   const weekday = date.toLocaleDateString('en-US', { weekday: 'short' });
-  const monthDay = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const monthDay = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const formatted = `${weekday} · ${monthDay}`;
 
   const iconUrl = getWeatherIcon(current.condition.id, current.is_day, { animated: true });
@@ -47,7 +47,8 @@ export default function CurrentWeather({ data, tempUnit, freshness, locationActi
 
   const localTime = useCityClock(location.timezone, location.localtime);
 
-  const temperature = String(Math.round(current.temp[tempUnit]));
+  const actualTemperature = Math.round(current.temp[tempUnit]);
+  const temperature = String(displayTemperature ?? actualTemperature);
   const feelsLike = Math.round(current.feels_like[tempUnit]);
 
   return (
@@ -55,67 +56,85 @@ export default function CurrentWeather({ data, tempUnit, freshness, locationActi
       <div className="current-location">
         <div className="current-location-heading">
           <h2 className="current-city">{location.name}</h2>
-          {locationAction}
+          <div className="current-location-actions">
+            <button
+              type="button"
+              className="current-refresh"
+              onClick={() => onRefresh()}
+              disabled={refreshing}
+              aria-label="Refresh weather"
+              aria-busy={refreshing}
+            >
+              <RefreshCw aria-hidden="true" />
+            </button>
+            {locationAction}
+          </div>
         </div>
-        <p className="current-region">
-          {[location.region, location.country].filter(Boolean).join(', ')}
-        </p>
-        <p className="current-meta">
-          <span className="current-date">{formatted}</span>
-          {localTime && (
-            <span className="current-clock" title="Local time">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <polyline points="12 7 12 12 15.5 14" />
-              </svg>
-              {localTime} local
-            </span>
-          )}
-        </p>
+        <div className="current-location-details">
+          <p className="current-region">
+            {[location.region, location.country].filter(Boolean).join(', ')}
+          </p>
+          <p className="current-meta">
+            <span className="current-date">{formatted}</span>
+            {localTime && (
+              <span className="current-clock" title="Local time">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15.5 14" />
+                </svg>
+                {localTime} local
+              </span>
+            )}
+          </p>
+        </div>
       </div>
 
       <div className="current-main">
-        <div className="current-reading">
+        <div className="current-reading" role="img" aria-label={`${actualTemperature} degrees ${tempUnit === 'c' ? 'Celsius' : 'Fahrenheit'}`}>
           <div
             className="current-temp"
+            aria-hidden="true"
             data-wide={temperature.length > 2 || undefined}
             data-leading-digit={temperature[0]}
           >
             <span className="current-temp-value">{temperature}</span>
             <span className="current-temp-deg">&deg;</span>
           </div>
-          <p className="current-condition">{current.condition.text}</p>
         </div>
 
-        <picture className="current-visual">
-          <source media="(prefers-reduced-motion: reduce)" srcSet={getWeatherIcon(current.condition.id, current.is_day)} />
-          <img src={iconUrl} alt="" width="160" height="160" />
-        </picture>
-      </div>
+        <div className="current-context">
+          <p className="current-condition">
+            <picture className="current-condition-icon">
+              <source media="(prefers-reduced-motion: reduce)" srcSet={getWeatherIcon(current.condition.id, current.is_day)} />
+              <img src={iconUrl} alt="" width="32" height="32" />
+            </picture>
+            <span>{current.condition.text}</span>
+          </p>
+          <dl className="current-stats" aria-label="Temperature comparisons">
+            {hi !== null && (
+              <div className="current-stat-high">
+                <dt aria-label="High"><ArrowUp aria-hidden="true" /></dt>
+                <dd>{hi}&deg;</dd>
+              </div>
+            )}
+            {lo !== null && (
+              <div className="current-stat-low">
+                <dt aria-label="Low"><ArrowDown aria-hidden="true" /></dt>
+                <dd>{lo}&deg;</dd>
+              </div>
+            )}
+            <div className="current-stat-feels">
+              <dt>Feels like</dt>
+              <dd>{feelsLike}&deg;</dd>
+            </div>
+          </dl>
+        </div>
 
-      <div>
-        <dl className="current-stats" aria-label="Temperature comparisons">
-          {hi !== null && (
-            <div className="current-stat-high">
-              <dt><ArrowUp aria-hidden="true" />High</dt>
-              <dd>{hi}&deg;</dd>
-            </div>
-          )}
-          {lo !== null && (
-            <div className="current-stat-low">
-              <dt><ArrowDown aria-hidden="true" />Low</dt>
-              <dd>{lo}&deg;</dd>
-            </div>
-          )}
-          <div>
-            <dt><Thermometer aria-hidden="true" />Feels like</dt>
-            <dd>{feelsLike}&deg;</dd>
-          </div>
-        </dl>
-        {children}
       </div>
 
       {freshness && <div className="current-freshness">{freshness}</div>}
+
+      {children}
     </div>
   );
 }

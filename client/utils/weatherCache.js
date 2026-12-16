@@ -1,6 +1,6 @@
 const CACHE_KEY = 'weatherCache';
 const ALIAS_KEY = 'weatherAlias';
-const CACHE_TTL = 15 * 60 * 1000; // 15 minutes
+export const CACHE_TTL = 15 * 60 * 1000; // 15 minutes
 
 // Stable identity for a place, derived from a weather response's `location`.
 // Two same-named cities (e.g. multiple "Gopalpur"s) differ by region/country,

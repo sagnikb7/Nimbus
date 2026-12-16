@@ -9,13 +9,13 @@ export default function WeatherDetails({ current, pages, aqi, tempUnit, moon, fo
   const tiles = {
     precip: { label: 'Precip', value: `${current.precip_mm} mm` },
     aqi: {
-      label: 'AQI',
-      value: aqi.numeric ?? aqi.level?.label,
+      label: aqi.numeric != null ? 'AQI' : 'EPA category',
+      value: aqi.numeric ?? aqi.epa,
       alert: getAQITileAlert(aqi.level, aqi.numeric, aqi.epa),
     },
     wind: { label: 'Wind', value: `${current.wind.speed_kph} km/h` },
     moon: {
-      label: `Moon · ${moon.phase}`,
+      label: 'Moon',
       value: (
         <span className="detail-pill-moon">
           <MoonPhaseIcon {...moon} className="detail-pill-icon" />
@@ -33,6 +33,9 @@ export default function WeatherDetails({ current, pages, aqi, tempUnit, moon, fo
         const suffix = unit === '%' ? '%' : unit ? ` ${unit}` : '';
         const tile = tiles[id] ?? { label: title, value: `${formatMetricNumber(current[id])}${suffix}` };
         const alert = tile.alert ?? alerts[id];
+        const valueText = id === 'moon' ? `${Math.round(moon.illumination)}%` : tile.value;
+        const status = id === 'aqi' ? aqi.level?.label : alert?.label;
+        const compact = typeof valueText === 'string' && valueText.length > 9;
         const cls = [
           'detail-pill detail-pill--interactive',
           alert ? 'detail-pill--alert' : '',
@@ -41,14 +44,14 @@ export default function WeatherDetails({ current, pages, aqi, tempUnit, moon, fo
         return (
           <button
             className={cls}
+            aria-label={[valueText, tile.label, status].filter(value => value != null).join(', ')}
             key={id}
             style={alert ? { '--alert-color': alert.color } : undefined}
             onClick={(event) => onOpenDetail(id, event)}
             type="button"
           >
-            <span className="detail-pill-value">{tile.value}</span>
+            <span className="detail-pill-value" data-compact={compact || undefined}>{tile.value}</span>
             <span className="detail-pill-label">{tile.label}</span>
-            {alert && alert.label !== tile.value && <span className="detail-pill-alert-note">{alert.label}</span>}
           </button>
         );
       })}

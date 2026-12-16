@@ -1,10 +1,11 @@
+import MetricDetailLayout from './MetricDetailLayout';
 import DetailReading from './DetailReading';
 import DetailHourlyChart from './DetailHourlyChart';
 import {
   DEW_POINT_BANDS, formatDewPoint, formatDewPointBand, getDewPointBand, getHourlyDewPoints,
 } from '../utils/comfortUtils';
 
-export default function DewPointDetail({ current, forecastDays, localtime, tempUnit }) {
+export default function DewPointDetail({ heading, headingId, current, forecastDays, localtime, tempUnit }) {
   const band = getDewPointBand(current.dewpoint.c);
   const dewPoint = formatDewPoint(current.dewpoint[tempUnit], tempUnit);
   const air = current.temp?.[tempUnit];
@@ -12,15 +13,17 @@ export default function DewPointDetail({ current, forecastDays, localtime, tempU
   const hours = getHourlyDewPoints(forecastDays, localtime, tempUnit);
 
   return (
-    <>
-      <DetailReading kind="dewpoint" label="Current dew point" value={dewPoint} status={band?.label}>
-        <dl className="dew-point-context">
-          {Number.isFinite(air) && <div><dt>Air temperature</dt><dd>{formatDewPoint(air, tempUnit)}</dd></div>}
-          {Number.isFinite(current.humidity) && <div><dt>Relative humidity</dt><dd>{current.humidity}%</dd></div>}
-          {Number.isFinite(gap) && gap >= 0 && <div><dt>Air temp − dew point</dt><dd>{formatDewPoint(gap, tempUnit)}</dd></div>}
-        </dl>
-      </DetailReading>
-
+    <MetricDetailLayout
+      overview={
+        <DetailReading heading={heading} headingId={headingId} kind="dewpoint" label="Current dew point" value={dewPoint} status={band?.label}>
+          <dl className="dew-point-context">
+            {Number.isFinite(air) && <div><dt>Air temperature</dt><dd>{formatDewPoint(air, tempUnit)}</dd></div>}
+            {Number.isFinite(current.humidity) && <div><dt>Relative humidity</dt><dd>{current.humidity}%</dd></div>}
+            {Number.isFinite(gap) && gap >= 0 && <div><dt>Air temp − dew point</dt><dd>{formatDewPoint(gap, tempUnit)}</dd></div>}
+          </dl>
+        </DetailReading>
+      }
+    >
       <section className="detail-card dew-point-card" aria-labelledby="dew-point-reading-guide">
         <h3 id="dew-point-reading-guide">How to read it</h3>
         <p>Dew point is the temperature the air would have to cool to for water vapor to start condensing.</p>
@@ -55,6 +58,6 @@ export default function DewPointDetail({ current, forecastDays, localtime, tempU
         </ul>
       </section>
 
-    </>
+    </MetricDetailLayout>
   );
 }

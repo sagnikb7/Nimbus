@@ -16,7 +16,12 @@ export default function OutdoorWindow({ weather, now }) {
     <section className="outdoor-window" aria-labelledby="outdoor-window-title">
       <header className="outdoor-window-header">
         <h3 id="outdoor-window-title">Best time to go out</h3>
-        <div className="outdoor-activities" role="group" aria-label="Activity">
+        <div
+          className="outdoor-activities"
+          role="group"
+          aria-label="Activity"
+          style={{ '--activity-index': Object.keys(OUTDOOR_ACTIVITIES).indexOf(selected) }}
+        >
           {Object.entries(OUTDOOR_ACTIVITIES).map(([id, activity]) => {
             const Icon = activityIcons[id];
             return (
