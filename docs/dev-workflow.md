@@ -144,6 +144,9 @@ the row wrap at narrow widths or with long place names.
   Share preview. Keep one modal layer open at a time. When closing a
   drawer or panel, restore focus to the opener and keep the dashboard at its
   previous scroll position.
+- Detail, Settings, and Share dialog headers slide upward with their content
+  using the same eased scroll response as the dashboard header. Keep the
+  content scrolling beneath the header and honor reduced motion.
 
 ### Detail typography and spacing
 

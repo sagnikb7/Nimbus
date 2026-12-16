@@ -21,6 +21,24 @@ For implementation context, use the [docs index](README.md).
 
 ## Shipped in December 2026
 
+- Moved the weather icon and condition into a full-width row beneath the
+  temperature and comparisons.
+
+- Kept the dashboard and drawer labels in sync when a provider returns a
+  neighborhood name for an existing saved city.
+
+- Matched the shared Details, Settings, and Share dialog toolbar to the
+  dashboard's eased scroll-linked hide behavior, with content passing beneath
+  it and reduced-motion support.
+- Softened Light theme card edges and strengthened the Current weather hero's
+  weather wash and cool counter-tint so the pale surface keeps visible color.
+- Kept long region names from pushing the Current weather date and local time
+  onto a second line on phones by showing the country alone for long labels.
+  Constrained the narrow hero grid and disabled outer horizontal scrolling so
+  the dashboard stays aligned and its weather context remains visible.
+- Set new client defaults to Dark appearance and WeatherAPI, retaining saved
+  choices and the Open-Meteo fallback when WeatherAPI is unavailable.
+
 - Refreshed the v1.8.0 README mobile gallery and desktop dashboard/Moon captures,
   with a repeatable `pnpm screenshots:readme` workflow using actual app rendering.
 

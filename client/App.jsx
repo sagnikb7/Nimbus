@@ -142,11 +142,10 @@ export default function App() {
     return localStorage.getItem('tempUnit') || 'c';
   });
 
-  // Weather data provider — a client setting (default open-meteo), sent to the
-  // backend per request. A settings selector to change it lands later; for now
-  // it's driven by localStorage and self-heals against /api/providers below.
+  // Weather data provider — defaults to WeatherAPI and can be changed in
+  // Settings. Keep the chosen provider with each request and cached result.
   const [weatherProvider, setWeatherProvider] = useState(() => {
-    return localStorage.getItem('weatherProvider') || 'open-meteo';
+    return localStorage.getItem('weatherProvider') || 'weatherapi';
   });
   refreshSelectionRef.current = { key: getLocationKey(activeWeather?.location), provider: weatherProvider };
 
@@ -155,7 +154,7 @@ export default function App() {
 
   // Theme preference (light | dark | system) vs the resolved value applied to
   // <html data-theme>. "system" follows the OS and updates live.
-  const [themePref, setThemePref] = useState(() => localStorage.getItem('theme') || 'system');
+  const [themePref, setThemePref] = useState(() => localStorage.getItem('theme') || 'dark');
   const [systemTheme, setSystemTheme] = useState(() =>
     window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   );
@@ -192,8 +191,8 @@ export default function App() {
   }, [weatherProvider]);
 
   // Provider capability list (for the Settings selector) + self-heal: if the
-  // stored provider isn't available (e.g. its key was removed), fall back to the
-  // keyless default so requests don't 400.
+  // stored provider isn't available (e.g. its key was removed), fall back to
+  // Open-Meteo so requests don't 400.
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -273,16 +272,16 @@ export default function App() {
         const key = setCache(data, c.query);
         newWeather[key] = data;
 
-        // Legacy entry (or one whose key drifted): record its resolved identity
+        // Resolve the cache key without replacing the saved place label.
         if (c.key !== key) {
           resolved.set(c, {
-            ...c,
-            key,
             name: data.location.name,
             region: data.location.region,
             country: data.location.country,
             lat: data.location.lat,
             lon: data.location.lon,
+            ...c,
+            key,
           });
         }
       });
@@ -301,7 +300,7 @@ export default function App() {
         if (sharedQuery) return prev;
         if (!prev) {
           const first = savedCities[0];
-          const firstKey = first.key || resolved.get(first)?.key;
+          const firstKey = resolved.get(first)?.key || first.key;
           return (firstKey && newWeather[firstKey]) || null;
         }
         const k = getLocationKey(prev.location);
@@ -310,7 +309,7 @@ export default function App() {
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function handleSearch(query, { save = true, provider = weatherProvider, signal } = {}) {
+  async function handleSearch(query, { save = true, provider = weatherProvider, signal, savedCity } = {}) {
     setError('');
 
     // Always update the weather cache and add the city to the saved list.
@@ -319,6 +318,9 @@ export default function App() {
       if (!save) return;
       setSavedWeather((prev) => ({ ...prev, [key]: data }));
       setSavedCities((prev) => {
+        if (savedCity) {
+          return prev.map((c) => (c === savedCity && c.key !== key ? { ...c, key } : c));
+        }
         if (prev.some((c) => c.key === key)) return prev;
         const loc = data.location;
         const entry = {
@@ -422,7 +424,7 @@ export default function App() {
       setActiveWeather(data);
       setError('');
     } else {
-      handleSearch(city.query);
+      handleSearch(city.query, { savedCity: city });
     }
   }
 
@@ -600,6 +602,7 @@ export default function App() {
 
   const displayTemperature = useAnimatedTemperature(activeWeather?.current.temp[tempUnit], tempUnit);
   const activeKey = activeWeather ? getLocationKey(activeWeather.location) : null;
+  const activeSavedCity = activeKey ? savedCities.find((city) => city.key === activeKey) : null;
   useEffect(() => {
     const request = refreshRequestRef.current;
     if (request && (request.key !== activeKey || request.provider !== weatherProvider)) request.controller.abort();
@@ -677,6 +680,7 @@ export default function App() {
                 <CurrentWeather
                   displayTemperature={displayTemperature}
                   data={activeWeather}
+                  savedCity={activeSavedCity}
                   tempUnit={tempUnit}
                   locationAction={savedCitiesButton}
                   refreshing={refreshing || loading || providerSwitching}

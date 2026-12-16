@@ -181,8 +181,8 @@
    =========================== */
 
 [data-theme="light"] {
-  --card-edge:       #d6dce7;
-  --card-edge-strong:#bfc9d9;
+  --card-edge:       #e3e7ef;
+  --card-edge-strong:#d3dae6;
   --card-fill:       #f8faff;
   --card-primary:    #fcfdff;
   --tile-fill:       #f7f9fd;
@@ -232,13 +232,11 @@
 
   --card-shadow:     0 4px 24px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
 
-  /* Lift pale Meteocons off the near-white cards: a tight edge shadow + soft
-     ambient shadow define the silhouette, brightness keeps whites from washing
-     out, saturate enriches the blues. Cool indigo/slate shadow is mood-agnostic. */
+  /* Keep pale Meteocons distinct on near-white cards with one quiet edge;
+     avoid a broad glow that makes the icons look like stickers. */
   --wx-icon-filter:
     saturate(1.18) brightness(0.96)
-    drop-shadow(0 1px 1px rgba(30, 27, 75, 0.30))
-    drop-shadow(0 2px 6px rgba(30, 27, 75, 0.14));
+    drop-shadow(0 1px 1px rgba(30, 27, 75, 0.18));
 
   /* Darker indigo→violet for contrast on the light surface. */
   --brand-wordmark: linear-gradient(120deg, #4f46b5 0%, #7e22ce 100%);
@@ -363,11 +361,13 @@ body::before {
   position: relative;
   grid-row: 1;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .main {
   --dashboard-top-space: 0.375rem;
   --dashboard-bottom-space: max(var(--layout-gap), env(safe-area-inset-bottom, 0px));
+  min-width: 0;
   padding: var(--dashboard-top-space) var(--page-right) var(--dashboard-bottom-space) var(--page-left);
 }
 
@@ -1522,6 +1522,7 @@ body::before {
 
 .weather-content {
   display: grid;
+  min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--layout-gap);
   animation: surface-enter var(--motion-panel) var(--motion-out);
@@ -1537,6 +1538,7 @@ body::before {
 .weather-summary > .current-weather {
   flex: 1 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   row-gap: 0.75rem;
 }
@@ -1611,12 +1613,15 @@ body::before {
 .current-weather {
   --hero-wash: color-mix(in srgb, var(--accent) 24%, transparent);
   --hero-cool-wash: color-mix(in srgb, var(--detail-water) 10%, transparent);
+  --hero-wash-position: -15% 12%;
+  --hero-cool-position: 110% 50%;
   --hero-surface:
-    radial-gradient(100% 70% at -15% 12%, var(--hero-wash), transparent 70%),
-    radial-gradient(75% 55% at 110% 50%, var(--hero-cool-wash), transparent 75%),
+    radial-gradient(100% 70% at var(--hero-wash-position), var(--hero-wash), transparent 70%),
+    radial-gradient(75% 55% at var(--hero-cool-position), var(--hero-cool-wash), transparent 75%),
     var(--card-primary);
   --hero-halo: color-mix(in srgb, var(--accent-glow) 55%, transparent);
   position: relative;
+  min-width: 0;
   background: var(--hero-surface);
   border: 1px solid color-mix(in srgb, var(--accent) 14%, var(--card-primary));
   border-radius: clamp(1.75rem, 4vw, 2.125rem);
@@ -1634,9 +1639,11 @@ body::before {
 }
 
 [data-theme="light"] .current-weather {
-  --hero-wash: color-mix(in srgb, var(--accent) 13%, transparent);
-  --hero-cool-wash: color-mix(in srgb, var(--detail-water) 7%, transparent);
-  --hero-halo: color-mix(in srgb, var(--accent-glow) 30%, transparent);
+  --hero-wash: color-mix(in srgb, var(--accent) 65%, transparent);
+  --hero-cool-wash: color-mix(in srgb, var(--detail-water) 40%, transparent);
+  --hero-wash-position: 0% 0%;
+  --hero-cool-position: 100% 40%;
+  --hero-halo: color-mix(in srgb, var(--accent-glow) 55%, transparent);
 }
 
 @media (forced-colors: active) {
@@ -1657,14 +1664,19 @@ body::before {
 
 .current-location-details {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 0.375rem 0.75rem;
   margin-top: 0.375rem;
+  min-width: 0;
 }
 
 .current-region {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--type-s);
   font-weight: 400;
   color: var(--text-2);
@@ -1675,7 +1687,8 @@ body::before {
 /* Date + live local time on one compact meta line */
 .current-meta {
   display: flex;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.375rem 0.5rem;
@@ -1718,20 +1731,37 @@ body::before {
   opacity: 0.85;
 }
 
-/* Dominant temperature with condition and comparisons beside it. */
+@media (max-width: 22.5rem) {
+  .current-location-details,
+  .current-meta,
+  .current-clock {
+    column-gap: 0.375rem;
+  }
+
+  .current-clock-local {
+    display: none;
+  }
+}
+
+/* Temperature and comparisons sit above a full-width condition row. */
 .current-main {
   margin-block: 0.25rem;
   min-block-size: clamp(9rem, 23vh, 14rem);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(6.75rem, 1fr);
-  grid-template-areas: "reading context";
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas: "reading context"
+                       "condition condition";
   column-gap: clamp(0.5rem, 2vw, 1.5rem);
+  row-gap: 0.75rem;
+  align-content: center;
   align-items: center;
+  min-width: 0;
 }
 
 .current-reading {
   grid-area: reading;
   container-type: inline-size;
+  min-width: 0;
 }
 
 .current-temp {
@@ -1798,13 +1828,12 @@ body::before {
 }
 
 .current-condition {
+  grid-area: condition;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 0 1.25rem auto;
-  padding: 0;
+  min-width: 0;
+  margin: 0;
   color: var(--text-1);
   font-family: var(--font-display);
   font-size: var(--type-lg);
@@ -2826,6 +2855,15 @@ body::before {
     padding: 1.5rem 1.25rem 1.5rem;
   }
 
+  .current-main {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 0.5rem;
+  }
+
+  .current-context {
+    padding-inline-start: 0.25rem;
+  }
+
   .current-city {
     font-size: var(--type-2xl);
   }
@@ -2986,10 +3024,14 @@ body::before {
 
 .detail-dialog[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  --detail-dialog-header-height: 4rem;
 }
 
 .detail-dialog > header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2999,6 +3041,8 @@ body::before {
   max-width: 80rem;
   width: 100%;
   margin-inline: auto;
+  min-height: var(--detail-dialog-header-height);
+  transform: translateY(var(--dialog-header-offset, 0%));
 }
 
 .detail-dialog-heading {
@@ -3022,8 +3066,18 @@ body::before {
 }
 
 .detail-scroll {
+  grid-row: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-top: var(--detail-dialog-header-height);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-dialog > header {
+    transform: none;
+    transition: none;
+  }
 }
 
 .detail-scroll:focus-visible {

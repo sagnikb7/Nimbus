@@ -20,17 +20,19 @@ intentional exceptions to the card system. Implemented tokens live in
 
 ## Dashboard composition
 
-- The main temperature is the focal point. Use two columns: temperature left;
-  condition and comparisons right, sharing a right edge. Show the weather icon
-  beside plain condition text, with no pill fill or border that implies a button.
-  Use an 18px Sora 500 condition, 32px icon, and 20px gap before comparisons;
-  long conditions wrap naturally rather than shrinking the entire group.
+- The main temperature is the focal point, with temperature on the left and
+  comparisons on the right. Put the 32px weather icon and the plain 18px Sora 500
+  condition text together in a full-width row below both columns. Long
+  conditions can wrap across that row.
 - Group high and low on one compact row using warm up and cool down arrows.
   Preserve accessible names for both. Keep the visible “Feels like” label below.
   Humidity and wind belong in their dashboard tiles, without duplicate hero rows.
 - Keep Saved cities beside the city name. Keep its compact label/icon treatment
   and at least 44px touch height. Place the region left and abbreviated date/time
-  right below the city; wrap naturally when space is limited.
+  right below the city. Show the country alone when the combined label exceeds
+  28 characters, using “United Kingdom” for its long official name. Keep the
+  full location as the label’s title and allow the visible label to truncate
+  if needed so the date and time stay on the same row.
 - Put freshness/provider above the outdoor section’s divider. Phones hide the
   refresh control; larger viewports show a right-aligned 44px icon-only button
   immediately before Saved cities in the city-heading row. Automatic refresh follows the [cache policy](weatherapi.md#freshness-and-refresh). Use a compact
@@ -57,8 +59,9 @@ intentional exceptions to the card system. Implemented tokens live in
   spans the width and ends flat at the page bottom, including safe-area padding.
   Retain the framed hero and forecast cards on larger viewports.
 - The hero has a static weather-derived wash near the upper left and a faint
-  cool counter-tint to the right, fading toward its base. Light mode uses lower
-  strengths. Keep the border uniform where present; avoid a prominent corner line.
+  cool counter-tint to the right, fading toward its base. Keep the wash visible
+  in Light mode against its pale surface. Keep the border uniform where present;
+  avoid a prominent corner line. Light mode uses soft card edges with low contrast.
   Daylight and the other dashboard cards keep their existing neutral surfaces;
   do not reintroduce the Daylight glow.
 - Settings avoids redundant external Display/Install/About headings; keep the

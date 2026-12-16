@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { ArrowDown, ArrowUp, RefreshCw } from 'lucide-react';
 import { getWeatherIcon } from '../utils/weatherIcon';
 
+const MAX_REGION_LABEL_LENGTH = 28;
+
 // Live clock in the city's own timezone, so users can relate the sunrise/sunset
 // bar to "now" regardless of their own location. Ticks every 30s.
 function useCityClock(tzId, fallbackLocaltime) {
@@ -30,13 +32,21 @@ function useCityClock(tzId, fallbackLocaltime) {
   return time;
 }
 
-export default function CurrentWeather({ data, tempUnit, displayTemperature, freshness, locationAction, refreshing, onRefresh, children }) {
+export default function CurrentWeather({ data, savedCity, tempUnit, displayTemperature, freshness, locationAction, refreshing, onRefresh, children }) {
   const { location, current } = data;
 
   const date = new Date(location.localtime);
   const weekday = date.toLocaleDateString('en-US', { weekday: 'short' });
   const monthDay = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const formatted = `${weekday} · ${monthDay}`;
+  const place = savedCity ?? location;
+  const regionName = [place.region, place.country].filter(Boolean).join(', ');
+  const countryLabel = place.country === 'United Kingdom of Great Britain and Northern Ireland'
+    ? 'United Kingdom'
+    : place.country;
+  const regionLabel = regionName.length > MAX_REGION_LABEL_LENGTH && countryLabel
+    ? countryLabel
+    : regionName;
 
   const iconUrl = getWeatherIcon(current.condition.id, current.is_day, { animated: true });
 
@@ -55,7 +65,7 @@ export default function CurrentWeather({ data, tempUnit, displayTemperature, fre
     <div className="current-weather">
       <div className="current-location">
         <div className="current-location-heading">
-          <h2 className="current-city">{location.name}</h2>
+          <h2 className="current-city">{place.name}</h2>
           <div className="current-location-actions">
             <button
               type="button"
@@ -71,8 +81,8 @@ export default function CurrentWeather({ data, tempUnit, displayTemperature, fre
           </div>
         </div>
         <div className="current-location-details">
-          <p className="current-region">
-            {[location.region, location.country].filter(Boolean).join(', ')}
+          <p className="current-region" title={regionName}>
+            {regionLabel}
           </p>
           <p className="current-meta">
             <span className="current-date">{formatted}</span>
@@ -82,7 +92,7 @@ export default function CurrentWeather({ data, tempUnit, displayTemperature, fre
                   <circle cx="12" cy="12" r="9" />
                   <polyline points="12 7 12 12 15.5 14" />
                 </svg>
-                {localTime} local
+                <span>{localTime}<span className="current-clock-local"> local</span></span>
               </span>
             )}
           </p>
@@ -103,13 +113,6 @@ export default function CurrentWeather({ data, tempUnit, displayTemperature, fre
         </div>
 
         <div className="current-context">
-          <p className="current-condition">
-            <picture className="current-condition-icon">
-              <source media="(prefers-reduced-motion: reduce)" srcSet={getWeatherIcon(current.condition.id, current.is_day)} />
-              <img src={iconUrl} alt="" width="32" height="32" />
-            </picture>
-            <span>{current.condition.text}</span>
-          </p>
           <dl className="current-stats" aria-label="Temperature comparisons">
             {hi !== null && (
               <div className="current-stat-high">
@@ -130,6 +133,13 @@ export default function CurrentWeather({ data, tempUnit, displayTemperature, fre
           </dl>
         </div>
 
+        <p className="current-condition">
+          <picture className="current-condition-icon">
+            <source media="(prefers-reduced-motion: reduce)" srcSet={getWeatherIcon(current.condition.id, current.is_day)} />
+            <img src={iconUrl} alt="" width="32" height="32" />
+          </picture>
+          <span>{current.condition.text}</span>
+        </p>
       </div>
 
       {freshness && <div className="current-freshness">{freshness}</div>}

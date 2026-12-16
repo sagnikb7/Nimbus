@@ -2,6 +2,13 @@
 
 Nimbus selects a provider in Settings and sends it with weather requests. The
 server normalizes the response using the [adapter contract](../server/adapters/README.md).
+New client installs default to Dark appearance and WeatherAPI. Saved choices
+take precedence; if WeatherAPI is unavailable, the client falls back to
+Open-Meteo.
+
+Providers can return different place names for the same coordinates. The
+dashboard uses the saved city’s label when it displays that city. The provider
+response still supplies the weather, location key, and source attribution.
 
 | Capability | Open-Meteo | WeatherAPI.com |
 | --- | --- | --- |

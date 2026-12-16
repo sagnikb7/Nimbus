@@ -27,6 +27,30 @@ const daily = [{
   })),
 }];
 
+async function serveBuild(app, t) {
+  app.use(express.static(path.resolve(__dirname, '../dist')));
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await once(server, 'listening');
+  return `http://127.0.0.1:${server.address().port}`;
+}
+
+async function assertConditionRow(card) {
+  const layout = await card.locator('.current-main').evaluate(main => {
+    const bounds = main.getBoundingClientRect();
+    const reading = main.querySelector('.current-reading').getBoundingClientRect();
+    const comparisons = main.querySelector('.current-context').getBoundingClientRect();
+    const condition = main.querySelector('.current-condition');
+    const row = condition.getBoundingClientRect();
+    return {
+      spansBothColumns: Math.abs(row.left - bounds.left) <= 1 && Math.abs(row.right - bounds.right) <= 1,
+      belowReadings: row.top >= Math.max(reading.bottom, comparisons.bottom),
+      fits: condition.scrollWidth <= condition.clientWidth,
+    };
+  });
+  assert.deepEqual(layout, { spansBothColumns: true, belowReadings: true, fits: true });
+}
+
 test('production dashboard, detail dialog, and installed theme metadata', { timeout: 30000 }, async (t) => {
   const app = express();
   app.get('/api/providers', (req, res) => res.json([{ id: provider, label: 'Open-Meteo', available: true }]));
@@ -38,11 +62,7 @@ test('production dashboard, detail dialog, and installed theme metadata', { time
     if (weatherFailure) return res.status(429).set('Retry-After', '120').json({ error: 'Please retry later.' });
     res.json({ provider, location, current: servedCurrent, daily, alerts: [] });
   });
-  app.use(express.static(path.resolve(__dirname, '../dist')));
-  const server = app.listen(0, '127.0.0.1');
-  t.after(() => server.close());
-  await once(server, 'listening');
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  const origin = await serveBuild(app, t);
 
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -125,10 +145,7 @@ test('production dashboard, detail dialog, and installed theme metadata', { time
     );
     assert.deepEqual(cells.map(({ label }) => label), ['High', 'Low', 'Feels like']);
     assert.equal(cells[0].y, cells[1].y, 'High and Low stay on one row');
-    const pill = await currentCard.locator('.current-condition').boundingBox();
-    const comparisons = await currentCard.locator('.current-stats').boundingBox();
-    assert(Math.abs((pill.x + pill.width) - (comparisons.x + comparisons.width)) <= 1, 'Condition and comparisons share a right edge');
-    assert(pill.y + pill.height <= comparisons.y, 'Comparisons sit below the condition');
+    await assertConditionRow(currentCard);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal overflow');
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -137,15 +154,14 @@ test('production dashboard, detail dialog, and installed theme metadata', { time
   assert(freshness.y + freshness.height < outdoor.y, 'Freshness appears above the outdoor divider');
   await currentCard.locator('.current-condition').getByText('Clear', { exact: true }).waitFor();
   await currentCard.locator('.current-condition img').waitFor();
-  assert.equal(await currentCard.locator('.current-condition img').getAttribute('alt'), '', 'Pill icon is decorative beside the condition text');
+  assert.equal(await currentCard.locator('.current-condition img').getAttribute('alt'), '', 'Weather icon is decorative beside the condition text');
 
   const conditionStyle = await currentCard.locator('.current-condition').evaluate(element => ({
     size: getComputedStyle(element).fontSize,
     background: getComputedStyle(element).backgroundColor,
-    gap: getComputedStyle(element).marginBottom,
     icon: element.querySelector('img').getBoundingClientRect().width,
   }));
-  assert.deepEqual(conditionStyle, { size: '18px', background: 'rgba(0, 0, 0, 0)', gap: '20px', icon: 32 }, 'Condition has a clear plain-text hierarchy above comparisons');
+  assert.deepEqual(conditionStyle, { size: '18px', background: 'rgba(0, 0, 0, 0)', icon: 32 }, 'Condition uses plain text beside a 32px icon');
 
   const passiveHour = page.locator('.hourly-col').nth(1);
   const restingHourFill = await passiveHour.evaluate(element => getComputedStyle(element).backgroundColor);
@@ -396,18 +412,95 @@ test('production dashboard, detail dialog, and installed theme metadata', { time
     await currentCard.locator('.current-condition').getByText(text, { exact: true }).waitFor();
     for (const width of [320, 437]) {
       await page.setViewportSize({ width, height: 844 });
-      const fits = await currentCard.locator('.current-context').evaluate(context => {
-        const bounds = context.getBoundingClientRect();
-        const condition = context.querySelector('.current-condition').getBoundingClientRect();
-        const comparisons = context.querySelector('.current-stats').getBoundingClientRect();
-        return condition.left >= bounds.left && condition.right <= bounds.right + 1
-          && condition.bottom + 19 <= comparisons.top;
-      });
-      assert(fits, 'Long condition copy wraps above comparisons without overflow');
+      await assertConditionRow(currentCard);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
   }
 
 
 
+});
+
+test('saved city label stays stable and long dashboard labels fit on phones', { timeout: 15000 }, async (t) => {
+  const app = express();
+  app.get('/api/providers', (req, res) => res.json([
+    { id: provider, label: 'Open-Meteo', available: true },
+    { id: 'weatherapi', label: 'WeatherAPI.com', available: true },
+  ]));
+  app.get('/api/weather', (req, res) => {
+    const switched = req.query.provider === 'weatherapi';
+    const place = req.query.city === 'London'
+      ? { ...location, name: 'London', region: 'England', country: 'United Kingdom of Great Britain and Northern Ireland' }
+      : { ...location, name: switched ? 'Khidirpur' : location.name };
+    res.json({
+      provider: switched ? 'weatherapi' : provider,
+      location: place,
+      current: req.query.city === 'London'
+        ? { ...current, condition: { id: 1009, text: 'Overcast' } }
+        : current,
+      daily, alerts: [],
+    });
+  });
+  const origin = await serveBuild(app, t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  await page.clock.setFixedTime(new Date('2026-12-15T18:49:00Z'));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('weatherProvider')) localStorage.setItem('weatherProvider', 'open-meteo');
+  });
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.route('https://geocoding-api.open-meteo.com/**', (route) => route.abort());
+  await page.goto(origin);
+  const search = page.getByRole('combobox', { name: 'Search for a city' });
+  await search.fill('Kolkata');
+  await search.press('Enter');
+  const currentCard = page.locator('.current-weather');
+  await currentCard.getByRole('heading', { name: 'Kolkata', exact: true }).waitFor();
+
+  await page.getByRole('button', { name: 'More actions', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const weatherApi = page.getByRole('button', { name: 'WeatherAPI.com', exact: true });
+  await weatherApi.click();
+  await page.waitForFunction(() => {
+    const cities = JSON.parse(localStorage.getItem('savedCities'));
+    return cities[0]?.key.startsWith('khidirpur|');
+  });
+  await page.getByRole('button', { name: 'Close settings', exact: true }).click();
+  await currentCard.getByText(/Updated.*WeatherAPI\.com/).waitFor();
+  await currentCard.getByRole('heading', { name: 'Kolkata', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Saved cities', exact: true }).click();
+  await page.getByRole('button', { name: /^Kolkata\b/ }).click();
+  await currentCard.getByRole('heading', { name: 'Kolkata', exact: true }).waitFor();
+
+  await page.goto(origin);
+  await currentCard.getByText(/Updated.*WeatherAPI\.com/).waitFor();
+  await currentCard.getByRole('heading', { name: 'Kolkata', exact: true }).waitFor();
+  await currentCard.getByText('West Bengal, India', { exact: true }).waitFor();
+
+  await search.fill('London');
+  await search.press('Enter');
+  await currentCard.getByRole('heading', { name: 'London', exact: true }).waitFor();
+  await currentCard.getByText('United Kingdom', { exact: true }).waitFor();
+  await currentCard.locator('.current-condition').getByText('Overcast', { exact: true }).waitFor();
+  await page.setViewportSize({ width: 412, height: 915 });
+  await assertConditionRow(currentCard);
+  for (const width of [320, 437]) {
+    await page.setViewportSize({ width, height: 852 });
+    await assertConditionRow(currentCard);
+    const layout = await currentCard.locator('.current-location-details').evaluate(row => {
+      const region = row.querySelector('.current-region');
+      const meta = row.querySelector('.current-meta').getBoundingClientRect();
+      const scroll = row.closest('.dashboard-scroll');
+      return {
+        fits: region.scrollWidth === region.clientWidth && meta.right <= row.getBoundingClientRect().right + 1,
+        sameRow: Math.abs(region.getBoundingClientRect().top - meta.top) < 5,
+        overflow: scroll.scrollWidth - scroll.clientWidth,
+      };
+    });
+    assert.deepEqual(layout, { fits: true, sameRow: true, overflow: 0 }, `London at ${width}px`);
+  }
 });
