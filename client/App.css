@@ -1897,7 +1897,7 @@ body::before {
   line-height: 1.4;
 }
 
-.current-freshness { margin: 0; }
+.current-freshness { margin: 0.75rem 0 0; }
 
 .current-refresh {
   display: inline-flex;
@@ -1941,7 +1941,7 @@ body::before {
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--text-3);
+  color: color-mix(in srgb, var(--text-3) 85%, transparent);
   margin: 0;
 }
 
