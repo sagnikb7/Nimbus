@@ -55,8 +55,18 @@ async function assertTemperatureComparisons(card) {
   const temperature = await card.locator('.current-temp').boundingBox();
   const context = await card.locator('.current-context').boundingBox();
   assert(temperature.x + temperature.width <= context.x + 1, 'Temperature precedes supporting readings');
-  assert(Math.abs(temperature.y + temperature.height - context.y - context.height) <= 1,
-    'Temperature and comparisons share a bottom edge');
+  const baselineGap = await card.locator('.current-main').evaluate(main => {
+    function baseline(selector) {
+      const marker = document.createElement('span');
+      marker.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      main.querySelector(selector).append(marker);
+      const y = marker.getBoundingClientRect().top;
+      marker.remove();
+      return y;
+    }
+    return Math.abs(baseline('.current-temp-value') - baseline('.current-stat-feels dd'));
+  });
+  assert(baselineGap <= 1, `Temperature and Feels like share a text baseline (gap: ${baselineGap}px)`);
 
   const cells = await card.locator('.current-stats > div').evaluateAll(elements =>
     elements.map(element => ({

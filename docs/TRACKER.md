@@ -23,7 +23,7 @@ For implementation context, use the [docs index](README.md).
 
 - Moved the weather icon and condition into a full-width row beneath the
   temperature and comparisons. Kept “Feels like” below High and Low and
-  aligned the group to the bottom of the main temperature.
+  aligned “Feels like” with the main temperature’s text baseline.
 
 - Kept the dashboard and drawer labels in sync when a provider returns a
   neighborhood name for an existing saved city.

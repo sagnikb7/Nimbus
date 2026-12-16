@@ -1754,7 +1754,7 @@ body::before {
   column-gap: clamp(0.5rem, 2vw, 1.5rem);
   row-gap: 0.75rem;
   align-content: center;
-  align-items: end;
+  align-items: last baseline;
   min-width: 0;
 }
 
@@ -1768,8 +1768,9 @@ body::before {
   /* Align the visible Sora glyph edge with the other hero readings. */
   --temp-optical-inset: 0.043em;
   font-variant-numeric: tabular-nums;
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: max-content max-content;
+  align-items: start;
   font-family: var(--font-display);
   font-weight: 300;
   font-size: clamp(4.5rem, 23vw, 9rem);
@@ -1789,6 +1790,7 @@ body::before {
 
 /* The number carries the gradient text-fill */
 .current-temp-value {
+  align-self: last baseline;
   margin-inline-start: calc(-1 * var(--temp-optical-inset));
   line-height: 0.9;
   padding-top: 0.05em;
@@ -1860,6 +1862,8 @@ body::before {
 
 .current-stats .current-stat-feels {
   flex-basis: 100%;
+  align-self: last baseline;
+  align-items: last baseline;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 0.25rem 0.375rem;
