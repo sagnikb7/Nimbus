@@ -508,7 +508,7 @@ test('saved city label stays stable and long dashboard labels fit on phones', { 
   await assertTemperatureComparisons(currentCard);
   await page.setViewportSize({ width: 412, height: 915 });
   await assertConditionRow(currentCard);
-  for (const width of [320, 437]) {
+  for (const width of [320, 437, 521]) {
     await page.setViewportSize({ width, height: 852 });
     await assertConditionRow(currentCard);
     const layout = await currentCard.locator('.current-location-details').evaluate(row => {

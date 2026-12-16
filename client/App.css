@@ -2925,6 +2925,11 @@ body::before {
 @media (max-width: 36rem) {
   .current-refresh { display: none; }
 
+  .current-condition {
+    /* Match the visible edge of the large digits, including their side bearing. */
+    padding-inline-start: clamp(0.375rem, 2.5vw, 0.875rem);
+  }
+
   /* A moving blur over the extended hero produces bands in Chromium. */
   .header {
     backdrop-filter: none;

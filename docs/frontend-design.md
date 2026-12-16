@@ -22,8 +22,9 @@ intentional exceptions to the card system. Implemented tokens live in
 
 - The main temperature is the focal point, with temperature on the left and
   comparisons on the right. Put the 32px weather icon and the plain 18px Sora 500
-  condition text together in a full-width row below both columns. Long
-  conditions can wrap across that row.
+  condition text together in a full-width row below both columns. On phones,
+  inset the row slightly to follow the visible edge of the temperature digits.
+  Long conditions can wrap across that row.
 - Group high and low on one compact row using warm up and cool down arrows.
   Preserve accessible names for both. Put “Feels like” below them and align
   its text baseline with the main temperature digits.
