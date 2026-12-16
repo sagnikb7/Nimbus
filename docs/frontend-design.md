@@ -39,6 +39,7 @@ intentional exceptions to the card system. Implemented tokens live in
   refresh control; larger viewports show a right-aligned 44px icon-only button
   immediately before Saved cities in the city-heading row. Automatic refresh follows the [cache policy](weatherapi.md#freshness-and-refresh). Use a compact
   capsule activity selector with one sliding selection and 44px touch targets.
+  Use the same type size for the recommended time range and daylight times.
 - Use an umbrella for rain-probability chips in the daily forecast; keep
   droplets for moisture readings such as humidity and dew point.
 - Every metric tile has exactly two unwrapped text rows: value, then metric

@@ -21,6 +21,8 @@ For implementation context, use the [docs index](README.md).
 
 ## Shipped in December 2026
 
+- Matched the outdoor recommendation time range to the daylight time size.
+
 - Moved the weather icon and condition into a full-width row beneath the
   temperature and comparisons. Kept “Feels like” below High and Low and
   aligned “Feels like” with the main temperature’s text baseline. Adjusted the

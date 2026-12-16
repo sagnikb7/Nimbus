@@ -5019,7 +5019,7 @@ button.detail-pill {
 }
 
 .outdoor-window-time {
-  font-size: var(--type-2xl);
+  font-size: var(--type-m);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
@@ -5053,10 +5053,6 @@ button.detail-pill {
 }
 
 @media (max-width: 32rem) {
-  .outdoor-window-time {
-    font-size: var(--type-lg);
-  }
-
   .outdoor-window-conditions {
     font-size: var(--type-s);
   }
