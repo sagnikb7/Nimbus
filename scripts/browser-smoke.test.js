@@ -51,6 +51,24 @@ async function assertConditionRow(card) {
   assert.deepEqual(layout, { spansBothColumns: true, belowReadings: true, fits: true });
 }
 
+async function assertTemperatureComparisons(card) {
+  const temperature = await card.locator('.current-temp').boundingBox();
+  const context = await card.locator('.current-context').boundingBox();
+  assert(temperature.x + temperature.width <= context.x + 1, 'Temperature precedes supporting readings');
+  assert(Math.abs(temperature.y + temperature.height - context.y - context.height) <= 1,
+    'Temperature and comparisons share a bottom edge');
+
+  const cells = await card.locator('.current-stats > div').evaluateAll(elements =>
+    elements.map(element => ({
+      y: element.getBoundingClientRect().y,
+      label: element.querySelector('dt').getAttribute('aria-label') || element.querySelector('dt').textContent,
+    }))
+  );
+  assert.deepEqual(cells.map(({ label }) => label), ['High', 'Low', 'Feels like']);
+  assert.equal(cells[0].y, cells[1].y, 'High and Low stay on one row');
+  assert(cells[1].y < cells[2].y, 'Feels like sits below High and Low');
+}
+
 test('production dashboard, detail dialog, and installed theme metadata', { timeout: 30000 }, async (t) => {
   const app = express();
   app.get('/api/providers', (req, res) => res.json([{ id: provider, label: 'Open-Meteo', available: true }]));
@@ -134,17 +152,7 @@ test('production dashboard, detail dialog, and installed theme metadata', { time
     } else {
       assert.notEqual(hero.topCorner, '0px', 'Larger viewports retain the hero card corners');
     }
-    const temperature = await currentCard.locator('.current-temp').boundingBox();
-    const context = await currentCard.locator('.current-context').boundingBox();
-    assert(temperature.x + temperature.width <= context.x + 1, 'Temperature precedes supporting readings');
-    const cells = await currentCard.locator('.current-stats > div').evaluateAll((elements) =>
-      elements.map((element) => ({
-        y: element.getBoundingClientRect().y,
-        label: element.querySelector('dt').getAttribute('aria-label') || element.querySelector('dt').textContent,
-      }))
-    );
-    assert.deepEqual(cells.map(({ label }) => label), ['High', 'Low', 'Feels like']);
-    assert.equal(cells[0].y, cells[1].y, 'High and Low stay on one row');
+    await assertTemperatureComparisons(currentCard);
     await assertConditionRow(currentCard);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal overflow');
   }
@@ -486,6 +494,8 @@ test('saved city label stays stable and long dashboard labels fit on phones', { 
   await currentCard.getByRole('heading', { name: 'London', exact: true }).waitFor();
   await currentCard.getByText('United Kingdom', { exact: true }).waitFor();
   await currentCard.locator('.current-condition').getByText('Overcast', { exact: true }).waitFor();
+  await page.setViewportSize({ width: 393, height: 852 });
+  await assertTemperatureComparisons(currentCard);
   await page.setViewportSize({ width: 412, height: 915 });
   await assertConditionRow(currentCard);
   for (const width of [320, 437]) {

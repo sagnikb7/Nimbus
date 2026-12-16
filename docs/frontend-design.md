@@ -25,7 +25,8 @@ intentional exceptions to the card system. Implemented tokens live in
   condition text together in a full-width row below both columns. Long
   conditions can wrap across that row.
 - Group high and low on one compact row using warm up and cool down arrows.
-  Preserve accessible names for both. Keep the visible “Feels like” label below.
+  Preserve accessible names for both. Put “Feels like” below them and align
+  the bottom of the comparison group with the main reading.
   Humidity and wind belong in their dashboard tiles, without duplicate hero rows.
 - Keep Saved cities beside the city name. Keep its compact label/icon treatment
   and at least 44px touch height. Place the region left and abbreviated date/time

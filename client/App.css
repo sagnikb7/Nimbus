@@ -1754,7 +1754,7 @@ body::before {
   column-gap: clamp(0.5rem, 2vw, 1.5rem);
   row-gap: 0.75rem;
   align-content: center;
-  align-items: center;
+  align-items: end;
   min-width: 0;
 }
 
